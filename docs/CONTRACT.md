@@ -1,24 +1,29 @@
-# Lumina Packages — contract v1
+# Lumina Packages — repository contract v1
+Status: normative; initial Android port experimental until device tests pass.
 
-Status: normative architecture; initial build adapter experimental.
+## Scope and boundaries
+Lumina is an independent source-build and package distribution system for Android/Bionic. No Termux builder, package repository, app ID or prebuilt target libraries. Upstream patches may be studied and adopted individually with provenance and license. Keep CI orchestration, source recipes, target profiles, packaging and publishing separate. Do not commit generated binaries, secrets or build directories.
 
-## Scope
-Lumina distributes native Android/Bionic packages with stock Pacman and libalpm. Recipes, target profiles, validation, package metadata and publication are independent of the underlying build engine. Use upstream source, pinned revisions, verified hashes and narrowly scoped patches. Preserve licenses and source provenance. Do not commit binaries or secrets.
+## Target profiles
+Initial profile: aarch64, arm64-v8a, aarch64-linux-android, API 28 (native glob requires API 28), Android NDK r27d, Bionic. API level is not targetSdk. Future profiles must be explicit. Runtime is confined to host application-owned storage and supported execution mechanisms. Never mix incompatible ABIs or libc. Paths in archives are relative to the installation root: bin/, lib/, include/, share/, etc/, var/. No Android app ID or host build path in production payload. Resolve paths from runtime configuration or executable location. No root or system directory modifications. Verify relocation in two independent roots.
 
-## Target and installation ABI
-Initial architecture: aarch64; Android Bionic. Future architectures require distinct profiles. Record minimum Android API, NDK, ABI, libc, prefix and source revision. Do not mix incompatible profiles. The portable profile uses an application-owned installation root with bin/, lib/, include/, share/, etc/, var/lib/pacman/ and var/cache/pacman/pkg/. Runtime paths must resolve relative to that root or explicit host configuration. No root or changes to system directories. Validate at two independent roots before claiming portability. The initial Termux source adapter uses a fixed build prefix and is experimental, not portable. Never distribute such packages under the portable channel.
+## Recipe and engine
+Each build group has packages/<name>/recipe.json with schema, version, source URLs and SHA-256, build adapter, dependencies and outputs. profiles/ owns ABI/NDK/API, scripts/ owns common orchestration, adapters/ owns build-system integration. Source downloads must be checked before unpacking. Each recipe installs to a fresh staging directory; no writes outside work area. Native build tools are separate from target artifacts. Build output includes package archives, source lock/provenance, license notices and checksums. A changed payload requires a new pkgrel or pkgver. Package metadata follows native Pacman format, not a private client protocol.
 
-## Recipe interface
-Each build group has packages/<name>/recipe.json describing schema, adapter, upstream revision, build targets and output profile. Adapters accept a recipe, profile and output directory, build from source and emit standard package archives. Record actual source revision, target and SHA256 hashes. Dependency and file ownership metadata must be native Pacman metadata. A shared build may emit multiple packages. Package names are lowercase; use pkgver/pkgrel; changed payloads require new versions. Never silently overwrite a versioned package.
+## Package layout
+Use .pkg.tar.zst with .PKGINFO, .MTREE and relative payload. Package names are lowercase; pkgver/pkgrel follow Pacman semantics. Declare runtime dependencies accurately; static dependencies are recorded in build provenance rather than listed as install dependencies. Never overwrite immutable versioned assets. Split packages when needed for independent updates. Host-side repo-add generates indexes; target Pacman is itself a normal package.
 
-## Repository protocol
-Use standard Pacman archives (.pkg.tar.zst or supported compression), repo-add indexes and OpenPGP signatures. Portable channel name: lumina. Public release tag: lumina-$arch. Server uses GitHub Releases /releases/download/$repo-$arch. The experimental profile uses immutable snapshot tags that identify the app ID, architecture and source revision. No custom URL protocol, GitHub Pages or client GitHub API. Retain referenced assets, and split channels before reaching the GitHub asset limit.
+## Repository and release transport
+Stable repo name lumina; release tag lumina-$arch. Pages publishes only lumina.db, lumina.files, detached signatures and informational files under packages/$arch. Release hosts package archives and detached package signatures. Standard config:
+```ini
+[lumina]
+Server = https://kudopixel.github.io/lumina-packages-v2/packages/$arch
+CacheServer = https://github.com/KudoPixel/lumina-packages-v2/releases/download/$repo-$arch
+```
+CacheServer is tried for packages, not databases. No custom per-package URLs, client API tokens or custom downloader. Experimental builds are CI artifacts until validated; preview publication uses repo name lumina-preview and tag lumina-preview-$arch, same transport. Do not mix preview and stable. Keep old referenced assets; split repos before the asset limit. Pages publishes only after release assets are available; index and signature must be from one generation.
 
-## Trust and publishing
-Build and publish are separate jobs. Build jobs have read-only permissions. Publish requires explicit authorization and a trusted signing key, signs packages and database, and uploads packages before indexes. Never publish unsigned packages. The public key fingerprint must be obtained independently through a trusted channel. Stable index replacement is not atomic: clients must fail closed on signature mismatch and retry. Do not replace an immutable snapshot. Record provenance and preserve upstream licenses.
+## Trust
+Build jobs are read-only. Publication is a separately authorized job, using a protected OpenPGP signing key (LUMINA_SIGNING_KEY secret, LUMINA_SIGNING_FINGERPRINT variable). Verify the expected fingerprint, sign packages and indexes, fail closed on missing credentials. Clients must receive public-key fingerprint through an independently trusted host channel. Never disable signature checks for a published repository. Do not promote an unverified Android port. Record source provenance and provide corresponding source and applicable licenses.
 
-## Bootstrap
-Pacman is itself a normal package. The bootstrap must seed executable, shared libraries, config, trust store and installed-package database consistently. Extracting packages alone does not register them. The first milestone is source builds, package metadata validation and repository index generation. Standalone bootstrap, self-update, relocation and device validation are subsequent gates.
-
-## Acceptance
-Verify archive metadata, dependency closure, target ELF, source provenance, signatures and file ownership. Device tests: launch, TLS download, signed install/remove, upgrade, interruption recovery, and two-root relocation. Build success does not prove runtime compatibility. No stable promotion until these tests pass.
+## Bootstrap and acceptance
+Phase 1: cross-compile Pacman with TLS and GPGME, create package and host-generated index in CI; check ELF, archive metadata, source hashes. Phase 2: complete GnuPG runtime, trust configuration, local database initialization and app-root path handling. Phase 3: device test TLS, signed sync, install/remove, upgrade including Pacman itself, recovery and two-root relocation. No public preview until phase 2 and device acceptance are explicitly confirmed. No stable promotion until all tests pass. Build success alone does not establish Android runtime compatibility.
