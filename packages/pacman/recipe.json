@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "name": "pacman",
+  "version": "7.1.0",
+  "pkgrel": 1,
+  "adapter": "native-bootstrap",
+  "profile": "android-aarch64",
+  "dependencies": [],
+  "outputs": [
+    "pacman"
+  ],
+  "sources": [
+    {
+      "name": "zlib",
+      "version": "1.4",
+      "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.xz",
+      "sha256": "4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c",
+      "adapter": "autotools"
+    },
+    {
+      "name": "zstd",
+      "version": "1.6.0",
+      "url": "https://github.com/facebook/zstd/archive/refs/tags/v1.6.0.tar.gz",
+      "sha256": "289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e",
+      "adapter": "cmake"
+    },
+    {
+      "name": "openssl",
+      "version": "3.6.5",
+      "url": "https://github.com/openssl/openssl/releases/download/openssl-3.6.5/openssl-3.6.5.tar.gz",
+      "sha256": "a2157c2830efdec3788939b00c9b0638306d3f0bbb76dc4832ee503bb397df98",
+      "adapter": "custom"
+    },
+    {
+      "name": "libarchive",
+      "version": "3.8.11",
+      "url": "https://github.com/libarchive/libarchive/releases/download/v3.8.11/libarchive-3.8.11.tar.gz",
+      "sha256": "900fe9fc7237c2b04f090f3c3648de8fe597525771f5035016537ce2d667d12b",
+      "adapter": "cmake"
+    },
+    {
+      "name": "curl",
+      "version": "8.24.0",
+      "url": "https://github.com/curl/curl/releases/download/curl-8_24_0/curl-8.24.0.tar.xz",
+      "sha256": "fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174",
+      "adapter": "cmake"
+    },
+    {
+      "name": "libgpg-error",
+      "version": "1.61",
+      "url": "https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.61.tar.bz2",
+      "sha256": "7a85413f2bc354f4f8aa832b718af122e48965e9e0eb9012ee659c13c6385c93",
+      "adapter": "autotools"
+    },
+    {
+      "name": "libassuan",
+      "version": "3.0.2",
+      "url": "https://www.gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2",
+      "sha256": "d2931cdad266e633510f9970e1a2f346055e351bb19f9b78912475b8074c36f6",
+      "adapter": "autotools"
+    },
+    {
+      "name": "gpgme",
+      "version": "2.3.1",
+      "url": "https://www.gnupg.org/ftp/gcrypt/gpgme/gpgme-2.3.1.tar.bz2",
+      "sha256": "2bf94e0e677e5a8fc31f79dd323f91c5416b36fb851058bc1e8bce39f2642434",
+      "adapter": "autotools"
+    },
+    {
+      "name": "pacman",
+      "version": "7.1.0",
+      "url": "https://gitlab.archlinux.org/pacman/pacman/-/releases/v7.1.0/downloads/pacman-7.1.0.tar.xz",
+      "sha256": "530e50d7edbb2a22581c6d6707d2113240276c1bec4ee39a99488e1243c32171",
+      "adapter": "meson"
+    }
+  ],
+  "source_hash_reference": "https://github.com/termux/termux-packages/tree/331a36de17f00a50fdf905eea1170ad87c920f7b/packages",
+  "status": "experimental; not publishable"
+}
