@@ -1,0 +1,48 @@
+name: Build Pacman for Android
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'profiles/**'
+      - 'packages/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lumina-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build meson cmake pkg-config autoconf automake libtool gettext texinfo gperf patchelf libarchive-tools zstd pacman-package-manager
+      - name: Install pinned Android NDK
+        run: |
+          sdkmanager "ndk;27.3.13750724"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.3.13750724" >> "$GITHUB_ENV"
+          echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
+      - name: Build from locked sources
+        run: python3 scripts/build.py
+      - name: Archive candidate and repository metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: pacman-aarch64-candidate
+          path: dist/
+          if-no-files-found: error
+      - name: Preserve configure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics
+          path: |
+            work/**/config.log
+            work/**/meson-log.txt
+            work/**/CMakeConfigureLog.yaml
+          if-no-files-found: ignore
