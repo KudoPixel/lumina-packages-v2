@@ -50,7 +50,7 @@ def fetch(spec):
 def cmake(src, *opts):
     build = src.parent / "build"
     run("cmake", "-S", src, "-B", build, "-G", "Ninja",
-        "-DCMAKE_TOOLCHAIN_FILE=" + str(TOOL.parents[2] / "build/cmake/android.toolchain.cmake"),
+        "-DCMAKE_TOOLCHAIN_FILE=" + str(TOOL.parents[3] / "build/cmake/android.toolchain.cmake"),
         "-DANDROID_ABI=" + PROFILE["abi"], "-DANDROID_PLATFORM=android-" + str(PROFILE["api"]),
         "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_PREFIX=" + str(PREFIX),
         "-DCMAKE_PREFIX_PATH=" + str(PREFIX), "-DCMAKE_FIND_ROOT_PATH=" + str(PREFIX),
@@ -76,7 +76,7 @@ def build_one(spec, src):
               "-DZSTD_BUILD_STATIC=OFF", "-DZSTD_BUILD_SHARED=ON")
     elif name == "openssl":
         env = ENV.copy()
-        env["ANDROID_NDK_ROOT"] = str(TOOL.parents[2])
+        env["ANDROID_NDK_ROOT"] = str(TOOL.parents[3])
         env["PATH"] = str(TOOL / "bin") + os.pathsep + env["PATH"]
         for key in ("CC","CXX","AR","RANLIB","STRIP","CFLAGS","CPPFLAGS","LDFLAGS"):
             env.pop(key, None)
