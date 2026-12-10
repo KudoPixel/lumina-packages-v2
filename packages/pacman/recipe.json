@@ -2,8 +2,8 @@
   "schema": 1,
   "name": "pacman",
   "version": "7.1.0",
-  "pkgrel": 1,
-  "adapter": "native-bootstrap",
+  "pkgrel": 2,
+  "adapter": "custom",
   "profile": "android-aarch64",
   "dependencies": [],
   "outputs": [
@@ -75,5 +75,12 @@
     }
   ],
   "source_hash_reference": "https://github.com/termux/termux-packages/tree/331a36de17f00a50fdf905eea1170ad87c920f7b/packages",
-  "status": "experimental; not publishable"
+  "description": "Lumina Android package manager",
+  "license": [
+    "GPL-2.0-or-later"
+  ],
+  "url": "https://archlinux.org/pacman/",
+  "backup": [
+    "etc/pacman.conf"
+  ]
 }

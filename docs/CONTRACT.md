@@ -1,29 +1,23 @@
-# Lumina Packages — repository contract v1
-Status: normative.
+# Lumina Packages — repository contract v2
 
-## Scope and boundaries
-Lumina builds and distributes native Android/Bionic packages. Target artifacts are built from verified source archives using the declared toolchain profile. External patches must have recorded provenance and compatible licensing. CI orchestration, recipes, target profiles, packaging and publication have separate interfaces. Generated artifacts, credentials and build directories are excluded from version control.
+## Build
+Lumina distributes native Android/Bionic packages. Target profiles define ABI, API, pinned NDK and system libraries. Each package has a directory under packages/ containing recipe.json, source versions and SHA-256 hashes, metadata, build options and an optional custom build.py. Shared build and packaging logic belongs in scripts/. Build source groups in isolated work directories; private build dependencies are part of the recipe. Generic CMake and Autotools adapters are available; specialized builds use a recipe-local adapter. Runtime dependency names use Pacman metadata.
 
-## Target profiles
-Initial profile: aarch64, arm64-v8a, aarch64-linux-android, API 28 (native glob requires API 28), Android NDK r27d, Bionic. API level is not targetSdk. Future profiles must be explicit. Runtime is confined to host application-owned storage and supported execution mechanisms. Never mix incompatible ABIs or libc. Paths in archives are relative to the installation root: bin/, lib/, include/, share/, etc/, var/. No Android app ID or host build path in production payload. Resolve paths from runtime configuration or executable location. No root or system directory modifications. Runtime relocation is evaluated in independent installation roots.
+## Package format
+Archives use .pkg.tar.zst, .PKGINFO, .MTREE and .BUILDINFO. Payload paths are relative to the installation root. ELF objects must target the profile architecture and use compatible libraries. Record source provenance and include applicable license notices. Increment pkgrel when the package payload changes; increment pkgver for upstream updates. Published versioned package files and their detached signatures are immutable.
 
-## Recipe and engine
-Each build group has packages/<name>/recipe.json with schema, version, source URLs and SHA-256, build adapter, dependencies and outputs. profiles/ owns ABI/NDK/API, scripts/ owns common orchestration, adapters/ owns build-system integration. Source downloads must be checked before unpacking. Each recipe installs to a fresh staging directory; no writes outside work area. Native build tools are separate from target artifacts. Build output includes package archives, source lock/provenance, license notices and checksums. A changed payload requires a new pkgrel or pkgver. Package metadata follows native Pacman format, not a private client protocol.
+## Repository
+Each architecture has a GitHub Release tagged with its architecture name. The release holds packages, detached signatures, lumina.db, lumina.files, their signatures and the public signing key. There is one repository named lumina.
 
-## Package layout
-Use .pkg.tar.zst with .PKGINFO, .MTREE and relative payload. Package names are lowercase; pkgver/pkgrel follow Pacman semantics. Declare runtime dependencies accurately; static dependencies are recorded in build provenance rather than listed as install dependencies. Never overwrite immutable versioned assets. Split packages when needed for independent updates. Host-side repo-add generates indexes; target Pacman is itself a normal package.
-
-## Repository and release transport
-Stable repo name lumina; release tag lumina-$arch. Pages publishes only lumina.db, lumina.files, detached signatures and informational files under packages/$arch. Release hosts package archives and detached package signatures. Standard config:
 ```ini
 [lumina]
-Server = https://kudopixel.github.io/lumina-packages-v2/packages/$arch
-CacheServer = https://github.com/KudoPixel/lumina-packages-v2/releases/download/$repo-$arch
+Server = https://github.com/KudoPixel/lumina-packages-v2/releases/download/$arch
 ```
-CacheServer is tried for packages, not databases. No custom per-package URLs, client API tokens or custom downloader. Successful builds are eligible for publication after CI package validation and signing. Preview publication uses repo name lumina-preview and tag lumina-preview-$arch, same transport. Do not mix preview and stable. Keep old referenced assets; split repos before the asset limit. Pages publishes only after release assets are available; index and signature must be from one generation.
 
-## Trust
-Build jobs are read-only. Publication is a separately authorized job, using a protected OpenPGP signing key (GPG_PRIVATE_KEY, GPG_PASSPHRASE and GPG_FINGERPRINT Actions secrets). Verify the expected fingerprint, sign packages and indexes, fail closed on missing credentials. Clients must receive public-key fingerprint through an independently trusted host channel. Never disable signature checks for a published repository. Record source provenance and provide corresponding source and applicable licenses.
+Use the standard Pacman protocol. Repository indexes are generated with repo-add from signed packages, selecting the newest version of each package. Index files are replaceable; versioned package assets are not. Publish package assets before replacing indexes.
 
-## Publication criteria
-Publication requires a successful build, verified source hashes, valid package metadata, target ELF validation, and verified signatures. Runtime compatibility testing is independent of publication eligibility; record known limitations in package metadata or release information.
+## CI and trust
+A push to main affecting build inputs, or a manual workflow run, builds unpublished recipe versions. A successful build produces package archives, checksums and provenance. A separate publication job in the same workflow signs and uploads the archives and updates indexes. Publication uses GPG_PRIVATE_KEY, GPG_PASSPHRASE and GPG_FINGERPRINT; validate the signing fingerprint and signatures. Clients require package and database signatures. The public key fingerprint must be established through a trusted distribution channel.
+
+## Installation
+Pacman ships with the default Lumina repository configuration. Executable-relative paths locate the installation root, configuration, database, cache and keyring. The installation remains in application-owned storage.

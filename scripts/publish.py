@@ -12,7 +12,6 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = os.environ["GITHUB_REPOSITORY"]
-CHANNELS = ("lumina", "lumina-preview")
 PACKAGE = re.compile(r"[a-z0-9][a-zA-Z0-9._+@~-]*\.pkg\.tar\.zst")
 FINGERPRINT = re.compile(r"(?:[0-9A-F]{40}|[0-9A-F]{64})")
 ENV = os.environ.copy()
@@ -139,166 +138,103 @@ def upload(tag, path):
     # No --clobber: a versioned payload or signature is immutable.
     gh("release", "upload", tag, path, "--repo", REPO)
 
-def verify_candidate(directory, head, arch):
-    provenance = json.loads((directory / "provenance.json").read_text())
-    if provenance.get("commit") != head or provenance["profile"]["arch"] != arch:
-        raise ValueError("candidate provenance does not match selected build")
-    current = json.loads((ROOT / "profiles" / ("android-"+arch+".json")).read_text())
-    if provenance["profile"] != current:
-        raise ValueError("candidate target profile is incompatible")
-    packages = sorted(directory.glob("*.pkg.tar.zst"))
-    if not packages:
-        raise ValueError("no package archives")
+def candidates(directory, arch):
     checks = {}
     for line in (directory / "SHA256SUMS").read_text().splitlines():
         digest, name = line.split(None, 1)
         if not PACKAGE.fullmatch(name) or not re.fullmatch(r"[0-9a-f]{64}", digest) or name in checks:
             raise ValueError("invalid checksum manifest")
         checks[name] = digest
-    if set(checks) != {p.name for p in packages}:
-        raise ValueError("checksum manifest does not cover exactly the packages")
-    for pkg in packages:
-        if pkg.is_symlink() or sha(pkg) != checks[pkg.name]:
-            raise ValueError("candidate checksum mismatch")
-        if metadata(pkg)["arch"] not in (arch, "any"):
-            raise ValueError("candidate architecture mismatch")
-    return packages
+    paths = sorted(directory.glob("*.pkg.tar.zst"))
+    if not paths or set(checks) != {p.name for p in paths}:
+        raise ValueError("package manifest mismatch")
+    for pkg in paths:
+        info = json.loads((directory / (pkg.name+".json")).read_text())
+        if (pkg.is_symlink() or sha(pkg) != checks[pkg.name]
+                or info["sha256"] != checks[pkg.name]
+                or info["commit"] != os.environ["GITHUB_SHA"]
+                or info["profile"]["arch"] != arch
+                or metadata(pkg)["arch"] not in (arch, "any")):
+            raise ValueError("invalid candidate: " + pkg.name)
+    return paths
 
-def publish_candidates(tag, channel, candidates, head, key, scratch):
+def publish(arch, paths, key, scratch):
+    tag = arch
     release = release_by_tag(tag)
     if release is None:
-        # The create endpoint returns the release object, including its ID.
-        release = json.loads(gh("api", "--method", "POST", f"repos/{REPO}/releases",
-            "-f", "tag_name="+tag, "-f", "target_commitish="+head,
-            "-f", "name="+tag,
-            "-f", "body=Lumina signed package repository. Versioned assets are immutable. Runtime compatibility is not certified by CI.",
-            "-F", "draft=false",
-            "-F", "prerelease="+str(channel == "lumina-preview").lower(),
-            "-f", "make_latest=false", capture=True))
-        if release.get("tag_name") != tag or not release.get("id"):
-            raise ValueError("invalid release creation response")
-        # Tag-based CLI operations may need a short propagation interval.
-        confirmed = release_by_tag(tag, required=True)
-        if confirmed["id"] != release["id"]:
-            raise ValueError("release ID changed after creation")
-        release = confirmed
-    if release["draft"] or release["prerelease"] != (channel == "lumina-preview"):
-        raise ValueError("release channel mismatch")
+        gh("api", "--method", "POST", f"repos/{REPO}/releases",
+           "-f", "tag_name="+tag, "-f", "target_commitish="+os.environ["GITHUB_SHA"],
+           "-f", "name="+tag, "-f", "body=Lumina package repository for "+arch,
+           "-F", "draft=false", "-F", "prerelease=false", "-f", "make_latest=false", capture=True)
+        release = release_by_tag(tag, required=True)
     existing = assets(release)
-    needed = {p.name for p in candidates} | {p.name+".sig" for p in candidates}
-    if len(set(existing) | needed) > 1000:
+    needed = {p.name for p in paths} | {p.name+".sig" for p in paths}
+    index_names = {"lumina.db", "lumina.db.sig", "lumina.files", "lumina.files.sig", "lumina-signing.asc"}
+    if len(set(existing) | needed | index_names) > 1000:
         raise ValueError("release asset limit reached")
-    # Validate all collisions and signing operations before uploading any payload.
-    for pkg in candidates:
+    previous = scratch / "previous"
+    previous.mkdir()
+    for pkg in paths:
         if pkg.name in existing:
-            prior = download(tag, pkg.name, scratch, existing[pkg.name])
+            prior = download(tag, pkg.name, previous, existing[pkg.name])
             if sha(prior) != sha(pkg):
                 raise ValueError("immutable package collision; bump pkgrel: "+pkg.name)
         sig = Path(str(pkg)+".sig")
         if sig.name in existing:
-            prior = download(tag, sig.name, scratch, existing[sig.name])
-            sig.write_bytes(prior.read_bytes())
+            sig.write_bytes(download(tag, sig.name, previous, existing[sig.name]).read_bytes())
             verify(pkg, key)
         else:
             sign(pkg, key)
-    for pkg in candidates:
-        sig = Path(str(pkg)+".sig")
-        if pkg.name not in existing:
-            upload(tag, pkg)
-        if sig.name not in existing:
-            upload(tag, sig)
-    # Do not build an index from a stale asset-list snapshot.
+    for pkg in paths:
+        for asset in (pkg, Path(str(pkg)+".sig")):
+            if asset.name not in existing:
+                upload(tag, asset)
     for attempt in range(6):
-        if needed <= set(assets(release)):
-            return release
-        if attempt < 5:
-            time.sleep(min(2 ** attempt, 8))
-    raise RuntimeError("uploaded assets are not visible: " + tag)
-
-def build_index(tag, release, channel, arch, site, key, scratch):
-    listed = assets(release)
-    names = sorted(n for n in listed if PACKAGE.fullmatch(n))
-    if not names:
-        raise ValueError("empty repository release: " + tag)
-    dest = scratch / tag
-    dest.mkdir()
+        listed = assets(release)
+        if needed <= set(listed):
+            break
+        if attempt == 5:
+            raise RuntimeError("uploaded assets not visible")
+        time.sleep(min(2 ** attempt, 8))
+    # Select the newest version of each package from all signed release assets.
+    store = scratch / "packages"
+    store.mkdir()
     selected = {}
-    for name in names:
-        if name+".sig" not in listed:
-            raise ValueError("unsigned release asset: "+name)
-        pkg = download(tag, name, dest, listed[name])
-        download(tag, name+".sig", dest, listed[name+".sig"])
+    for name in sorted(n for n in listed if PACKAGE.fullmatch(n)):
+        pkg = download(tag, name, store, listed[name])
+        download(tag, name+".sig", store, listed[name+".sig"])
         verify(pkg, key)
         info = metadata(pkg)
         if info["arch"] not in (arch, "any"):
             raise ValueError("release architecture mismatch")
         old = selected.get(info["pkgname"])
-        if old is not None:
-            comparison = int(run("vercmp", info["pkgver"], old[0], capture=True).strip())
-            if comparison == 0 and sha(pkg) != sha(old[1]):
-                raise ValueError("conflicting equal package versions")
-            if comparison <= 0:
-                continue
+        if old and int(run("vercmp", info["pkgver"], old[0], capture=True).strip()) <= 0:
+            continue
         selected[info["pkgname"]] = (info["pkgver"], pkg)
-    index = site / "packages" / arch
-    index.mkdir(parents=True, exist_ok=True)
-    db = index / (channel+".db.tar.gz")
-    # Older repo-add versions include available package signatures by default.
-    run("repo-add", db, *(selected[n][1] for n in sorted(selected)))
+    index = scratch / "index"
+    index.mkdir()
+    run("repo-add", index/"lumina.db.tar.gz", *(selected[n][1] for n in sorted(selected)))
     for suffix in ("db", "files"):
-        alias = index / (channel+"."+suffix)
-        archive = index / (channel+"."+suffix+".tar.gz")
-        if not archive.is_file():
-            raise ValueError("repo-add did not produce " + archive.name)
+        alias = index / ("lumina."+suffix)
         if alias.is_symlink():
             alias.unlink()
-        if alias.exists():
-            raise ValueError("unexpected repo-add alias")
-        archive.rename(alias)
+        (index / ("lumina."+suffix+".tar.gz")).rename(alias)
         sign(alias, key)
-    # Export public key only; no client should trust it without checking the fingerprint.
-    (site / "lumina-signing.asc").write_text(gpg("--armor", "--export", key, capture=True))
+    (index/"lumina-signing.asc").write_text(gpg("--armor", "--export", key, capture=True))
+    # Only index files are mutable. All packages and their signatures remain immutable.
+    for name in sorted(index_names):
+        gh("release", "upload", tag, index/name, "--repo", REPO, "--clobber")
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--candidate", type=Path, required=True)
-    parser.add_argument("--head", required=True)
     parser.add_argument("--arch", required=True)
-    parser.add_argument("--channel", choices=CHANNELS, required=True)
-    parser.add_argument("--site", type=Path, required=True)
-    parser.add_argument("--validate-only", action="store_true")
     args = parser.parse_args()
-    profiles = {json.loads(p.read_text())["arch"]
-                for p in (ROOT/"profiles").glob("android-*.json")}
-    if args.arch not in profiles:
-        raise ValueError("unknown architecture")
-    if not re.fullmatch(r"[0-9a-f]{40}", args.head):
-        raise ValueError("invalid build commit")
-    candidates = verify_candidate(args.candidate.resolve(), args.head, args.arch)
-    if args.validate_only:
-        for pkg in candidates:
-            print("Verified candidate:", pkg.name, sha(pkg))
-        return
-    args.site.mkdir(parents=True, exist_ok=False)
+    paths = candidates(args.candidate.resolve(), args.arch)
     with tempfile.TemporaryDirectory(prefix="lumina-publish-") as tmp:
-        tmp = Path(tmp)
-        key = configure_key(tmp/"gnupg")
-        previous = tmp/"previous"
-        previous.mkdir()
-        target_tag = args.channel+"-"+args.arch
-        target_release = publish_candidates(target_tag, args.channel, candidates,
-                                            args.head, key, previous)
-        # Pages replaces the entire site; rebuild every declared channel and architecture.
-        for arch in sorted(profiles):
-            for channel in CHANNELS:
-                tag = channel+"-"+arch
-                release = target_release if tag == target_tag else release_by_tag(tag)
-                if release is not None:
-                    build_index(tag, release, channel, arch, args.site, key, tmp)
-        (args.site/"index.html").write_text(
-            "<!doctype html><meta charset=utf-8><title>Lumina Packages</title>"
-            "<h1>Lumina Packages</h1><p>Signed Pacman repository metadata.</p>")
-        (args.site/".nojekyll").touch()
+        scratch = Path(tmp)
+        key = configure_key(scratch/"gnupg")
+        publish(args.arch, paths, key, scratch)
         run("gpgconf", "--kill", "all")
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-name: Build Pacman for Android
+name: Build and publish Lumina
 on:
   push:
     branches: [main]
@@ -8,51 +8,111 @@ on:
       - 'packages/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
+    inputs:
+      package:
+        description: Package name (empty builds all unpublished versions)
+        required: false
+        type: string
 permissions:
   contents: read
 concurrency:
-  group: lumina-build-${{ github.ref }}
-  cancel-in-progress: true
+  group: lumina-main
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        profile: [android-aarch64]
+    outputs:
+      packages: ${{ steps.build.outputs.packages }}
+      arch: ${{ steps.profile.outputs.arch }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install host build dependencies
+      - name: Read target profile
+        id: profile
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          p="profiles/$PROFILE.json"
+          echo "arch=$(jq -r .arch "$p")" >> "$GITHUB_OUTPUT"
+          echo "NDK_URL=$(jq -r .ndk_url "$p")" >> "$GITHUB_ENV"
+          echo "NDK_SHA1=$(jq -r .ndk_sha1 "$p")" >> "$GITHUB_ENV"
+          echo "NDK_REVISION=$(jq -r .ndk "$p")" >> "$GITHUB_ENV"
+      - name: Read published package versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ steps.profile.outputs.arch }}
+        run: |
+          set -euo pipefail
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$ARCH" > release.json 2> release-error; then
+            id=$(jq -r .id release.json)
+            gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" | jq '[.[][] | .name]' > published.json
+          elif grep -q 'HTTP 404' release-error; then
+            echo '[]' > published.json
+          else
+            cat release-error >&2
+            exit 1
+          fi
+      - name: Install host tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build meson cmake pkg-config autoconf automake libtool gettext texinfo gperf patchelf libarchive-tools zstd pacman-package-manager
+          sudo apt-get install -y ninja-build meson cmake pkg-config autoconf automake libtool gettext texinfo gperf patchelf libarchive-tools zstd
       - name: Install pinned Android NDK
         run: |
           set -euo pipefail
-          ndk="$RUNNER_TEMP/android-ndk-r27d"
-          if [ ! -x "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang" ]; then
-            archive="$RUNNER_TEMP/android-ndk-r27d-linux.zip"
-            curl --fail --location --retry 3 --output "$archive" https://dl.google.com/android/repository/android-ndk-r27d-linux.zip
-            echo "22105e410cf29afcf163760cc95522b9fb981121  $archive" | sha1sum --check
-            unzip -q "$archive" -d "$RUNNER_TEMP"
-            rm "$archive"
-          fi
-          grep -Fx 'Pkg.Revision = 27.3.13750724' "$ndk/source.properties"
-          "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang" --version
+          archive="$RUNNER_TEMP/ndk.zip"
+          curl --fail --location --retry 3 --output "$archive" "$NDK_URL"
+          echo "$NDK_SHA1  $archive" | sha1sum --check
+          unzip -q "$archive" -d "$RUNNER_TEMP"
+          ndk=$(find "$RUNNER_TEMP" -maxdepth 1 -type d -name 'android-ndk-*' -print -quit)
+          grep -Fx "Pkg.Revision = $NDK_REVISION" "$ndk/source.properties"
           echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
           echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
-      - name: Build from locked sources
-        run: python3 scripts/build.py
-      - name: Archive candidate and repository metadata
-        uses: actions/upload-artifact@v4
+      - name: Build unpublished recipes
+        id: build
+        env:
+          PROFILE: ${{ matrix.profile }}
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          set -euo pipefail
+          python3 scripts/build.py --profile "$PROFILE" --package "$PACKAGE" --published published.json
+          if test -f dist/SHA256SUMS; then
+            echo 'packages=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'packages=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.build.outputs.packages == 'true'
         with:
-          name: pacman-aarch64-candidate
+          name: packages-${{ steps.profile.outputs.arch }}
           path: dist/
           if-no-files-found: error
-      - name: Preserve configure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
+  publish:
+    needs: build
+    if: needs.build.outputs.packages == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
         with:
-          name: build-diagnostics
-          path: |
-            work/**/config.log
-            work/**/meson-log.txt
-            work/**/CMakeConfigureLog.yaml
-          if-no-files-found: ignore
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages-${{ needs.build.outputs.arch }}
+          path: candidate
+      - name: Install publication tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pacman-package-manager libarchive-tools gnupg zstd
+      - name: Publish signed repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
+          ARCH: ${{ needs.build.outputs.arch }}
+        run: python3 scripts/publish.py --candidate candidate --arch "$ARCH"
