@@ -1,6 +1,20 @@
 """Build CMake using the existing Lumina shared libraries."""
 import shutil
 src = fetch(RECIPE["sources"][0])
+# CMake's bundled libuv lists Linux sources only for the "Linux" platform.
+# Android also uses that backend and Bionic exposes CPU affinity via _GNU_SOURCE.
+# Unlike glibc, Android provides realtime APIs in libc, not librt.
+uv_cmake = src / "Utilities/cmlibuv/CMakeLists.txt"
+uv_text = uv_cmake.read_text()
+old = 'if(CMAKE_SYSTEM_NAME STREQUAL "Linux")\n  list(APPEND uv_libraries dl rt)'
+new = ('if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR ANDROID)\n'
+       '  list(APPEND uv_libraries dl)\n'
+       '  if(NOT ANDROID)\n'
+       '    list(APPEND uv_libraries rt)\n'
+       '  endif()')
+if uv_text.count(old) != 1:
+    raise RuntimeError("bundled libuv platform block changed")
+uv_cmake.write_text(uv_text.replace(old, new))
 env = ENV.copy()
 for key in ("CC", "CXX", "AR", "RANLIB", "STRIP"):
     env.pop(key, None)

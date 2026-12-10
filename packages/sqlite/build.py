@@ -4,7 +4,7 @@ src = fetch(RECIPE["sources"][0])
 env = ENV.copy()
 run(src / "configure", "--host=" + TRIPLE, "--prefix=" + str(PREFIX),
     "--disable-static", "--enable-shared", "--disable-readline",
-    "--disable-tcl", "--enable-fts5", cwd=src, env=env)
+    "--enable-fts5", cwd=src, env=env)
 run("make", "-j" + JOBS, cwd=src, env=env)
 run("make", "install", cwd=src, env=env)
 payload = WORK / "payload"
