@@ -56,7 +56,14 @@ def build_one(spec, src):
         autotools(src, "ac_cv_search_pthread_cancel=none required")
     elif name == "gnupg":
         # Generate documentation with the native host utility, not a target executable.
-        gpg_error = next((WORK / "sources/libgpg-error").iterdir())
+        import tarfile
+        spec_error = next(s for s in RECIPE["sources"] if s["name"] == "libgpg-error")
+        host_source = WORK / "host-gpg-error-source"
+        host_source.mkdir()
+        archive = WORK / "downloads" / spec_error["url"].split("/")[-1]
+        with tarfile.open(archive) as tar:
+            tar.extractall(host_source, filter="data")
+        gpg_error = next(host_source.iterdir())
         host = WORK / "host-gpg-error"
         host.mkdir()
         run(gpg_error / "configure", cwd=host)
@@ -73,7 +80,7 @@ def build_one(spec, src):
                   "ac_cv_path_YAT2M=" + str(host / "doc/yat2m"))
     elif name == "gpgme":
         autotools(src, "--disable-gpg-test", "--with-gpg=gpg",
-                  "--without-gpgsm", "--without-g13", "--without-gpgconf",
+                  "--without-gpgsm", "--without-g13", "--with-gpgconf=gpgconf",
                   "--with-libgpg-error-prefix=" + str(PREFIX),
                   "--with-libassuan-prefix=" + str(PREFIX), "ac_cv_path_YAT2M=:")
     elif name == "pacman":
