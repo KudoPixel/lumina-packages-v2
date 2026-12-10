@@ -2,7 +2,7 @@
 Status: normative; initial Android port experimental until device tests pass.
 
 ## Scope and boundaries
-Lumina is an independent source-build and package distribution system for Android/Bionic. No Termux builder, package repository, app ID or prebuilt target libraries. Upstream patches may be studied and adopted individually with provenance and license. Keep CI orchestration, source recipes, target profiles, packaging and publishing separate. Do not commit generated binaries, secrets or build directories.
+Lumina builds and distributes native Android/Bionic packages. Target artifacts are built from verified source archives using the declared toolchain profile. External patches must have recorded provenance and compatible licensing. CI orchestration, recipes, target profiles, packaging and publication have separate interfaces. Generated artifacts, credentials and build directories are excluded from version control.
 
 ## Target profiles
 Initial profile: aarch64, arm64-v8a, aarch64-linux-android, API 28 (native glob requires API 28), Android NDK r27d, Bionic. API level is not targetSdk. Future profiles must be explicit. Runtime is confined to host application-owned storage and supported execution mechanisms. Never mix incompatible ABIs or libc. Paths in archives are relative to the installation root: bin/, lib/, include/, share/, etc/, var/. No Android app ID or host build path in production payload. Resolve paths from runtime configuration or executable location. No root or system directory modifications. Verify relocation in two independent roots.
