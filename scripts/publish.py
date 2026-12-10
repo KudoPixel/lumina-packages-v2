@@ -244,13 +244,17 @@ def publish(arch, paths, key, scratch):
     db.mkdir(parents=True, exist_ok=True)
     conf = scratch / "bootstrap.conf"
     conf.write_text("[options]\nArchitecture = " + arch + "\nSigLevel = Required\nLocalFileSigLevel = Required\n")
-    gpg("--import-ownertrust", data=key + ":6:\n")
+    bootstrap_keys = scratch / "bootstrap-keys"
+    bootstrap_keys.mkdir(mode=0o700)
+    run("gpg", "--homedir", bootstrap_keys, "--batch", "--import", index / "lumina-signing.asc")
+    run("gpg", "--homedir", bootstrap_keys, "--batch", "--import-ownertrust", data=key + ":6:\n")
     run("sudo", "pacman", "--root", bootstrap, "--dbpath", db, "--config", conf,
-        "--gpgdir", ENV["GNUPGHOME"], "--logfile", scratch / "bootstrap.log",
+        "--gpgdir", bootstrap_keys, "--logfile", scratch / "bootstrap.log",
         "-U", "--dbonly", "--noscriptlet", "--noconfirm", *chosen.values())
     archive = index / "lumina-bootstrap.tar.zst"
     run("sudo", "bsdtar", "--zstd", "-cf", archive, "--uid", "0", "--gid", "0",
         "-C", bootstrap, ".")
+    run("sudo", "chown", "-R", f"{os.getuid()}:{os.getgid()}", bootstrap, bootstrap_keys, archive, scratch / "bootstrap.log")
     sign(archive, key)
     # Only index/bootstrap files are mutable. All packages and their signatures remain immutable.
     for name in sorted(index_names):

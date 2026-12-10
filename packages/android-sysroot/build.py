@@ -3,15 +3,15 @@ import shutil
 root = WORK / "outputs"
 sysroot = root / "android-sysroot" / "sysroot"
 target = TOOL / "sysroot"
-shutil.copytree(target / "usr/include", sysroot / "usr/include", symlinks=True)
+shutil.copytree(target / "usr/include", sysroot / "usr/include", symlinks=False)
 triple = PROFILE["triple"]
 lib = sysroot / "usr/lib" / triple
 lib.mkdir(parents=True)
 source = target / "usr/lib" / triple
-shutil.copytree(source / str(PROFILE["api"]), lib / str(PROFILE["api"]), symlinks=True)
+shutil.copytree(source / str(PROFILE["api"]), lib / str(PROFILE["api"]), symlinks=False)
 for item in source.iterdir():
     if item.is_file() or item.is_symlink():
-        shutil.copy2(item, lib / item.name, follow_symlinks=False)
+        shutil.copy2(item, lib / item.name, follow_symlinks=True)
 runtime = root / "libc++" / "lib"
 runtime.mkdir(parents=True)
 shutil.copy2(source / "libc++_shared.so", runtime / "libc++_shared.so")

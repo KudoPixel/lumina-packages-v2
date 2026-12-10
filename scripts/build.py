@@ -28,7 +28,10 @@ def fetch(spec):
     archive.parent.mkdir(parents=True, exist_ok=True)
     if not archive.exists():
         run("curl", "--fail", "--location", "--retry", "3", "--output", archive, spec["url"])
-    if digest(archive) != spec["sha256"]:
+    algorithm = "sha256" if "sha256" in spec else "sha512"
+    with archive.open("rb") as f:
+        actual = hashlib.file_digest(f, algorithm).hexdigest()
+    if actual != spec[algorithm]:
         raise RuntimeError("source hash mismatch: " + spec["name"])
     dest = WORK / "sources" / spec["name"]
     dest.mkdir(parents=True, exist_ok=False)

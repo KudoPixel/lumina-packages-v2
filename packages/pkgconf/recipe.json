@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "pkgrel": 1,
+  "dependencies": [
+    "libpkgconf"
+  ],
+  "name": "pkgconf",
+  "version": "3.0.11",
+  "description": "Package compiler/linker metadata query tool",
+  "url": "https://github.com/pkgconf/pkgconf",
+  "license": [
+    "ISC"
+  ],
+  "outputs": [
+    {
+      "name": "pkgconf"
+    },
+    {
+      "name": "libpkgconf",
+      "description": "pkgconf library and public headers",
+      "dependencies": []
+    }
+  ],
+  "sources": [
+    {
+      "name": "pkgconf",
+      "url": "https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.11.tar.xz",
+      "sha512": "4265c81027fea6ff4a193adb232d8e8c73d259743f172b2185457376ed0207e15cae17979dfae61c0306e814b58f575a5437743c474d6efcb40a4b197c7e3575"
+    }
+  ]
+}

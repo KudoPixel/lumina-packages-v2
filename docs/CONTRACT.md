@@ -21,3 +21,6 @@ A push to main affecting build inputs, or a manual workflow run, builds unpublis
 
 ## Installation
 The signed lumina-bootstrap.tar.zst contains Pacman and its runtime dependency closure with a native Pacman local database. Extract it into a fresh application-owned directory. Existing manually extracted monolithic installations should bootstrap into a new directory to avoid unowned file conflicts. Pacman ships with the default Lumina repository configuration. Executable-relative paths locate the installation root, configuration, database, cache and keyring. The installation remains in application-owned storage.
+
+## Native C toolchain
+Install clang to obtain LLVM, LLD, the API 28 Android sysroot, compiler builtins and the shared C++ runtime. The first target is AArch64. GNU Make, Ninja and pkgconf are separate optional packages. The sysroot and builtins are taken from the profile's pinned NDK, while LLVM/Clang/LLD are built from their shared upstream source. CMake is not required to compile C and remains a separate future package.

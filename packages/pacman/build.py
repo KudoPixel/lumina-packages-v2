@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import sys
+installed_headers = {}
 def build_one(spec, src):
     name = spec["name"]
     if name == "zlib":
@@ -206,10 +207,26 @@ def build_one(spec, src):
         put(payload / "etc/pacman.conf", "pacman", "etc/pacman.conf")
         put(ca_dir / "ca-certificates.crt", "ca-certificates", "etc/ssl/certs/ca-certificates.crt")
         shutil.copytree(keydir, dests["pacman"] / "share/pacman/keyrings")
-        # Expose public compression headers for downstream native builds.
-        for glob, name in (("zlib.h", "zlib"), ("zconf.h", "zlib"), ("zstd*.h", "zstd")):
-            for item in (PREFIX / "include").glob(glob):
-                put(item, name, "include/" + item.name)
+        # Public development headers and pkg-config metadata belong to the
+        # library package that installed them. No build-host prefix survives.
+        for source, paths in installed_headers.items():
+            name = "libcurl" if source == "curl" else source
+            if name not in dests:
+                continue
+            for relative in paths:
+                item = PREFIX / relative
+                if not item.is_file():
+                    continue
+                put(item, name, relative)
+                if item.suffix == ".pc":
+                    pc = dests[name] / relative
+                    text = pc.read_text()
+                    text = text.replace("prefix=" + str(PREFIX), "prefix=\u0024{pcfiledir}/../..")
+                    text = text.replace(str(PREFIX), "\u0024{prefix}")
+                    pc.write_text(text)
+        for item in (installed / "include").rglob("*"):
+            if item.is_file():
+                put(item, "libalpm", item.relative_to(installed).as_posix())
         for name, dest in dests.items():
             source = {"libcurl": "curl", "libalpm": "pacman"}.get(name, name)
             notices = dest / "share/licenses" / name
@@ -223,5 +240,15 @@ def build_one(spec, src):
     else:
         raise RuntimeError("unknown build adapter: " + name)
 
+def dev_files():
+    result = set()
+    for folder in ("include", "lib/pkgconfig"):
+        for item in (PREFIX / folder).rglob("*"):
+            if item.is_file():
+                result.add(item.relative_to(PREFIX).as_posix())
+    return result
+
 for spec in RECIPE["sources"]:
+    before = dev_files()
     build_one(spec, fetch(spec))
+    installed_headers[spec["name"]] = dev_files() - before
