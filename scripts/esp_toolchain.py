@@ -45,10 +45,20 @@ def runtime_data(reference, prefix, target):
         skip = []
         for name in names:
             p = Path(directory) / name
-            header = elf_header(p)
-            if name == "liblto_plugin.so" or name.startswith("liblto_plugin.so."):
+            relative = p.relative_to(reference)
+            # GCC's plugin directory contains host-specific binaries and
+            # headers. Install the Android compiler's own plugin directory
+            # through install-gcc rather than importing the reference host's.
+            if (name == "plugin" and p.is_dir() and
+                    relative.parts[:3] == ("lib", "gcc", target)):
                 skip.append(name)
-            elif header and header != (1, target_machine):
+                continue
+            if any(name == lib or name.startswith(lib + ".") for lib in
+                   ("liblto_plugin.so", "libcc1plugin.so", "libcp1plugin.so")):
+                skip.append(name)
+                continue
+            header = elf_header(p)
+            if header and header != (1, target_machine):
                 raise RuntimeError("Unexpected ELF in vendor target data: " + str(p))
         return skip
     for relative in paths:
@@ -158,8 +168,10 @@ def build(g):
     gcc = checkout(g, "gcc")
     directory = work / "gcc-build"
     directory.mkdir()
+    # Android executables require PIE. GCC otherwise explicitly adds
+    # -no-pie to host tool links, even when using the NDK compiler.
     args = ["--enable-languages=c,c++", "--disable-bootstrap", "--disable-shared",
-            "--disable-libcc1", "--disable-libssp", "--disable-libquadmath",
+            "--enable-host-pie", "--disable-libcc1", "--disable-libssp", "--disable-libquadmath",
             "--disable-libgomp", "--enable-plugin", "--enable-multilib",
             "--enable-threads=posix", "--disable-__cxa_atexit", "--with-newlib",
             "--with-gnu-as", "--with-gnu-ld",
