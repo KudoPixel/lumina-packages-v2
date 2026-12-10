@@ -98,6 +98,118 @@ dependencies = ["lazy_static", "libc"]
         cwd=source, env=env)
     return Path(env["CARGO_TARGET_DIR"]) / target / "release" / name
 
+def component_for(relative, target):
+    """Classify installed paths without changing the vendor toolchain layout."""
+    parts = relative.parts
+    name = relative.name
+
+    def binary_component(tool):
+        # The architecture-specific aliases have the same suffix as the
+        # canonical tool, including the RISC-V assembler/objdump variants.
+        tool = tool.split("-elf-", 1)[-1]
+        if tool in {"addr2line", "ar", "as", "c++filt", "elfedit", "gprof",
+                    "ld", "ld.bfd", "nm", "objcopy", "objdump", "ranlib",
+                    "readelf", "size", "strings", "strip", "dlltool",
+                    "windmc", "windres"} or tool.startswith(("as-xesp", "objdump-xesp")):
+            return "binutils"
+        return "gcc"
+
+    # Picolibc has its own multilibs, C++ headers and GCC support objects.
+    # Keep both libc variants in their original sysroot locations.
+    pico = parts[0] == "picolibc"
+    if pico:
+        parts = parts[1:]
+        if parts[:2] == ("lib", "gcc"):
+            return "libgcc"
+        if parts[0] == "share" and "libstdcxx" in parts:
+            return "libstdc++"
+
+    if parts[0] == "bin":
+        return binary_component(name)
+    if parts[0] == target:
+        if parts[1] == "bin":
+            return binary_component(name)
+        if parts[1] in ("include", "sys-include"):
+            if len(parts) > 2 and parts[2] == "c++":
+                return "libstdc++"
+            return "picolibc" if pico else "newlib"
+        if parts[1] == "lib":
+            if "ldscripts" in parts:
+                return "binutils"
+            if name.startswith(("libstdc++", "libsupc++")):
+                return "libstdc++"
+            if name.startswith(("libgcc", "libgcov")) or name in {
+                    "crtbegin.o", "crtend.o", "crti.o", "crtn.o"}:
+                return "libgcc"
+            if pico or name in {"picolibc.specs", "picolibcpp.specs"}:
+                return "picolibc"
+            return "newlib"
+
+    if pico:
+        return "picolibc"
+    if parts[:2] == ("lib", "gcc"):
+        # Compiler headers and host plugins remain with the compiler; only
+        # target runtime files and their public headers are split out.
+        if "plugin" not in parts and (name.startswith(("libgcc", "libgcov"))
+                or name in {"crtbegin.o", "crtend.o", "crti.o", "crtn.o",
+                            "gcov.h", "unwind.h"}):
+            return "libgcc"
+        return "gcc"
+    if parts[:2] == ("lib", "bfd-plugins") or (
+            parts[0] == "lib" and name.startswith("xtensa_") and name.endswith(".so")):
+        return "binutils"
+    if parts[:2] == ("share", "man") and name.startswith(target + "-"):
+        return binary_component(name.rsplit(".", 1)[0])
+    if parts[:2] == ("share", "info") and name.split(".", 1)[0] in {
+            "as", "bfd", "binutils", "ctf-spec", "gprof", "ld", "ldint", "sframe-spec"}:
+        return "binutils"
+    return "gcc"
+
+
+def split_payload(g, payload, target):
+    """Produce Pacman component payloads from one complete installation."""
+    components = ("gcc", "binutils", "newlib", "picolibc", "libgcc", "libstdc++")
+    roots = {name: g["WORK"] / "outputs" / (target + "-" + name)
+             for name in components}
+    meta = g["WORK"] / "outputs" / target
+    for root in (*roots.values(), meta):
+        root.mkdir(parents=True)
+
+    notice = payload / "share/licenses" / target
+    for name, root in roots.items():
+        dest = root / "share/licenses" / (target + "-" + name)
+        dest.mkdir(parents=True)
+        shutil.copy2(notice / "sources.json", dest / "sources.json")
+        projects = ("binutils", "wrappers") if name == "binutils" else (
+            ("gcc", "wrappers") if name == "gcc" else ("gcc",))
+        for project in projects:
+            shutil.copytree(notice / project, dest / project, symlinks=True)
+    shutil.copytree(notice, meta / "share/licenses" / target, symlinks=True)
+    shutil.rmtree(notice)
+
+    prefix = Path("libexec/esp") / target
+    counts = dict.fromkeys(components, 0)
+    for path in sorted(payload.rglob("*")):
+        if path.is_dir() and not path.is_symlink():
+            continue
+        relative = path.relative_to(payload)
+        if relative.parts[0] == "bin":
+            component = component_for(relative, target)
+        elif relative.is_relative_to(prefix):
+            component = component_for(relative.relative_to(prefix), target)
+        else:
+            raise RuntimeError("Unclassified toolchain file: " + str(relative))
+        dest = roots[component] / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        # Renaming preserves symlinks and file modes without copying archives.
+        path.rename(dest)
+        counts[component] += 1
+
+    if not all(counts.values()):
+        raise RuntimeError("Empty toolchain component: " + str(counts))
+    print("Toolchain component file counts:", counts, flush=True)
+
+
 def build(g):
     r, work, run = g["RECIPE"], g["WORK"], g["run"]
     target = r["embedded_target"]
@@ -242,3 +354,4 @@ def build(g):
             if p.is_file() and p.name.upper().startswith(("LICENSE", "COPYING", "NOTICE")):
                 shutil.copy2(p, dest / p.name)
     shutil.copy2(g["RECIPE_DIR"] / "recipe.json", notice / "sources.json")
+    split_payload(g, payload, target)

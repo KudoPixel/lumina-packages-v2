@@ -22,12 +22,45 @@ epoch = int(os.environ.get("SOURCE_DATE_EPOCH", "0"))
 def run(*args, **kwargs):
     subprocess.run([str(x) for x in args], check=True, **kwargs)
 
+def valid_dependency_symlink(path):
+    """Resolve a relative install path in the declared package dependency closure."""
+    roots = list(dict.fromkeys([payload, *(p.parent.resolve() for p in dependency_libdirs)]))
+    pending = list(path.relative_to(payload).parts)
+    resolved = []
+    hops = 0
+    while pending:
+        part = pending.pop(0)
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if not resolved:
+                return False
+            resolved.pop()
+            continue
+        candidates = (root.joinpath(*resolved, part) for root in roots)
+        entry = next((p for p in candidates if p.is_symlink() or p.exists()), None)
+        if entry is None:
+            return False
+        if entry.is_symlink():
+            link = Path(os.readlink(entry))
+            hops += 1
+            if link.is_absolute() or hops > 40:
+                return False
+            pending = list(link.parts) + pending
+        else:
+            if pending and not entry.is_dir():
+                return False
+            resolved.append(part)
+    return bool(resolved)
+
+
 libs = {p.name for directory in [payload / "lib", *dependency_libdirs] for p in directory.rglob("*.so*")}
 system = set(profile["system_libraries"])
 for p in sorted(payload.rglob("*")):
     if p.is_symlink():
         if not p.resolve().is_relative_to(payload) or not p.exists():
-            raise RuntimeError("invalid library symlink: " + str(p))
+            if not valid_dependency_symlink(p):
+                raise RuntimeError("invalid library symlink: " + str(p))
         continue
     if not p.is_file():
         continue
