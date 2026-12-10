@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from recipes import depname
 import re
 import subprocess
 import tempfile
@@ -169,7 +170,7 @@ def publish(arch, paths, key, scratch):
         release = release_by_tag(tag, required=True)
     existing = assets(release)
     needed = {p.name for p in paths} | {p.name+".sig" for p in paths}
-    index_names = {"lumina.db", "lumina.db.sig", "lumina.files", "lumina.files.sig", "lumina-signing.asc"}
+    index_names = {"lumina.db", "lumina.db.sig", "lumina.files", "lumina.files.sig", "lumina-signing.asc", "lumina-bootstrap.tar.zst", "lumina-bootstrap.tar.zst.sig"}
     if len(set(existing) | needed | index_names) > 1000:
         raise ValueError("release asset limit reached")
     previous = scratch / "previous"
@@ -221,7 +222,37 @@ def publish(arch, paths, key, scratch):
         (index / ("lumina."+suffix+".tar.gz")).rename(alias)
         sign(alias, key)
     (index/"lumina-signing.asc").write_text(gpg("--armor", "--export", key, capture=True))
-    # Only index files are mutable. All packages and their signatures remain immutable.
+    # Bootstrap is a distribution artifact, not a Pacman package. Use the
+    # native host Pacman to register the already verified package metadata.
+    bootstrap = scratch / "bootstrap"
+    bootstrap.mkdir()
+    chosen = {}
+    def include(name):
+        if name in chosen:
+            return
+        pkg = selected[name][1]
+        chosen[name] = pkg
+        raw = run("bsdtar", "-xOf", pkg, ".PKGINFO", capture=True)
+        for line in raw.splitlines():
+            if line.startswith("depend = "):
+                include(depname(line.split(" = ", 1)[1]))
+    include("pacman")
+    for pkg in chosen.values():
+        run("bsdtar", "-xf", pkg, "-C", bootstrap, "--no-same-owner",
+            "--exclude=.PKGINFO", "--exclude=.BUILDINFO", "--exclude=.MTREE")
+    db = bootstrap / "var/lib/pacman"
+    db.mkdir(parents=True, exist_ok=True)
+    conf = scratch / "bootstrap.conf"
+    conf.write_text("[options]\nArchitecture = " + arch + "\nSigLevel = Required\nLocalFileSigLevel = Required\n")
+    gpg("--import-ownertrust", data=key + ":6:\n")
+    run("sudo", "pacman", "--root", bootstrap, "--dbpath", db, "--config", conf,
+        "--gpgdir", ENV["GNUPGHOME"], "--logfile", scratch / "bootstrap.log",
+        "-U", "--dbonly", "--noscriptlet", "--noconfirm", *chosen.values())
+    archive = index / "lumina-bootstrap.tar.zst"
+    run("sudo", "bsdtar", "--zstd", "-cf", archive, "--uid", "0", "--gid", "0",
+        "-C", bootstrap, ".")
+    sign(archive, key)
+    # Only index/bootstrap files are mutable. All packages and their signatures remain immutable.
     for name in sorted(index_names):
         gh("release", "upload", tag, index/name, "--repo", REPO, "--clobber")
 

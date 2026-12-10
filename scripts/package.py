@@ -8,10 +8,12 @@ import re
 import shutil
 import subprocess
 import sys
+from recipes import outputs
 
 root = Path(__file__).resolve().parents[1]
-payload, out, recipe_path, profile_path = map(lambda p: Path(p).resolve(), sys.argv[1:])
-recipe = json.loads(recipe_path.read_text())
+payload, out, recipe_path, profile_path = map(lambda p: Path(p).resolve(), sys.argv[1:5])
+recipe = outputs(json.loads(recipe_path.read_text()))[sys.argv[5]]
+dependency_libdirs = [Path(p) for p in sys.argv[6:]]
 profile = json.loads(profile_path.read_text())
 out.mkdir(parents=True, exist_ok=True)
 tool = Path(os.environ["ANDROID_NDK_HOME"]) / "toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
@@ -19,7 +21,7 @@ epoch = int(os.environ.get("SOURCE_DATE_EPOCH", "0"))
 def run(*args, **kwargs):
     subprocess.run([str(x) for x in args], check=True, **kwargs)
 
-libs = {p.name for p in (payload / "lib").glob("*.so*")}
+libs = {p.name for directory in [payload / "lib", *dependency_libdirs] for p in directory.glob("*.so*")}
 system = set(profile["system_libraries"])
 for p in sorted(payload.rglob("*")):
     if p.is_symlink():
@@ -27,6 +29,9 @@ for p in sorted(payload.rglob("*")):
             raise RuntimeError("invalid library symlink: " + str(p))
         continue
     if not p.is_file():
+        continue
+    if p.relative_to(payload).parts[0] == "sysroot":
+        # NDK linker stubs are target inputs, not runnable ELF payloads.
         continue
     with p.open("rb") as stream:
         if stream.read(4) != b"\x7fELF":
@@ -43,7 +48,7 @@ for p in sorted(payload.rglob("*")):
 version = recipe["version"] + "-" + str(recipe["pkgrel"])
 size = sum(p.stat().st_size for p in payload.rglob("*") if p.is_file() and not p.is_symlink())
 name = recipe["name"]
-fields = {"pkgname": name, "pkgbase": name, "pkgver": version,
+fields = {"pkgname": name, "pkgbase": recipe["pkgbase"], "pkgver": version,
           "pkgdesc": recipe["description"], "url": recipe["url"],
           "builddate": epoch, "packager": "Lumina CI", "size": size, "arch": profile["arch"]}
 info = "".join(f"{key} = {value}\n" for key, value in fields.items())
@@ -52,7 +57,7 @@ for key, values in (("license", recipe["license"]), ("depend", recipe.get("depen
     info += "".join(f"{key} = {value}\n" for value in values)
 (payload / ".PKGINFO").write_text(info)
 (payload / ".BUILDINFO").write_text(
-    f"format = 2\npkgname = {name}\npkgbase = {name}\npkgver = {version}\n"
+    f"format = 2\npkgname = {name}\npkgbase = {recipe['pkgbase']}\npkgver = {version}\n"
     f"pkgarch = {profile['arch']}\npackager = Lumina CI\nbuilddate = {epoch}\n"
 )
 for p in payload.rglob("*"):

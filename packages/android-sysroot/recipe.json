@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "pkgrel": 1,
+  "dependencies": [],
+  "url": "https://developer.android.com/ndk",
+  "license": [
+    "Apache-2.0",
+    "BSD-3-Clause"
+  ],
+  "sources": [],
+  "name": "android-sysroot",
+  "version": "27.3.13750724",
+  "description": "Android NDK C and C++ target headers and libraries",
+  "outputs": [
+    {
+      "name": "android-sysroot"
+    },
+    {
+      "name": "libc++",
+      "description": "Android NDK shared C++ runtime"
+    },
+    {
+      "name": "compiler-rt",
+      "description": "Android target compiler builtins and static unwind runtime"
+    }
+  ]
+}

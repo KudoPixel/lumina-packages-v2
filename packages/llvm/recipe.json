@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "name": "llvm",
+  "version": "21.1.8",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "LLVM native Android compiler infrastructure and binary tools",
+  "url": "https://llvm.org/",
+  "license": [
+    "Apache-2.0 WITH LLVM-exception"
+  ],
+  "dependencies": [
+    "libc++",
+    "zlib",
+    "zstd"
+  ],
+  "build_dependencies": [
+    "libc++",
+    "zlib",
+    "zstd",
+    "android-sysroot",
+    "compiler-rt"
+  ],
+  "outputs": [
+    {
+      "name": "llvm"
+    },
+    {
+      "name": "lld",
+      "description": "LLVM native Android linker",
+      "dependencies": [
+        "llvm"
+      ]
+    },
+    {
+      "name": "clang",
+      "description": "Clang native C/C++ compiler for Android",
+      "dependencies": [
+        "llvm",
+        "lld",
+        "android-sysroot",
+        "compiler-rt",
+        "libc++"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "name": "llvm-project",
+      "version": "21.1.8",
+      "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-21.1.8/llvm-project-21.1.8.src.tar.xz",
+      "sha256": "4633a23617fa31a3ea51242586ea7fb1da7140e426bd62fc164261fe036aa142"
+    }
+  ]
+}

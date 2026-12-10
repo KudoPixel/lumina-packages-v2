@@ -10,6 +10,7 @@ import sys
 import tarfile
 import argparse
 import runpy
+from recipes import outputs, filename, closure, depname
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JOBS = str(min(os.cpu_count() or 2, 8))
@@ -57,7 +58,7 @@ def autotools(src, *opts):
     run("make", "install", cwd=src, env=ENV)
 
 
-def build(recipe_path, profile_path):
+def build(recipe_path, profile_path, catalog, existing, dependency_files):
     global RECIPE, RECIPE_DIR, PROFILE, WORK, PREFIX, TOOL, TRIPLE, CC, CXX, ENV
     RECIPE_DIR = recipe_path.parent
     RECIPE = json.loads(recipe_path.read_text())
@@ -77,6 +78,18 @@ def build(recipe_path, profile_path):
                CFLAGS="-O2 -fPIC", CPPFLAGS="-I" + str(PREFIX / "include"),
                LDFLAGS="-L" + str(PREFIX / "lib"), PKG_CONFIG_LIBDIR=str(PREFIX / "lib/pkgconfig"),
                PKG_CONFIG_PATH="", PKG_CONFIG="/usr/bin/pkg-config")
+    # Build dependencies live in a separate prefix; only newly installed
+    # files enter output packages.
+    deps = WORK / "dependencies"
+    deps.mkdir()
+    for name in closure(RECIPE.get("build_dependencies", []), catalog):
+        archive = dependency_files(name)
+        run("bsdtar", "-xf", archive, "-C", deps,
+            "--exclude=.PKGINFO", "--exclude=.BUILDINFO", "--exclude=.MTREE")
+    ENV["CPPFLAGS"] += " -I" + str(deps / "include")
+    ENV["LDFLAGS"] += " -L" + str(deps / "lib")
+    ENV["PKG_CONFIG_LIBDIR"] += os.pathsep + str(deps / "lib/pkgconfig")
+    globals()["DEPS"] = deps
     if RECIPE["adapter"] == "custom":
         runpy.run_path(str(RECIPE_DIR / "build.py"), init_globals=globals())
     else:
@@ -111,8 +124,26 @@ def build(recipe_path, profile_path):
                 if p.is_file() and p.name.upper().startswith(("LICENSE", "COPYING", "COPYRIGHT", "NOTICE")):
                     shutil.copy2(p, target / p.name)
         shutil.copy2(recipe_path, licenses / "sources.json")
-    run(sys.executable, ROOT / "scripts/package.py", WORK / "payload",
-        ROOT / "dist", recipe_path, profile_path)
+    group = outputs(RECIPE)
+    roots = {name: WORK / "outputs" / name for name in group}
+    if len(group) == 1 and (WORK / "payload").exists():
+        roots[next(iter(group))] = WORK / "payload"
+    # Package each output once, with only the declared runtime closure.
+    for name, meta in group.items():
+        file = filename(meta, PROFILE)
+        if file in existing and file + ".sig" in existing:
+            continue
+        if not roots[name].is_dir():
+            raise RuntimeError("missing output payload: " + name)
+        libdirs = []
+        for dep in closure(meta.get("dependencies", []), catalog):
+            if dep in roots:
+                libdirs.append(roots[dep] / "lib")
+            else:
+                # External runtime packages have been staged by build_dependencies.
+                libdirs.append(deps / "lib")
+        run(sys.executable, ROOT / "scripts/package.py", roots[name],
+            ROOT / "dist", recipe_path, profile_path, name, *libdirs)
 
 def main():
     parser = argparse.ArgumentParser()
@@ -123,24 +154,85 @@ def main():
     profile_path = ROOT / "profiles" / (args.profile + ".json")
     profile = json.loads(profile_path.read_text())
     existing = set(json.loads(args.published.read_text())) if args.published else set()
-    recipes = sorted((ROOT / "packages").glob("*/recipe.json"))
-    selected = 0
-    for recipe_path in recipes:
-        recipe = json.loads(recipe_path.read_text())
-        if recipe_path.parent.name != recipe["name"]:
-            raise ValueError("recipe directory does not match package name")
-        if args.package and recipe["name"] != args.package:
-            continue
+    recipes = {}
+    catalog = {}
+    owners = {}
+    for path in sorted((ROOT / "packages").glob("*/recipe.json")):
+        recipe = json.loads(path.read_text())
+        if path.parent.name != recipe["name"]:
+            raise ValueError("recipe directory does not match package base")
         if recipe["profile"] != args.profile:
             continue
-        selected += 1
-        filename = f"{recipe['name']}-{recipe['version']}-{recipe['pkgrel']}-{profile['arch']}.pkg.tar.zst"
-        if filename in existing and filename+".sig" in existing:
-            print("Already published:", filename)
-            continue
-        build(recipe_path, profile_path)
-    if args.package and not selected:
-        raise ValueError("package not found for profile")
+        recipes[recipe["name"]] = path
+        for name, meta in outputs(recipe).items():
+            if name in catalog:
+                raise ValueError("duplicate package: " + name)
+            catalog[name] = meta
+            owners[name] = recipe["name"]
+    for name in catalog:
+        closure([name], catalog)
+    cache = ROOT / "work" / profile["arch"] / "dependency-downloads"
+    cache.mkdir(parents=True, exist_ok=True)
+    def dependency_file(name):
+        file = filename(catalog[name], profile)
+        local = ROOT / "dist" / file
+        if local.exists():
+            return local
+        if file not in existing or file + ".sig" not in existing:
+            raise RuntimeError("build dependency not available: " + file)
+        base = "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/releases/download/" + profile["arch"]
+        for asset in ("lumina-signing.asc", file, file + ".sig"):
+            if not (cache / asset).exists():
+                run("curl", "-fL", "--retry", "3", "-o", cache / asset, base + "/" + asset)
+        home = cache / "gnupg"
+        home.mkdir(mode=0o700, exist_ok=True)
+        listing = subprocess.check_output(["gpg", "--batch", "--with-colons", "--show-keys",
+            str(cache / "lumina-signing.asc")], text=True)
+        fingerprints = []
+        primary = False
+        for line in listing.splitlines():
+            fields = line.split(":")
+            if fields[0] == "pub":
+                primary = True
+            elif fields[0] == "fpr" and primary:
+                fingerprints.append(fields[9])
+                primary = False
+        if fingerprints != [os.environ["GPG_FINGERPRINT"].strip().upper()]:
+            raise RuntimeError("build dependency signing key mismatch")
+        run("gpg", "--homedir", home, "--batch", "--import", cache / "lumina-signing.asc")
+        run("gpg", "--homedir", home, "--batch", "--verify", cache / (file + ".sig"), cache / file)
+        return cache / file
+    done = set()
+    active = set()
+    def visit(base):
+        if base in done:
+            return
+        if base in active:
+            raise ValueError("build dependency cycle: " + base)
+        active.add(base)
+        path = recipes[base]
+        recipe = json.loads(path.read_text())
+        for dep in closure(recipe.get("build_dependencies", []), catalog):
+            owner = owners[dep]
+            if owner != base:
+                visit(owner)
+        group = outputs(recipe)
+        pending = [name for name, meta in group.items()
+                   if not all(x in existing for x in (filename(meta, profile), filename(meta, profile)+".sig"))]
+        if pending:
+            build(path, profile_path, catalog, existing, dependency_file)
+        else:
+            print("Already published:", base)
+        active.remove(base)
+        done.add(base)
+    if args.package:
+        base = owners.get(args.package, args.package)
+        if base not in recipes:
+            raise ValueError("package not found for profile")
+        visit(base)
+    else:
+        for base in recipes:
+            visit(base)
 
 if __name__ == "__main__":
     main()

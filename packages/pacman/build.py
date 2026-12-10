@@ -174,6 +174,52 @@ def build_one(spec, src):
                 if p.is_file() and p.name.upper().startswith(("LICENSE", "COPYING", "COPYRIGHT", "NOTICE")):
                     shutil.copy2(p, target / p.name)
         shutil.copy2(RECIPE_DIR / "recipe.json", license_dir / "sources.json")
+        # Split the previously self-contained bootstrap into ordinary packages.
+        from recipes import outputs
+        dests = {name: WORK / "outputs" / name for name in outputs(RECIPE)}
+        for dest in dests.values():
+            dest.mkdir(parents=True)
+        def put(source, name, relative):
+            target = dests[name] / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target, follow_symlinks=False)
+        prefixes = {
+            "libz.so": "zlib", "libzstd.so": "zstd",
+            "libcrypto.so": "openssl", "libssl.so": "openssl",
+            "libarchive.so": "libarchive", "libcurl.so": "libcurl",
+            "libgpg-error.so": "libgpg-error", "libassuan.so": "libassuan",
+            "libgcrypt.so": "libgcrypt", "libksba.so": "libksba",
+            "libnpth.so": "libnpth", "libgpgme.so": "gpgme", "libalpm.so": "libalpm",
+        }
+        for lib in (payload / "lib").iterdir():
+            name = next((v for k, v in prefixes.items()
+                         if lib.name == k or lib.name.startswith(k + ".")), None)
+            if name is None:
+                raise RuntimeError("unassigned library: " + lib.name)
+            put(lib, name, "lib/" + lib.name)
+        for item in (payload / "bin").iterdir():
+            name = "gnupg" if item.name in ("gpg", "gpgv", "gpgconf", "gpg-agent",
+                "gpg-connect-agent", "gpgconf.ctl") else "pacman"
+            put(item, name, "bin/" + item.name)
+        for item in (payload / "libexec").iterdir():
+            put(item, "pacman", "libexec/" + item.name)
+        put(payload / "etc/pacman.conf", "pacman", "etc/pacman.conf")
+        put(ca_dir / "ca-certificates.crt", "ca-certificates", "etc/ssl/certs/ca-certificates.crt")
+        shutil.copytree(keydir, dests["pacman"] / "share/pacman/keyrings")
+        # Expose public compression headers for downstream native builds.
+        for glob, name in (("zlib.h", "zlib"), ("zconf.h", "zlib"), ("zstd*.h", "zstd")):
+            for item in (PREFIX / "include").glob(glob):
+                put(item, name, "include/" + item.name)
+        for name, dest in dests.items():
+            source = {"libcurl": "curl", "libalpm": "pacman"}.get(name, name)
+            notices = dest / "share/licenses" / name
+            notices.mkdir(parents=True)
+            if (license_dir / source).is_dir():
+                shutil.copytree(license_dir / source, notices, dirs_exist_ok=True)
+            if name == "ca-certificates":
+                shutil.copy2(license_dir / "ca-certificates-copyright", notices / "copyright")
+            shutil.copy2(RECIPE_DIR / "recipe.json", notices / "sources.json")
+
     else:
         raise RuntimeError("unknown build adapter: " + name)
 
