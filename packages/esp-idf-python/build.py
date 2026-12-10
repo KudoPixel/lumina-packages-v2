@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import shlex
 import subprocess
 import tarfile
 import urllib.request
@@ -58,6 +59,22 @@ def extract_source(archive, dest):
         raise RuntimeError("Unexpected Python source layout")
     return roots[0]
 
+# cibuildwheel's Android setup replaces PKG_CONFIG_LIBDIR and related
+# variables with the reference Python prefix. Supply an isolated pkg-config
+# executable via the build-machine PATH for backends that call pkg-config
+# directly, and a backend-local environment for those using PKG_CONFIG.
+pkgconfig = WORK / "android-pkg-config"
+pkgconfig.mkdir()
+pc_dirs = os.pathsep.join(str(DEPS / name) for name in ("lib/pkgconfig", "share/pkgconfig"))
+pc = pkgconfig / "pkg-config"
+pc.write_text("#!/bin/sh\n"
+              "unset PKG_CONFIG_SYSROOT_DIR PKG_CONFIG_PATH PKG_CONFIG_RELOCATE_PATHS\n"
+              "export PKG_CONFIG_LIBDIR=" + shlex.quote(pc_dirs) + "\n"
+              'exec /usr/bin/pkg-config "$@"\n')
+pc.chmod(0o755)
+run(pc, "--exists", "libffi", "openssl", env=host_env)
+run(pc, "--cflags", "--libs", "libffi", env=host_env)
+
 wheelhouse = WORK / "wheelhouse"
 wheelhouse.mkdir()
 lock = []
@@ -91,6 +108,13 @@ for item in sorted(resolved, key=lambda x: canonical(x["metadata"]["name"])):
         if key == "esptool" and record["digests"]["sha256"] != RECIPE["sources"][0]["sha256"]:
             raise RuntimeError("esptool source checksum differs from recipe")
         source = extract_source(download(record), WORK / "python-sources" / key)
+        if key == "cffi":
+            setup = source / "setup.py"
+            text = setup.read_text()
+            old = "os.environ.get('PKG_CONFIG','pkg-config')"
+            if text.count(old) != 1:
+                raise RuntimeError("Unexpected CFFI pkg-config configuration")
+            setup.write_text(text.replace(old, repr(str(pc))))
         if key == "psutil":
             common = source / "psutil/_common.py"
             text = common.read_text()
@@ -113,7 +137,7 @@ for item in sorted(resolved, key=lambda x: canonical(x["metadata"]["name"])):
                          CIBW_TEST_SKIP="*", CIBW_REPAIR_WHEEL_COMMAND_ANDROID="",
                          CIBW_ENVIRONMENT_ANDROID=(
                              f'OPENSSL_DIR="{DEPS}" OPENSSL_NO_VENDOR=1 '
-                             f'PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG_LIBDIR="{DEPS}/lib/pkgconfig" '
+                             f'PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG_PATH="{pc_dirs}" '
                              f'CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="{CC}"'))
             output = dest / "android"
             output.mkdir()

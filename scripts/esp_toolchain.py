@@ -32,9 +32,9 @@ def elf_header(path):
         header = stream.read(20)
     if header[:4] != b"\x7fELF":
         return None
-    if len(header) < 20 or header[5] != 1:
-        raise RuntimeError("Unsupported ELF byte order: " + str(path))
-    return struct.unpack_from("<HH", header, 16)
+    if len(header) < 20 or header[4] not in (1, 2) or header[5] not in (1, 2):
+        raise RuntimeError("Invalid ELF identification: " + str(path))
+    return struct.unpack_from("<HH" if header[5] == 1 else ">HH", header, 16)
 
 def runtime_data(reference, prefix, target):
     """Install vendor multilib target data, never Linux host executables."""
@@ -97,13 +97,36 @@ def build(g):
     prefix.mkdir(parents=True)
     reference = g["fetch"](r["sources"][0])
     runtime_data(reference, prefix, target)
+    # Autoconf subprojects also look up tools by the canonical host triplet.
+    # Use the NDK LLVM tools for Android host objects, never the firmware tools.
+    host_tools = work / "android-host-tools"
+    host_tools.mkdir()
+    llvm_bin = g["TOOL"] / "bin"
+    for name, executable in {
+        "gcc": g["CC"], "g++": g["CXX"], "cc": g["CC"], "c++": g["CXX"],
+        "ar": llvm_bin / "llvm-ar", "ranlib": llvm_bin / "llvm-ranlib",
+        "nm": llvm_bin / "llvm-nm", "objdump": llvm_bin / "llvm-objdump",
+        "readelf": llvm_bin / "llvm-readelf", "strip": llvm_bin / "llvm-strip",
+        "objcopy": llvm_bin / "llvm-objcopy", "ld": llvm_bin / "ld.lld",
+        "as": g["CC"],
+    }.items():
+        for triple in (g["TRIPLE"], "aarch64-unknown-linux-android"):
+            path = host_tools / (triple + "-" + name)
+            if name == "as":
+                path.write_text('#!/bin/sh\nexec "' + str(executable) + '" -c -x assembler "$@"\n')
+                path.chmod(0o755)
+            else:
+                path.symlink_to(executable)
     env = target_env(g)
     env.update(CC=str(g["CC"]), CXX=str(g["CXX"]),
                CC_FOR_BUILD="gcc", CXX_FOR_BUILD="g++",
                CFLAGS_FOR_BUILD="-O2", CXXFLAGS_FOR_BUILD="-O2",
-               LDFLAGS_FOR_BUILD="", NM=str(g["TOOL"] / "bin/llvm-nm"),
-               PATH=str(reference / "bin") + os.pathsep + os.environ["PATH"])
-    env["CXXFLAGS"] += " -stdlib=libc++"
+               CPPFLAGS_FOR_BUILD="", LDFLAGS_FOR_BUILD="",
+               NM=str(llvm_bin / "llvm-nm"), OBJDUMP=str(llvm_bin / "llvm-objdump"),
+               READELF=str(llvm_bin / "llvm-readelf"),
+               PATH=os.pathsep.join((str(host_tools), str(reference / "bin"), os.environ["PATH"])))
+    # The NDK C++ driver selects libc++ by default. Host g++ must not inherit
+    # Clang-only driver flags when compiling build-machine generators.
     env["LDFLAGS"] += " -Wl,--no-as-needed -lm"
     common = ["--build=x86_64-pc-linux-gnu", "--host=" + g["TRIPLE"],
               "--target=" + target, "--prefix=" + str(prefix),
@@ -148,7 +171,10 @@ def build(g):
     if not xtensa:
         args += ["--with-arch=rv32gc", "--with-abi=ilp32"]
     run(gcc / "configure", *common, *args, cwd=directory, env=env)
-    run("make", "-j" + g["JOBS"], "all-gcc", cwd=directory, env=env)
+    run("make", "-j" + g["JOBS"], "all-gcc",
+        "CC_FOR_BUILD=gcc", "CXX_FOR_BUILD=g++", "CFLAGS_FOR_BUILD=-O2",
+        "CXXFLAGS_FOR_BUILD=-O2", "CPPFLAGS_FOR_BUILD=", "LDFLAGS_FOR_BUILD=",
+        cwd=directory, env=env)
     run("make", "install-gcc", cwd=directory, env=env)
     wrappers = checkout(g, "wrappers")
     if xtensa:

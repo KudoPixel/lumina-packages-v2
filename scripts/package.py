@@ -46,10 +46,12 @@ for p in sorted(payload.rglob("*")):
                    if relative.startswith(directory.rstrip("/") + "/")]
         with p.open("rb") as stream:
             header = stream.read(20)
-        if len(header) != 20 or header[4:6] != b"\x01\x01":
+        if len(header) != 20 or header[4] != 1 or header[5] not in (1, 2):
             raise RuntimeError("invalid foreign ELF class or byte order: " + relative)
-        kind, machine = struct.unpack_from("<HH", header, 16)
-        if machine not in allowed or kind != 1 or re.search(r"Shared library:|\bINTERP\b", info):
+        kind, machine = struct.unpack_from("<HH" if header[5] == 1 else ">HH", header, 16)
+        if (machine not in allowed or kind != 1 or
+                (header[5] == 2 and machine != 94) or
+                re.search(r"Shared library:|\bINTERP\b", info)):
             raise RuntimeError("wrong target ELF: " + relative)
         continue
     for name in re.findall(r"Shared library: \[([^\]]+)\]", info):
