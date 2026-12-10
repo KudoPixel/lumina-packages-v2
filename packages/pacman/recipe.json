@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "pacman",
   "version": "7.1.0",
-  "pkgrel": 2,
+  "pkgrel": 3,
   "adapter": "custom",
   "profile": "android-aarch64",
   "dependencies": [],

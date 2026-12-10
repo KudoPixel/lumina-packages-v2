@@ -17,7 +17,7 @@ Server = https://github.com/KudoPixel/lumina-packages-v2/releases/download/$arch
 Use the standard Pacman protocol. Repository indexes are generated with repo-add from signed packages, selecting the newest version of each package. Index files are replaceable; versioned package assets are not. Publish package assets before replacing indexes.
 
 ## CI and trust
-A push to main affecting build inputs, or a manual workflow run, builds unpublished recipe versions. A successful build produces package archives, checksums and provenance. A separate publication job in the same workflow signs and uploads the archives and updates indexes. Publication uses GPG_PRIVATE_KEY, GPG_PASSPHRASE and GPG_FINGERPRINT; validate the signing fingerprint and signatures. Clients require package and database signatures. The public key fingerprint must be established through a trusted distribution channel.
+A push to main affecting build inputs, or a manual workflow run, builds unpublished recipe versions. A successful build produces package archives, checksums and provenance. A separate publication job in the same workflow signs and uploads the archives and updates indexes. Publication uses GPG_PRIVATE_KEY, GPG_PASSPHRASE and GPG_FINGERPRINT; validate the signing fingerprint and signatures. The default client signature policy requires repository package signatures; database and local package signatures are optional. The public key fingerprint must be established through a trusted distribution channel.
 
 ## Installation
 Pacman ships with the default Lumina repository configuration. Executable-relative paths locate the installation root, configuration, database, cache and keyring. The installation remains in application-owned storage.
