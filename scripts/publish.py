@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 from recipes import depname
+from release_io import download_asset, list_assets, release_by_tag
 import re
 import subprocess
 import tempfile
@@ -31,9 +32,6 @@ def sha(path):
 
 def gh(*args, capture=False):
     return run("gh", *args, capture=capture)
-
-def api(path):
-    return json.loads(gh("api", path, capture=True))
 
 def metadata(pkg):
     raw = run("bsdtar", "-xOf", pkg, ".PKGINFO", capture=True)
@@ -98,43 +96,6 @@ def sign(path, key):
         data=os.environ.get("GPG_PASSPHRASE", "")+"\n")
     verify(path, key)
 
-def release_by_tag(tag, required=False):
-    """Read an exact release, without depending on a paginated list snapshot."""
-    endpoint = f"repos/{REPO}/releases/tags/{tag}"
-    attempts = 6 if required else 1
-    for attempt in range(attempts):
-        result = subprocess.run(["gh", "api", endpoint], env=ENV, text=True,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        if result.returncode == 0:
-            release = json.loads(result.stdout)
-            if release.get("tag_name") != tag or not release.get("id"):
-                raise ValueError("unexpected release identity: " + tag)
-            return release
-        if "HTTP 404" not in result.stderr:
-            raise RuntimeError("release lookup failed: " + result.stderr.strip())
-        if attempt + 1 < attempts:
-            time.sleep(min(2 ** attempt, 8))
-    if required:
-        raise RuntimeError("release not visible after creation: " + tag)
-    return None
-
-def assets(release):
-    pages = json.loads(gh("api", "--paginate", "--slurp",
-                          f"repos/{REPO}/releases/{release['id']}/assets?per_page=100",
-                          capture=True))
-    return {a["name"]: a for page in pages for a in page}
-
-def download(tag, name, dest, asset):
-    path = dest / name
-    if not path.exists():
-        gh("release", "download", tag, "--repo", REPO, "--pattern", name, "--dir", dest)
-    if path.is_symlink() or not path.is_file():
-        raise ValueError("missing release asset: " + name)
-    digest = asset.get("digest")
-    if digest and digest != "sha256:" + sha(path):
-        raise ValueError("release asset digest mismatch: " + name)
-    return path
-
 def upload(tag, path):
     # No --clobber: a versioned payload or signature is immutable.
     gh("release", "upload", tag, path, "--repo", REPO)
@@ -163,14 +124,14 @@ def candidates(directory, arch, build_key=None):
 
 def publish(arch, paths, key, scratch):
     tag = arch
-    release = release_by_tag(tag)
+    release = release_by_tag(REPO, tag)
     if release is None:
         gh("api", "--method", "POST", f"repos/{REPO}/releases",
            "-f", "tag_name="+tag, "-f", "target_commitish="+os.environ["GITHUB_SHA"],
            "-f", "name="+tag, "-f", "body=Lumina package repository for "+arch,
            "-F", "draft=false", "-F", "prerelease=false", "-f", "make_latest=false", capture=True)
-        release = release_by_tag(tag, required=True)
-    existing = assets(release)
+        release = release_by_tag(REPO, tag, required=True)
+    existing = list_assets(REPO, release)
     # Reuse immutable signed assets if another run already published them.
     paths = [p for p in paths if not {p.name, p.name+".sig"} <= set(existing)]
     needed = {p.name for p in paths} | {p.name+".sig" for p in paths}
@@ -181,12 +142,12 @@ def publish(arch, paths, key, scratch):
     previous.mkdir()
     for pkg in paths:
         if pkg.name in existing:
-            prior = download(tag, pkg.name, previous, existing[pkg.name])
+            prior = download_asset(REPO, existing[pkg.name], previous / pkg.name)
             if sha(prior) != sha(pkg):
                 raise ValueError("immutable package collision; bump pkgrel: "+pkg.name)
         sig = Path(str(pkg)+".sig")
         if sig.name in existing:
-            sig.write_bytes(download(tag, sig.name, previous, existing[sig.name]).read_bytes())
+            sig.write_bytes(download_asset(REPO, existing[sig.name], previous / sig.name).read_bytes())
             verify(pkg, key)
         else:
             sign(pkg, key)
@@ -195,7 +156,7 @@ def publish(arch, paths, key, scratch):
             if asset.name not in existing:
                 upload(tag, asset)
     for attempt in range(6):
-        listed = assets(release)
+        listed = list_assets(REPO, release)
         if needed <= set(listed):
             break
         if attempt == 5:
@@ -212,8 +173,8 @@ def publish(arch, paths, key, scratch):
         if pkgname not in latest or int(run("vercmp", version, latest[pkgname][0], capture=True)) > 0:
             latest[pkgname] = (version, name)
     for _, name in sorted(latest.values()):
-        pkg = download(tag, name, store, listed[name])
-        download(tag, name+".sig", store, listed[name+".sig"])
+        pkg = download_asset(REPO, listed[name], store / name)
+        download_asset(REPO, listed[name+".sig"], store / (name+".sig"))
         verify(pkg, key)
         info = metadata(pkg)
         if info["arch"] not in (arch, "any"):

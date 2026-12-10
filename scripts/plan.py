@@ -9,6 +9,7 @@ import subprocess
 import tarfile
 import tempfile
 from recipes import outputs, closure, filename
+from release_io import download_asset, list_assets, release_by_tag
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,24 +36,17 @@ def catalog_for(profile_name):
         graph[base] = sorted({owners[n] for n in closure(deps, catalog) if owners[n] != base})
     return recipes, catalog, owners, graph
 
-def snapshot(arch):
+def snapshot(arch, include_index=True):
     repo = os.environ["GITHUB_REPOSITORY"]
-    result = subprocess.run(["gh", "api", f"repos/{repo}/releases/tags/{arch}"],
-                            capture_output=True, text=True)
-    if result.returncode:
-        if "HTTP 404" in result.stderr:
-            return set(), set()
-        raise RuntimeError(result.stderr)
-    release = json.loads(result.stdout)
-    pages = json.loads(command("gh", "api", "--paginate", "--slurp",
-                              f"repos/{repo}/releases/{release['id']}/assets?per_page=100"))
-    assets = {a["name"] for page in pages for a in page}
+    release = release_by_tag(repo, arch)
+    if release is None:
+        return set(), set()
+    listed = list_assets(repo, release)
+    assets = set(listed)
     indexed = set()
-    if "lumina.db" in assets and "lumina.db.sig" in assets:
+    if include_index and {"lumina.db", "lumina.db.sig"} <= assets:
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "lumina.db"
-            subprocess.run(["gh", "release", "download", arch, "--repo", repo,
-                            "--pattern", "lumina.db", "--output", str(path)], check=True)
+            path = download_asset(repo, listed["lumina.db"], Path(tmp) / "lumina.db")
             with tarfile.open(path, "r:*") as db:
                 for member in db.getmembers():
                     if member.isfile() and member.name.endswith("/desc"):
@@ -89,7 +83,7 @@ def main():
     ap.add_argument("--snapshot-only", action="store_true")
     args = ap.parse_args()
     profile = json.loads((ROOT / "profiles" / (args.profile + ".json")).read_text())
-    assets, indexed = snapshot(profile["arch"])
+    assets, indexed = snapshot(profile["arch"], include_index=not args.snapshot_only)
     Path("published.json").write_text(json.dumps(sorted(assets)))
     if args.snapshot_only:
         return
