@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "name": "esp-idf",
+  "version": "6.1.1",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Espressif IoT Development Framework and firmware build tools",
+  "url": "https://github.com/espressif/esp-idf",
+  "license": [
+    "Apache-2.0"
+  ],
+  "dependencies": [
+    "python",
+    "python-pip",
+    "esp-idf-python",
+    "esptool",
+    "xtensa-esp-elf",
+    "riscv32-esp-elf",
+    "cmake",
+    "ninja",
+    "git"
+  ],
+  "build_dependencies": [],
+  "outputs": [
+    "esp-idf"
+  ],
+  "sources": [
+    {
+      "name": "esp-idf",
+      "url": "https://github.com/espressif/esp-idf/releases/download/v6.1.1/esp-idf-v6.1.1.zip",
+      "sha256": "07572e75dd4ea96aea493af1614f3314ea90c5e205259b485d2c809e8d45986d"
+    }
+  ]
+}

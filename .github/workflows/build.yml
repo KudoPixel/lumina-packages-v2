@@ -93,6 +93,30 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['cups'] }}
     secrets: inherit
+  recipe_esp_idf:
+    name: esp-idf
+    needs: [plan, recipe_android_sysroot, recipe_bzip2, recipe_cmake, recipe_esp_idf_python, recipe_git, recipe_gmp, recipe_libexpat, recipe_libffi, recipe_mpc, recipe_mpfr, recipe_ninja, recipe_pacman, recipe_python, recipe_python_pip, recipe_riscv32_esp_elf, recipe_sqlite, recipe_xtensa_esp_elf, recipe_xz]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['esp-idf'] && (!fromJSON(needs.plan.outputs.selected)['android-sysroot'] || needs.recipe_android_sysroot.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['bzip2'] || needs.recipe_bzip2.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['cmake'] || needs.recipe_cmake.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['esp-idf-python'] || needs.recipe_esp_idf_python.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['git'] || needs.recipe_git.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['gmp'] || needs.recipe_gmp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libexpat'] || needs.recipe_libexpat.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libffi'] || needs.recipe_libffi.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['mpc'] || needs.recipe_mpc.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['mpfr'] || needs.recipe_mpfr.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['ninja'] || needs.recipe_ninja.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['python'] || needs.recipe_python.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['python-pip'] || needs.recipe_python_pip.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['riscv32-esp-elf'] || needs.recipe_riscv32_esp_elf.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['sqlite'] || needs.recipe_sqlite.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xtensa-esp-elf'] || needs.recipe_xtensa_esp_elf.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xz'] || needs.recipe_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: esp-idf
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['esp-idf'] }}
+    secrets: inherit
+  recipe_esp_idf_python:
+    name: esp-idf-python
+    needs: [plan, recipe_android_sysroot, recipe_bzip2, recipe_libexpat, recipe_libffi, recipe_pacman, recipe_python, recipe_python_pip, recipe_sqlite, recipe_xz]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['esp-idf-python'] && (!fromJSON(needs.plan.outputs.selected)['android-sysroot'] || needs.recipe_android_sysroot.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['bzip2'] || needs.recipe_bzip2.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libexpat'] || needs.recipe_libexpat.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libffi'] || needs.recipe_libffi.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['python'] || needs.recipe_python.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['python-pip'] || needs.recipe_python_pip.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['sqlite'] || needs.recipe_sqlite.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xz'] || needs.recipe_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: esp-idf-python
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['esp-idf-python'] }}
+    secrets: inherit
   recipe_fontconfig:
     name: fontconfig
     needs: [plan, recipe_bzip2, recipe_freetype, recipe_libexpat, recipe_libpng, recipe_pacman]

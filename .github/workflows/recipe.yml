@@ -139,7 +139,7 @@ jobs:
           path: .cache/llvm-host-tools
           key: llvm-host-v1-ubuntu24-x64-${{ hashFiles('packages/llvm/recipe.json', 'packages/llvm/build.py') }}
       - name: Set up matching host Python
-        if: steps.pending.outputs.build == 'true' && inputs.recipe == 'python'
+        if: steps.pending.outputs.build == 'true' && (inputs.recipe == 'python' || inputs.recipe == 'esp-idf-python')
         uses: actions/setup-python@v5
         with:
           python-version: '3.14'
