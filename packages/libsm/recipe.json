@@ -18,7 +18,8 @@
     "libice",
     "libuuid",
     "xorg-util-macros",
-    "xtrans"
+    "xtrans",
+    "xorgproto"
   ],
   "outputs": [
     "libsm"

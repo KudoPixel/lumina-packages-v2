@@ -18,7 +18,8 @@
     "libxau",
     "libxdmcp",
     "xcb-proto",
-    "xorg-util-macros"
+    "xorg-util-macros",
+    "xorgproto"
   ],
   "outputs": [
     "libxcb"
