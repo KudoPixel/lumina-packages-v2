@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "name": "gmp",
+  "version": "6.3.0",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "GNU multiple precision arithmetic library",
+  "url": "https://gmplib.org/",
+  "license": [
+    "LGPL-3.0-or-later",
+    "GPL-2.0-or-later"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "gmp"
+  ],
+  "sources": [
+    {
+      "name": "gmp",
+      "url": "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz",
+      "sha256": "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898"
+    }
+  ],
+  "options": [
+    "--with-pic",
+    "--disable-cxx"
+  ]
+}

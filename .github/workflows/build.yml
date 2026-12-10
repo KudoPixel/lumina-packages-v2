@@ -129,6 +129,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['git'] }}
     secrets: inherit
+  recipe_gmp:
+    name: gmp
+    needs: [plan]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['gmp'] }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: gmp
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['gmp'] }}
+    secrets: inherit
   recipe_libandroid_shmem:
     name: libandroid-shmem
     needs: [plan]
@@ -405,6 +417,30 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['make'] }}
     secrets: inherit
+  recipe_mpc:
+    name: mpc
+    needs: [plan, recipe_gmp, recipe_mpfr]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['mpc'] && (!fromJSON(needs.plan.outputs.selected)['gmp'] || needs.recipe_gmp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['mpfr'] || needs.recipe_mpfr.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: mpc
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['mpc'] }}
+    secrets: inherit
+  recipe_mpfr:
+    name: mpfr
+    needs: [plan, recipe_gmp]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['mpfr'] && (!fromJSON(needs.plan.outputs.selected)['gmp'] || needs.recipe_gmp.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: mpfr
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['mpfr'] }}
+    secrets: inherit
   recipe_ninja:
     name: ninja
     needs: [plan, recipe_android_sysroot]
@@ -464,6 +500,18 @@ jobs:
       recipe: python
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['python'] }}
+    secrets: inherit
+  recipe_python_pip:
+    name: python-pip
+    needs: [plan, recipe_bzip2, recipe_libexpat, recipe_libffi, recipe_pacman, recipe_python, recipe_sqlite, recipe_xz]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['python-pip'] && (!fromJSON(needs.plan.outputs.selected)['bzip2'] || needs.recipe_bzip2.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libexpat'] || needs.recipe_libexpat.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libffi'] || needs.recipe_libffi.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['python'] || needs.recipe_python.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['sqlite'] || needs.recipe_sqlite.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xz'] || needs.recipe_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: python-pip
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['python-pip'] }}
     secrets: inherit
   recipe_sqlite:
     name: sqlite

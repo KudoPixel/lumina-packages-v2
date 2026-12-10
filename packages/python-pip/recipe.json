@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "name": "python-pip",
+  "version": "26.1.2",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Python package installer",
+  "url": "https://pip.pypa.io/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "python"
+  ],
+  "build_dependencies": [
+    "python"
+  ],
+  "outputs": [
+    "python-pip"
+  ],
+  "sources": [
+    {
+      "name": "python-pip",
+      "url": "https://files.pythonhosted.org/packages/py3/p/pip/pip-26.1.2-py3-none-any.whl",
+      "sha256": "382ff9f685ee3bc25864f820aa50505825f10f5458ffff07e30a6d96e5715cab"
+    }
+  ],
+  "options": []
+}
