@@ -27,6 +27,18 @@ new = ("#if defined(__ANDROID__)\n"
 if process_text.count(old) != 1:
     raise RuntimeError("bundled libuv process affinity block changed")
 uv_process.write_text(process_text.replace(old, new))
+# CPack builds the AppImage generator only for CMAKE_SYSTEM_NAME=Linux.
+# Android defines __linux__ too, but is not an AppImage host. Match the
+# factory's registration and include guards to the actual target platform.
+factory = src / "Source/CPack/cmCPackGeneratorFactory.cxx"
+factory_text = factory.read_text()
+for old in ('#ifdef __linux__\n#  include "cmCPackAppImageGenerator.h"',
+            '#ifdef __linux__\n  if (cmCPackAppImageGenerator::CanGenerate()) {'):
+    if factory_text.count(old) != 1:
+        raise RuntimeError("CPack AppImage guard changed")
+    factory_text = factory_text.replace(old, old.replace(
+        "#ifdef __linux__", "#if defined(__linux__) && !defined(__ANDROID__)"))
+factory.write_text(factory_text)
 env = ENV.copy()
 for key in ("CC", "CXX", "AR", "RANLIB", "STRIP"):
     env.pop(key, None)

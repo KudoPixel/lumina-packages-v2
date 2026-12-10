@@ -29,6 +29,14 @@ anchor = "\t$(QUIET_GEN)$(SHELL_PATH) "
 if anchor not in make_text:
     raise RuntimeError("Git host generator anchor changed")
 makefile.write_text(make_text.replace(anchor, "\t$(QUIET_GEN)$(SHELL) "))
+# shared.mak also invokes the version generator with the target shell.
+# A failed included-makefile remake can otherwise be hidden until version.o.
+shared_make = src / "shared.mak"
+shared_text = shared_make.read_text()
+old = '$(SHELL_PATH) "$(1)/GIT-VERSION-GEN" "$(1)" "$(2)" "$(3)"'
+if shared_text.count(old) != 1:
+    raise RuntimeError("Git version generator anchor changed")
+shared_make.write_text(shared_text.replace(old, '$(SHELL) "$(1)/GIT-VERSION-GEN" "$(1)" "$(2)" "$(3)"'))
 # Configure's tests use the cross compiler; build-time shell scripts still run
 # with the runner's shell. SHELL_PATH is the installed script interpreter.
 run(src / "configure", "--host=" + TRIPLE, "--prefix=" + str(PREFIX),
@@ -49,6 +57,10 @@ args = [
     "CFLAGS=" + ENV["CFLAGS"] + " " + ENV["CPPFLAGS"],
     "LDFLAGS=" + ENV["LDFLAGS"],
 ]
+# Fail early if host version generation fails, before compiling target objects.
+run("make", *args, "GIT-VERSION-FILE", cwd=src, env=env)
+if not (src / "GIT-VERSION-FILE").is_file():
+    raise RuntimeError("Git version metadata was not generated")
 run("make", "-j" + JOBS, *args, "all", cwd=src, env=env)
 run("make", *args, "install", cwd=src, env=env)
 payload = WORK / "payload"
