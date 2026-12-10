@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "pacman",
   "version": "7.1.0",
-  "pkgrel": 4,
+  "pkgrel": 5,
   "adapter": "custom",
   "profile": "android-aarch64",
   "dependencies": [],
@@ -110,7 +110,9 @@
   ],
   "url": "https://archlinux.org/pacman/",
   "backup": [
-    "etc/pacman.conf"
+    "etc/pacman.conf",
+    "etc/ssl/certs/ca-certificates.crt"
   ],
-  "additional_source_hash_reference": "https://github.com/termux/termux-packages/tree/master/packages"
+  "additional_source_hash_reference": "https://github.com/termux/termux-packages/tree/master/packages",
+  "ca_bundle_source": "Ubuntu runner ca-certificates package (/etc/ssl/certs/ca-certificates.crt)"
 }

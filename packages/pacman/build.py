@@ -34,7 +34,7 @@ def build_one(spec, src):
         cmake(src, "-DBUILD_CURL_EXE=OFF", "-DBUILD_TESTING=OFF", "-DBUILD_LIBCURL_DOCS=OFF",
               "-DCURL_USE_OPENSSL=ON", "-DCURL_USE_LIBPSL=OFF", "-DCURL_USE_LIBSSH2=OFF",
               "-DCURL_BROTLI=OFF", "-DCURL_ZSTD=OFF", "-DUSE_NGHTTP2=OFF",
-              "-DCURL_CA_BUNDLE=none", "-DCURL_CA_PATH=/system/etc/security/cacerts")
+              "-DCURL_CA_BUNDLE=none", "-DCURL_CA_PATH=none")
     elif name == "libgpg-error":
         # AArch64 Android lock layout is supplied by the upstream-compatible port reference.
         shutil.copy2(RECIPE_DIR / "compat/lock-obj-pub.aarch64-unknown-linux-android.h",
@@ -129,6 +129,11 @@ def build_one(spec, src):
                 run("patchelf", "--set-rpath", rpath, p)
         (payload / "etc").mkdir()
         shutil.copy2(RECIPE_DIR / "pacman.conf", payload / "etc/pacman.conf")
+        # Use the maintained distribution CA bundle, independently of Android's
+        # certificate directory layout and OpenSSL subject-hash naming.
+        ca_dir = payload / "etc/ssl/certs"
+        ca_dir.mkdir(parents=True)
+        shutil.copy2("/etc/ssl/certs/ca-certificates.crt", ca_dir / "ca-certificates.crt")
         # GnuPG's native relocation control file. The launcher supplies LUMINA_ROOT.
         (payload / "bin/gpgconf.ctl").write_text(
             "rootdir = ${LUMINA_ROOT}\nsysconfdir = ${LUMINA_ROOT}/etc/gnupg\n")
@@ -160,6 +165,7 @@ def build_one(spec, src):
             run(TOOL / "bin/llvm-strip", "--strip-unneeded", payload / "bin" / name)
         license_dir = payload / "share/licenses/pacman"
         license_dir.mkdir(parents=True)
+        shutil.copy2("/usr/share/doc/ca-certificates/copyright", license_dir / "ca-certificates-copyright")
         for s in RECIPE["sources"]:
             source_dir = next((WORK / "sources" / s["name"]).iterdir())
             target = license_dir / s["name"]

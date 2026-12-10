@@ -75,3 +75,20 @@ text = "#include <limits.h>\n#include <stdio.h>\n" + text.replace(anchor, """#if
 #endif
     version = gpgme_check_version(NULL);""",1)
 p.write_text(text)
+
+
+# libcurl uses a relocatable PEM bundle rather than an Android-specific
+# hashed CA directory. Leave peer and hostname verification at curl defaults.
+edit("lib/libalpm/dload.c",
+     "curl_easy_reset(curl);",
+     """curl_easy_reset(curl);
+#ifdef __ANDROID__
+    char ca_bundle[PATH_MAX];
+    int ca_len = snprintf(ca_bundle, sizeof(ca_bundle),
+            "%s/etc/ssl/certs/ca-certificates.crt", handle->root);
+    if(ca_len >= 0 && (size_t)ca_len < sizeof(ca_bundle)) {
+        curl_easy_setopt(curl, CURLOPT_CAINFO, ca_bundle);
+    }
+#endif""")
+p = src / "lib/libalpm/dload.c"
+p.write_text("#include <limits.h>\n#include <stdio.h>\n" + p.read_text())
