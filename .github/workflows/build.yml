@@ -513,6 +513,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['python-pip'] }}
     secrets: inherit
+  recipe_riscv32_esp_elf:
+    name: riscv32-esp-elf
+    needs: [plan, recipe_android_sysroot, recipe_gmp, recipe_mpc, recipe_mpfr, recipe_pacman]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['riscv32-esp-elf'] && (!fromJSON(needs.plan.outputs.selected)['android-sysroot'] || needs.recipe_android_sysroot.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['gmp'] || needs.recipe_gmp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['mpc'] || needs.recipe_mpc.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['mpfr'] || needs.recipe_mpfr.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: riscv32-esp-elf
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['riscv32-esp-elf'] }}
+    secrets: inherit
   recipe_sqlite:
     name: sqlite
     needs: [plan, recipe_pacman]
@@ -560,6 +572,18 @@ jobs:
       recipe: xorgproto
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['xorgproto'] }}
+    secrets: inherit
+  recipe_xtensa_esp_elf:
+    name: xtensa-esp-elf
+    needs: [plan, recipe_android_sysroot, recipe_gmp, recipe_mpc, recipe_mpfr, recipe_pacman]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['xtensa-esp-elf'] && (!fromJSON(needs.plan.outputs.selected)['android-sysroot'] || needs.recipe_android_sysroot.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['gmp'] || needs.recipe_gmp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['mpc'] || needs.recipe_mpc.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['mpfr'] || needs.recipe_mpfr.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: xtensa-esp-elf
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['xtensa-esp-elf'] }}
     secrets: inherit
   recipe_xtrans:
     name: xtrans

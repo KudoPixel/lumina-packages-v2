@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "name": "xtensa-esp-elf",
+  "version": "15.2.0_20251204",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Espressif GNU cross toolchain for xtensa-esp-elf",
+  "url": "https://github.com/espressif/crosstool-NG",
+  "license": [
+    "GPL-3.0-or-later",
+    "GPL-3.0-or-later WITH GCC-exception-3.1",
+    "BSD-3-Clause"
+  ],
+  "dependencies": [
+    "gmp",
+    "mpfr",
+    "mpc",
+    "libc++",
+    "zlib"
+  ],
+  "build_dependencies": [
+    "gmp",
+    "mpfr",
+    "mpc",
+    "libc++",
+    "zlib"
+  ],
+  "outputs": [
+    "xtensa-esp-elf"
+  ],
+  "host_packages": [
+    "bison",
+    "flex",
+    "gawk"
+  ],
+  "embedded_target": "xtensa-esp-elf",
+  "build_inputs": [
+    "scripts/esp_toolchain.py"
+  ],
+  "target_artifacts": {
+    "libexec/esp/xtensa-esp-elf/xtensa-esp-elf/lib": 94,
+    "libexec/esp/xtensa-esp-elf/lib/gcc/xtensa-esp-elf": 94,
+    "libexec/esp/xtensa-esp-elf/picolibc": 94
+  },
+  "sources": [
+    {
+      "name": "vendor-multilib",
+      "url": "https://github.com/espressif/crosstool-NG/releases/download/esp-15.2.0_20251204/xtensa-esp-elf-15.2.0_20251204-x86_64-linux-gnu.tar.xz",
+      "sha256": "3d50f5cd5f173acfd524e07c1cd69bc99585731a415ca2e5bce879997fe602b8"
+    }
+  ],
+  "git_sources": {
+    "gcc": {
+      "url": "https://github.com/espressif/gcc.git",
+      "commit": "0dbf584943ac179894690b389f3a37926bb4cd33"
+    },
+    "binutils": {
+      "url": "https://github.com/espressif/binutils-gdb.git",
+      "commit": "99fe9ecb9fb65a69be65944eb1bbd7e42dfe0857"
+    },
+    "wrappers": {
+      "url": "https://github.com/espressif/esp-toolchain-bin-wrappers.git",
+      "commit": "9db686e75808957decffcd939daecea36232c776"
+    },
+    "dynconfig": {
+      "url": "https://github.com/espressif/xtensa-dynconfig.git",
+      "commit": "c545876fb73c0ada60cb6413c61554f5b93d4e8a"
+    },
+    "overlays": {
+      "url": "https://github.com/espressif/xtensa-overlays.git",
+      "commit": "dd1cf19f6eb327a9db51043439974a6de13f5c7f"
+    }
+  }
+}

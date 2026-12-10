@@ -67,6 +67,12 @@ def key_for(base, profile_name, graph):
         for path in sorted((ROOT / "packages" / name).rglob("*")):
             if path.is_file():
                 add(path)
+        recipe = json.loads((ROOT / "packages" / name / "recipe.json").read_text())
+        for relative in sorted(recipe.get("build_inputs", [])):
+            path = (ROOT / relative).resolve()
+            if not path.is_relative_to(ROOT / "scripts") or not path.is_file():
+                raise ValueError("invalid shared build input: " + relative)
+            add(path)
         for dep in graph[name]:
             visit(dep)
     for name in ("build.py", "package.py", "recipes.py", "native.py"):

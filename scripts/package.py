@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import struct
 from recipes import outputs
 
 root = Path(__file__).resolve().parents[1]
@@ -38,7 +39,19 @@ for p in sorted(payload.rglob("*")):
             continue
     info = subprocess.check_output([str(tool), "-h", "-l", "-d", str(p)], text=True)
     if not re.search(r"Machine:\s+" + re.escape(profile["elf_machine"]), info):
-        raise RuntimeError("wrong target ELF: " + str(p))
+        # Embedded target objects are data for a cross compiler, not host executables.
+        relative = p.relative_to(payload).as_posix()
+        targets = recipe.get("target_artifacts", {})
+        allowed = [machine for directory, machine in targets.items()
+                   if relative.startswith(directory.rstrip("/") + "/")]
+        with p.open("rb") as stream:
+            header = stream.read(20)
+        if len(header) != 20 or header[4:6] != b"\x01\x01":
+            raise RuntimeError("invalid foreign ELF class or byte order: " + relative)
+        kind, machine = struct.unpack_from("<HH", header, 16)
+        if machine not in allowed or kind != 1 or re.search(r"Shared library:|\bINTERP\b", info):
+            raise RuntimeError("wrong target ELF: " + relative)
+        continue
     for name in re.findall(r"Shared library: \[([^\]]+)\]", info):
         if name not in libs | system:
             raise RuntimeError("unresolved ELF dependency: " + name + " in " + str(p))
