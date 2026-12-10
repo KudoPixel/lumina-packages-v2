@@ -15,6 +15,21 @@ for name, path in sorted(ports.items()):
     data = path.read_text().replace("@TERMUX_PREFIX@/bin/sh", "/system/bin/sh").replace("@TERMUX_PREFIX@/tmp", "/data/local/tmp").replace("@TERMUX_PREFIX@", "/system")
     patch.write_text(data)
     run("patch", "-p1", "--batch", "--forward", "-i", patch, cwd=src)
+# Bionic exports internal resolver symbols that are not public NDK APIs.
+# Select the reentrant resolver only when the required declarations exist.
+dns_config = src / "ext/standard/config.m4"
+text = dns_config.read_text()
+old = "PHP_CHECK_FUNC(res_nsearch, resolv, socket)"
+new = """AC_CHECK_DECLS([res_nsearch, res_ninit, res_nclose], [], [],
+  [[#include <resolv.h>]])
+AS_IF([test "$ac_cv_have_decl_res_nsearch" = yes &&
+       test "$ac_cv_have_decl_res_ninit" = yes &&
+       test "$ac_cv_have_decl_res_nclose" = yes], [
+  PHP_CHECK_FUNC(res_nsearch, resolv, socket)
+])"""
+if text.count(old) != 1:
+    raise RuntimeError("Unexpected PHP DNS feature check")
+dns_config.write_text(text.replace(old, new))
 run("./buildconf", "--force", cwd=src, env=host_env())
 target = WORK / "target"
 target.mkdir()
@@ -30,7 +45,7 @@ run(src / "configure", "--host=" + TRIPLE, "--build=x86_64-pc-linux-gnu",
     "--with-iconv=" + str(DEPS), "--enable-mbstring", "--with-zip",
     "--with-sqlite3", "--with-pdo-sqlite", "--with-mysqli=mysqlnd", "--with-pdo-mysql=mysqlnd",
     "--enable-sockets", "--enable-pcntl", "--enable-bcmath",
-    "ac_cv_func_res_nsearch=no", "ac_cv_phpdbg_userfaultfd_writefault=no",
+    "ac_cv_phpdbg_userfaultfd_writefault=no",
     cwd=target, env=env)
 run("make", "-j" + JOBS, cwd=target, env=env)
 run("make", "install", cwd=target, env=env)

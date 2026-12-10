@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "name": "ncurses",
+  "version": "6.5.20250830",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Wide-character terminal interface libraries and terminfo database",
+  "url": "https://invisible-island.net/ncurses/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "ncurses"
+  ],
+  "sources": [
+    {
+      "name": "ncurses",
+      "url": "https://github.com/ThomasDickey/ncurses-snapshots/archive/5f58399b2de47ed14bdfe3a0cb149293b27893d5.tar.gz",
+      "sha256": "28cd102efe6a2610e830cc79cf270da6ff0427b2022900a9a36d2761522f9576"
+    }
+  ],
+  "host_packages": [
+    "ncurses-bin"
+  ]
+}

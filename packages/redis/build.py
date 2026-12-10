@@ -14,7 +14,13 @@ text = makefile.read_text()
 old = "FINAL_LIBS+=-ldl -pthread -lrt"
 if text.count(old) != 1:
     raise RuntimeError("Unexpected Redis Linux link flags")
-makefile.write_text(text.replace(old, "FINAL_LIBS+=-ldl -pthread"))
+text = text.replace(old, "FINAL_LIBS+=-ldl -pthread")
+# The release build installs executables, not the module API test fixtures.
+# Keep module_tests available to the explicit upstream test targets.
+old = "$(TLS_MODULE) module_tests"
+if text.count(old) != 1:
+    raise RuntimeError("Unexpected Redis release target")
+makefile.write_text(text.replace(old, "$(TLS_MODULE)"))
 env = target_env(globals())
 env["CFLAGS"] += " " + env["CPPFLAGS"] + " -DHAVE_BACKTRACE"
 env["LDFLAGS"] += " -landroid-execinfo -landroid-glob"

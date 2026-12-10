@@ -19,7 +19,8 @@
     "xz",
     "pcre2",
     "libxml2",
-    "libcrypt"
+    "libcrypt",
+    "ncurses"
   ],
   "build_dependencies": [
     "libc++",
@@ -30,7 +31,8 @@
     "xz",
     "pcre2",
     "libxml2",
-    "libcrypt"
+    "libcrypt",
+    "ncurses"
   ],
   "outputs": [
     "mariadb"
