@@ -34,27 +34,7 @@ jobs:
             unzip -q "$archive" -d "$RUNNER_TEMP"
             rm "$archive"
           fi
-          grep -E '^Pkg.Revision[[:space:]]*=[[:space:]]*27\.3\.13750724
-          echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
-      - name: Build from locked sources
-        run: python3 scripts/build.py
-      - name: Archive candidate and repository metadata
-        uses: actions/upload-artifact@v4
-        with:
-          name: pacman-aarch64-candidate
-          path: dist/
-          if-no-files-found: error
-      - name: Preserve configure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-diagnostics
-          path: |
-            work/**/config.log
-            work/**/meson-log.txt
-            work/**/CMakeConfigureLog.yaml
-          if-no-files-found: ignore
- "$ndk/source.properties"
+          grep -Fx 'Pkg.Revision = 27.3.13750724' "$ndk/source.properties"
           "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang" --version
           echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
           echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
