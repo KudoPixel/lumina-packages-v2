@@ -1,0 +1,177 @@
+name: Publish Lumina repository
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful build workflow run ID
+        required: true
+        type: string
+      artifact:
+        description: Build artifact name
+        required: true
+        default: pacman-aarch64-candidate
+        type: string
+      arch:
+        description: Target architecture
+        required: true
+        default: aarch64
+        type: string
+      channel:
+        description: Repository channel
+        required: true
+        default: lumina-preview
+        type: choice
+        options:
+          - lumina-preview
+          - lumina
+      publish:
+        description: Publish rather than validate only
+        required: true
+        default: false
+        type: boolean
+      device_accepted:
+        description: Confirm runtime bootstrap and device acceptance for this exact artifact
+        required: true
+        default: false
+        type: boolean
+      stable_accepted:
+        description: Confirm all stable acceptance criteria for this exact artifact
+        required: true
+        default: false
+        type: boolean
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish.yml'
+      - 'scripts/publish.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lumina-publication
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check publication code
+        run: python3 -m py_compile scripts/publish.py
+
+  prepare:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      head: ${{ steps.build.outputs.head }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check build identity and acceptance
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          ARTIFACT: ${{ inputs.artifact }}
+          CHANNEL: ${{ inputs.channel }}
+          ARCH: ${{ inputs.arch }}
+          PUBLISH: ${{ inputs.publish }}
+          DEVICE_ACCEPTED: ${{ inputs.device_accepted }}
+          STABLE_ACCEPTED: ${{ inputs.stable_accepted }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$ARTIFACT" =~ ^[a-zA-Z0-9._-]+-candidate$ ]]
+          [[ "$ARCH" =~ ^[a-z0-9_]+$ ]]
+          test -f "profiles/android-$ARCH.json"
+          if [[ "$PUBLISH" == true ]]; then
+            [[ "$DEVICE_ACCEPTED" == true ]] || { echo "Device acceptance is required"; exit 1; }
+            if [[ "$CHANNEL" == lumina ]]; then
+              [[ "$STABLE_ACCEPTED" == true ]] || { echo "Stable acceptance is required"; exit 1; }
+            fi
+          fi
+          expected_workflow=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml" --jq .id)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/build-run.json"
+          jq -e --arg repo "$GITHUB_REPOSITORY" --argjson workflow "$expected_workflow" '
+            .workflow_id == $workflow and .conclusion == "success" and
+            .status == "completed" and .head_branch == "main" and
+            ((.head_repository.full_name | ascii_downcase) == ($repo | ascii_downcase)) and
+            (.event == "push" or .event == "workflow_dispatch")
+          ' "$RUNNER_TEMP/build-run.json" > /dev/null
+          head=$(jq -r .head_sha "$RUNNER_TEMP/build-run.json")
+          [[ "$head" =~ ^[0-9a-f]{40}$ ]]
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Install host validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libarchive-tools
+      - name: Validate package hashes and provenance
+        env:
+          BUILD_HEAD: ${{ steps.build.outputs.head }}
+          ARCH: ${{ inputs.arch }}
+          CHANNEL: ${{ inputs.channel }}
+        run: python3 scripts/publish.py --candidate candidate --head "$BUILD_HEAD" --arch "$ARCH" --channel "$CHANNEL" --site site --validate-only
+
+  publish:
+    if: inputs.publish == true
+    needs: prepare
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Install repository tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pacman-package-manager libarchive-tools gnupg zstd
+      - name: Sign packages, upload releases and generate signed indexes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
+          BUILD_HEAD: ${{ needs.prepare.outputs.head }}
+          ARCH: ${{ inputs.arch }}
+          CHANNEL: ${{ inputs.channel }}
+        run: python3 scripts/publish.py --candidate candidate --head "$BUILD_HEAD" --arch "$ARCH" --channel "$CHANNEL" --site site
+      - name: Upload repository indexes to Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy complete signed repository
+        id: deployment
+        uses: actions/deploy-pages@v4
