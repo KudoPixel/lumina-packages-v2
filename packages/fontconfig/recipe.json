@@ -36,5 +36,9 @@
     "--with-add-fonts=/system/fonts",
     "ac_cv_va_copy=C99"
   ],
-  "autoreconf": true
+  "autoreconf": true,
+  "host_packages": [
+    "autopoint",
+    "gettext"
+  ]
 }
