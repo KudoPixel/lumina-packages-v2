@@ -25,8 +25,38 @@ jobs:
           sudo apt-get install -y ninja-build meson cmake pkg-config autoconf automake libtool gettext texinfo gperf patchelf libarchive-tools zstd pacman-package-manager
       - name: Install pinned Android NDK
         run: |
-          sdkmanager "ndk;27.3.13750724"
-          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.3.13750724" >> "$GITHUB_ENV"
+          set -euo pipefail
+          ndk="$RUNNER_TEMP/android-ndk-r27d"
+          if [ ! -x "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang" ]; then
+            archive="$RUNNER_TEMP/android-ndk-r27d-linux.zip"
+            curl --fail --location --retry 3 --output "$archive" https://dl.google.com/android/repository/android-ndk-r27d-linux.zip
+            echo "22105e410cf29afcf163760cc95522b9fb981121  $archive" | sha1sum --check
+            unzip -q "$archive" -d "$RUNNER_TEMP"
+            rm "$archive"
+          fi
+          grep -E '^Pkg.Revision[[:space:]]*=[[:space:]]*27\.3\.13750724
+          echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
+      - name: Build from locked sources
+        run: python3 scripts/build.py
+      - name: Archive candidate and repository metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: pacman-aarch64-candidate
+          path: dist/
+          if-no-files-found: error
+      - name: Preserve configure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics
+          path: |
+            work/**/config.log
+            work/**/meson-log.txt
+            work/**/CMakeConfigureLog.yaml
+          if-no-files-found: ignore
+ "$ndk/source.properties"
+          "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang" --version
+          echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
           echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
       - name: Build from locked sources
         run: python3 scripts/build.py
