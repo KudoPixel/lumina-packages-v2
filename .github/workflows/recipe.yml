@@ -1,0 +1,188 @@
+name: Build and publish recipe
+on:
+  workflow_call:
+    inputs:
+      recipe:
+        required: true
+        type: string
+      profile:
+        required: true
+        type: string
+      build_key:
+        required: true
+        type: string
+    secrets:
+      GPG_PRIVATE_KEY:
+        required: true
+      GPG_PASSPHRASE:
+        required: true
+      GPG_FINGERPRINT:
+        required: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: read
+    env:
+      PROFILE: ${{ inputs.profile }}
+      RECIPE: ${{ inputs.recipe }}
+      LUMINA_BUILD_KEY: ${{ inputs.build_key }}
+      CCACHE_DIR: ${{ github.workspace }}/.cache/ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_COMPILERCHECK: content
+      CCACHE_MAXSIZE: 2G
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read target profile
+        id: profile
+        run: |
+          set -euo pipefail
+          p="profiles/$PROFILE.json"
+          echo "arch=$(jq -r .arch "$p")" >> "$GITHUB_OUTPUT"
+          echo "ndk=$(jq -r .ndk_sha1 "$p")" >> "$GITHUB_OUTPUT"
+          echo "NDK_URL=$(jq -r .ndk_url "$p")" >> "$GITHUB_ENV"
+          echo "NDK_SHA1=$(jq -r .ndk_sha1 "$p")" >> "$GITHUB_ENV"
+          echo "NDK_REVISION=$(jq -r .ndk "$p")" >> "$GITHUB_ENV"
+          echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
+      - name: Restore built packages
+        id: packages
+        uses: actions/cache/restore@v4
+        with:
+          path: dist
+          key: packages-v1-${{ inputs.profile }}-${{ inputs.recipe }}-${{ inputs.build_key }}
+      - name: Read current repository
+        if: steps.packages.outputs.cache-hit != 'true'
+        run: python3 scripts/plan.py --profile "$PROFILE" --snapshot-only
+      - name: Check whether compilation is necessary
+        id: pending
+        if: steps.packages.outputs.cache-hit != 'true'
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, "scripts")
+          from recipes import outputs, filename
+          recipe = json.load(open("packages/" + os.environ["RECIPE"] + "/recipe.json"))
+          profile = json.load(open("profiles/" + os.environ["PROFILE"] + ".json"))
+          assets = set(json.load(open("published.json")))
+          pending = any(not {f, f+".sig"} <= assets for f in (filename(m, profile) for m in outputs(recipe).values()))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("build=" + str(pending).lower() + "\n")
+          PY
+      - name: Install host tools
+        if: steps.pending.outputs.build == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ca-certificates gnupg ninja-build meson cmake pkg-config autoconf automake libtool gettext texinfo gperf patchelf libarchive-tools zstd ccache
+      - name: Restore NDK archive
+        if: steps.pending.outputs.build == 'true'
+        id: ndk
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/lumina-ndk.zip
+          key: ndk-linux-${{ steps.profile.outputs.ndk }}
+      - name: Install pinned Android NDK
+        if: steps.pending.outputs.build == 'true'
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/lumina-ndk.zip"
+          if ! test -f "$archive"; then
+            curl --fail --location --retry 3 --output "$archive" "$NDK_URL"
+          fi
+          echo "$NDK_SHA1  $archive" | sha1sum --check
+          unzip -q "$archive" -d "$RUNNER_TEMP"
+          ndk=$(find "$RUNNER_TEMP" -maxdepth 1 -type d -name 'android-ndk-*' -print -quit)
+          grep -Fx "Pkg.Revision = $NDK_REVISION" "$ndk/source.properties"
+          echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
+      - name: Save NDK archive
+        if: steps.pending.outputs.build == 'true' && steps.ndk.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/lumina-ndk.zip
+          key: ndk-linux-${{ steps.profile.outputs.ndk }}
+      - name: Restore source archives
+        if: steps.pending.outputs.build == 'true'
+        id: sources
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/sources/${{ inputs.recipe }}
+          key: sources-v1-${{ inputs.recipe }}-${{ hashFiles(format('packages/{0}/recipe.json', inputs.recipe)) }}
+          restore-keys: |
+            sources-v1-${{ inputs.recipe }}-
+      - name: Restore compiler cache
+        if: steps.pending.outputs.build == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/ccache
+          key: compiler-v1-${{ inputs.profile }}-${{ inputs.recipe }}-${{ steps.profile.outputs.ndk }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            compiler-v1-${{ inputs.profile }}-${{ inputs.recipe }}-${{ steps.profile.outputs.ndk }}-
+      - name: Compile selected recipe
+        if: steps.pending.outputs.build == 'true'
+        id: compile
+        env:
+          GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
+        run: python3 scripts/build.py --profile "$PROFILE" --package "$RECIPE" --only --published published.json
+      - name: Save successful packages
+        if: steps.compile.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: dist
+          key: packages-v1-${{ inputs.profile }}-${{ inputs.recipe }}-${{ inputs.build_key }}
+      - name: Save source archives
+        if: always() && steps.pending.outputs.build == 'true' && steps.sources.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/sources/${{ inputs.recipe }}
+          key: sources-v1-${{ inputs.recipe }}-${{ hashFiles(format('packages/{0}/recipe.json', inputs.recipe)) }}
+      - name: Save compiler cache (also on failure)
+        if: always() && steps.pending.outputs.build == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/ccache
+          key: compiler-v1-${{ inputs.profile }}-${{ inputs.recipe }}-${{ steps.profile.outputs.ndk }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Preserve publication candidate
+        if: success()
+        run: |
+          mkdir -p dist
+          touch dist/.ready
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: candidate-${{ inputs.profile }}-${{ inputs.recipe }}
+          path: dist/
+          include-hidden-files: true
+          compression-level: 0
+          overwrite: true
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      # Same group as previous workflow during migration.
+      group: lumina-main
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-${{ inputs.profile }}-${{ inputs.recipe }}
+          path: candidate
+      - name: Install publication tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pacman-package-manager libarchive-tools gnupg zstd
+      - name: Publish recipe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
+          PROFILE: ${{ inputs.profile }}
+          BUILD_KEY: ${{ inputs.build_key }}
+        run: python3 scripts/publish.py --candidate candidate --arch "$(jq -r .arch "profiles/$PROFILE.json")" --build-key "$BUILD_KEY"

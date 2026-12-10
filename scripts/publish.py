@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish verified Pacman candidates; reconstruct Pages from signed release assets."""
+"""Publish verified Pacman candidates and update the architecture repository."""
 import argparse
 import hashlib
 import json
@@ -139,7 +139,9 @@ def upload(tag, path):
     # No --clobber: a versioned payload or signature is immutable.
     gh("release", "upload", tag, path, "--repo", REPO)
 
-def candidates(directory, arch):
+def candidates(directory, arch, build_key=None):
+    if not (directory / "SHA256SUMS").exists():
+        return []
     checks = {}
     for line in (directory / "SHA256SUMS").read_text().splitlines():
         digest, name = line.split(None, 1)
@@ -153,7 +155,7 @@ def candidates(directory, arch):
         info = json.loads((directory / (pkg.name+".json")).read_text())
         if (pkg.is_symlink() or sha(pkg) != checks[pkg.name]
                 or info["sha256"] != checks[pkg.name]
-                or info["commit"] != os.environ["GITHUB_SHA"]
+                or (info.get("build_key") != build_key if build_key else info["commit"] != os.environ["GITHUB_SHA"])
                 or info["profile"]["arch"] != arch
                 or metadata(pkg)["arch"] not in (arch, "any")):
             raise ValueError("invalid candidate: " + pkg.name)
@@ -169,6 +171,8 @@ def publish(arch, paths, key, scratch):
            "-F", "draft=false", "-F", "prerelease=false", "-f", "make_latest=false", capture=True)
         release = release_by_tag(tag, required=True)
     existing = assets(release)
+    # Reuse immutable signed assets if another run already published them.
+    paths = [p for p in paths if not {p.name, p.name+".sig"} <= set(existing)]
     needed = {p.name for p in paths} | {p.name+".sig" for p in paths}
     index_names = {"lumina.db", "lumina.db.sig", "lumina.files", "lumina.files.sig", "lumina-signing.asc", "lumina-bootstrap.tar.zst", "lumina-bootstrap.tar.zst.sig"}
     if len(set(existing) | needed | index_names) > 1000:
@@ -201,7 +205,13 @@ def publish(arch, paths, key, scratch):
     store = scratch / "packages"
     store.mkdir()
     selected = {}
-    for name in sorted(n for n in listed if PACKAGE.fullmatch(n)):
+    latest = {}
+    for name in sorted(n for n in listed if PACKAGE.fullmatch(n) and n+".sig" in listed):
+        pkgname, ver, rel, _ = name.removesuffix(".pkg.tar.zst").rsplit("-", 3)
+        version = ver + "-" + rel
+        if pkgname not in latest or int(run("vercmp", version, latest[pkgname][0], capture=True)) > 0:
+            latest[pkgname] = (version, name)
+    for _, name in sorted(latest.values()):
         pkg = download(tag, name, store, listed[name])
         download(tag, name+".sig", store, listed[name+".sig"])
         verify(pkg, key)
@@ -264,8 +274,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--arch", required=True)
+    parser.add_argument("--build-key")
     args = parser.parse_args()
-    paths = candidates(args.candidate.resolve(), args.arch)
+    paths = candidates(args.candidate.resolve(), args.arch, args.build_key)
     with tempfile.TemporaryDirectory(prefix="lumina-publish-") as tmp:
         scratch = Path(tmp)
         key = configure_key(scratch/"gnupg")

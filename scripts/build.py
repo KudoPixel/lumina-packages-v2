@@ -27,11 +27,14 @@ def fetch(spec):
     archive = WORK / "downloads" / spec["url"].split("/")[-1]
     archive.parent.mkdir(parents=True, exist_ok=True)
     if not archive.exists():
-        run("curl", "--fail", "--location", "--retry", "3", "--output", archive, spec["url"])
+        partial = archive.with_suffix(archive.suffix + ".part")
+        run("curl", "--fail", "--location", "--retry", "3", "--output", partial, spec["url"])
+        partial.rename(archive)
     algorithm = "sha256" if "sha256" in spec else "sha512"
     with archive.open("rb") as f:
         actual = hashlib.file_digest(f, algorithm).hexdigest()
     if actual != spec[algorithm]:
+        archive.unlink()
         raise RuntimeError("source hash mismatch: " + spec["name"])
     dest = WORK / "sources" / spec["name"]
     dest.mkdir(parents=True, exist_ok=False)
@@ -75,12 +78,20 @@ def build(recipe_path, profile_path, catalog, existing, dependency_files):
     if WORK.exists():
         shutil.rmtree(WORK)
     PREFIX.mkdir(parents=True)
+    source_cache = ROOT / ".cache" / "sources" / RECIPE["name"]
+    source_cache.mkdir(parents=True, exist_ok=True)
+    (WORK / "downloads").symlink_to(source_cache, target_is_directory=True)
     ENV = os.environ.copy()
     ENV.update(CC=str(CC), CXX=str(CXX), AR=str(TOOL / "bin/llvm-ar"),
                RANLIB=str(TOOL / "bin/llvm-ranlib"), STRIP=str(TOOL / "bin/llvm-strip"),
                CFLAGS="-O2 -fPIC", CPPFLAGS="-I" + str(PREFIX / "include"),
                LDFLAGS="-L" + str(PREFIX / "lib"), PKG_CONFIG_LIBDIR=str(PREFIX / "lib/pkgconfig"),
                PKG_CONFIG_PATH="", PKG_CONFIG="/usr/bin/pkg-config")
+    if shutil.which("ccache") and ENV.get("CCACHE_DIR"):
+        ENV["CC"] = "ccache " + str(CC)
+        ENV["CXX"] = "ccache " + str(CXX)
+        ENV["CMAKE_C_COMPILER_LAUNCHER"] = "ccache"
+        ENV["CMAKE_CXX_COMPILER_LAUNCHER"] = "ccache"
     # Build dependencies live in a separate prefix; only newly installed
     # files enter output packages.
     deps = WORK / "dependencies"
@@ -153,6 +164,7 @@ def main():
     parser.add_argument("--profile", required=True)
     parser.add_argument("--package", default="")
     parser.add_argument("--published", type=pathlib.Path)
+    parser.add_argument("--only", action="store_true", help="build the selected recipe only; dependencies must already exist")
     args = parser.parse_args()
     profile_path = ROOT / "profiles" / (args.profile + ".json")
     profile = json.loads(profile_path.read_text())
@@ -217,7 +229,7 @@ def main():
         recipe = json.loads(path.read_text())
         for dep in closure(recipe.get("build_dependencies", []), catalog):
             owner = owners[dep]
-            if owner != base:
+            if owner != base and not args.only:
                 visit(owner)
         group = outputs(recipe)
         pending = [name for name, meta in group.items()

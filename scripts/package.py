@@ -80,4 +80,4 @@ with (out / filename).open("rb") as f:
 with (out / "SHA256SUMS").open("a") as manifest:
     manifest.write(f"{sha}  {filename}\n")
 (out / (filename+".json")).write_text(json.dumps({"recipe": recipe, "profile": profile,
-    "commit": os.environ.get("GITHUB_SHA"), "sha256": sha}, indent=2)+"\n")
+    "commit": os.environ.get("GITHUB_SHA"), "build_key": os.environ.get("LUMINA_BUILD_KEY"), "sha256": sha}, indent=2)+"\n")
