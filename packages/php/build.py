@@ -1,19 +1,21 @@
 import shutil
 src = fetch(RECIPE["sources"][0])
 from native import port_files, finish, target_env, host_env
+run("./buildconf", "--force", cwd=src, env=host_env())
+host = WORK / "host"
+host.mkdir()
+run(src / "configure", "--disable-all", "--enable-cli", "--enable-phar", "--enable-tokenizer",
+    "--without-pear", "--disable-opcache-jit", "--disable-phpdbg", "--disable-cgi",
+    cwd=host, env=host_env())
+run("make", "-j" + JOBS, "sapi/cli/php", cwd=host, env=host_env())
+# Android-specific source changes must not affect the native PHP generator.
 ports = port_files(globals())
 for name, path in sorted(ports.items()):
     patch = WORK / name
     data = path.read_text().replace("@TERMUX_PREFIX@/bin/sh", "/system/bin/sh").replace("@TERMUX_PREFIX@/tmp", "/data/local/tmp").replace("@TERMUX_PREFIX@", "/system")
     patch.write_text(data)
     run("patch", "-p1", "--batch", "--forward", "-i", patch, cwd=src)
-
 run("./buildconf", "--force", cwd=src, env=host_env())
-host = WORK / "host"
-host.mkdir()
-run(src / "configure", "--disable-all", "--enable-cli", "--enable-phar", "--enable-tokenizer",
-    "--without-pear", "--disable-opcache-jit", cwd=host, env=host_env())
-run("make", "-j" + JOBS, cwd=host, env=host_env())
 target = WORK / "target"
 target.mkdir()
 env = target_env(globals())

@@ -8,11 +8,18 @@ for name, path in sorted(ports.items()):
     patch.write_text(data)
     run("patch", "-p1", "--batch", "--forward", "-i", patch, cwd=src)
 
+# POSIX realtime functions are part of Bionic libc.
+makefile = src / "src/Makefile"
+text = makefile.read_text()
+old = "FINAL_LIBS+=-ldl -pthread -lrt"
+if text.count(old) != 1:
+    raise RuntimeError("Unexpected Redis Linux link flags")
+makefile.write_text(text.replace(old, "FINAL_LIBS+=-ldl -pthread"))
 env = target_env(globals())
 env["CFLAGS"] += " " + env["CPPFLAGS"] + " -DHAVE_BACKTRACE"
 env["LDFLAGS"] += " -landroid-execinfo -landroid-glob"
 args = ["CC=" + str(CC), "AR=" + ENV["AR"], "RANLIB=" + ENV["RANLIB"],
-        "PREFIX=" + str(PREFIX), "MALLOC=libc", "USE_JEMALLOC=no", "BUILD_TLS=yes",
+        "PREFIX=" + str(PREFIX), "uname_M=aarch64", "MALLOC=libc", "USE_JEMALLOC=no", "BUILD_TLS=yes",
         "REDIS_CFLAGS=" + env["CFLAGS"], "REDIS_LDFLAGS=" + env["LDFLAGS"]]
 run("make", "-C", src / "src", "-j" + JOBS, *args, env=env)
 run("make", "-C", src / "src", *args, "install", env=env)

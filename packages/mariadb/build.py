@@ -3,7 +3,8 @@ src = fetch(RECIPE["sources"][0])
 from native import host_env
 host = WORK / "host"
 run("cmake", "-S", src, "-B", host, "-G", "Unix Makefiles",
-    "-DCMAKE_BUILD_TYPE=Release", "-DWITH_SSL=bundled", "-DWITH_UNIT_TESTS=OFF", env=host_env())
+    "-DCMAKE_BUILD_TYPE=Release", "-DWITH_SSL=system", "-DCONC_WITH_SSL=OPENSSL",
+    "-DWITH_UNIT_TESTS=OFF", env=host_env())
 run("cmake", "--build", host, "--parallel", JOBS, "--target", "import_executables", env=host_env())
 from native import port_files, finish, target_env, host_env
 ports = port_files(globals())

@@ -28,6 +28,22 @@ new = """    unsigned long features = getauxval(AT_HWCAP);
 if text.count(old) != 1:
     raise RuntimeError("Unexpected zlib AArch64 CPU feature detection")
 cpu.write_text(text.replace(old, new))
+# OpenSSL's generated configurations use the Linux AArch64 ELF ABI.
+# Select that configuration for Android instead of the x86-64 fallback.
+for config in (src / "deps/openssl").glob("openssl*.gypi"):
+    text = config.read_text()
+    original = text
+    text = text.replace('target_arch=="arm64" and OS in "linux openharmony"',
+                        'target_arch=="arm64" and OS in ("linux", "openharmony", "android")')
+    text = text.replace('target_arch=="arm64" and OS in ("linux", "openharmony")',
+                        'target_arch=="arm64" and OS in ("linux", "openharmony", "android")')
+    text = text.replace('target_arch=="arm64" and OS=="linux"',
+                        'target_arch=="arm64" and OS in ("linux", "android")')
+    if text != original:
+        config.write_text(text)
+for name in ("openssl_asm.gypi", "openssl_asm_avx2.gypi"):
+    if '"android"' not in (src / "deps/openssl" / name).read_text():
+        raise RuntimeError("Missing Android OpenSSL architecture mapping: " + name)
 env = target_env(globals())
 env.update(CC=ENV["CC"], CXX=ENV["CXX"], CC_host="/usr/bin/clang", CXX_host="/usr/bin/clang++",
            LINK_host="/usr/bin/clang++", AR_host="/usr/bin/ar", GYP_DEFINES="host_os=linux",

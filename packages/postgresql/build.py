@@ -4,8 +4,11 @@ src = fetch(RECIPE["sources"][0])
 from native import host_env
 host = WORK / "host"
 host.mkdir()
-run(src / "configure", "--without-readline", "--without-icu", "--without-zlib", cwd=host, env=host_env())
-run("make", "-C", host / "src/timezone", "-j" + JOBS, "zic", env=host_env())
+# PostgreSQL interprets PROFILE as compiler profiling flags.
+native_env = host_env()
+native_env.pop("PROFILE", None)
+run(src / "configure", "--without-readline", "--without-icu", "--without-zlib", cwd=host, env=native_env)
+run("make", "-C", host / "src/timezone", "-j" + JOBS, "zic", env=native_env)
 from native import port_files, finish, target_env, host_env
 ports = port_files(globals())
 for name, path in sorted(ports.items()):
@@ -15,6 +18,7 @@ for name, path in sorted(ports.items()):
     run("patch", "-p1", "--batch", "--forward", "-i", patch, cwd=src)
 
 env = target_env(globals())
+env.pop("PROFILE", None)
 env["CFLAGS"] += " " + env["CPPFLAGS"]
 env["LDFLAGS"] += " -landroid-shmem -landroid-execinfo"
 target = WORK / "target"

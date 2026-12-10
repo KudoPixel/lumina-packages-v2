@@ -10,6 +10,19 @@ for name, path in sorted(ports.items()):
     run("patch", "-p1", "--batch", "--forward", "-i", patch, cwd=src)
 
 env = target_env(globals())
+# Bionic provides pthread functions in libc rather than a separate libpthread.
+threads = src / "auto/threads"
+text = threads.read_text()
+if text.count("-lpthread") != 2:
+    raise RuntimeError("Unexpected nginx thread library configuration")
+threads.write_text(text.replace("-lpthread", "-pthread"))
+# Header-only probes otherwise omit the target dependency include paths.
+include_probe = src / "auto/include"
+text = include_probe.read_text()
+old = '$CC -o $NGX_AUTOTEST $NGX_AUTOTEST.c'
+if text.count(old) != 1:
+    raise RuntimeError("Unexpected nginx header probe")
+include_probe.write_text(text.replace(old, '$CC $CC_TEST_FLAGS $NGX_CC_OPT -o $NGX_AUTOTEST $NGX_AUTOTEST.c'))
 # Use the signed target headers and libraries for both feature probes
 # and final linkage. Do not search host OpenSSL installations.
 ssl_conf = src / "auto/lib/openssl/conf"
