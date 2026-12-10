@@ -1,4 +1,9 @@
 """Pacman and its private native dependencies."""
+import json
+import os
+import shutil
+import subprocess
+import sys
 def build_one(spec, src):
     name = spec["name"]
     if name == "zlib":
@@ -37,12 +42,42 @@ def build_one(spec, src):
         autotools(src, "--disable-doc", "--disable-tests", "--enable-install-gpg-error-config")
     elif name == "libassuan":
         autotools(src, "--with-libgpg-error-prefix=" + str(PREFIX))
+    elif name == "libgcrypt":
+        # Android clang/lld and libgcrypt's assembly/version scripts.
+        saved = ENV["LDFLAGS"]
+        ENV["LDFLAGS"] += " -Wl,--undefined-version"
+        try:
+            autotools(src, "--disable-jent-support", "--with-libgpg-error-prefix=" + str(PREFIX))
+        finally:
+            ENV["LDFLAGS"] = saved
+    elif name == "libksba":
+        autotools(src, "--with-libgpg-error-prefix=" + str(PREFIX))
+    elif name == "libnpth":
+        autotools(src, "ac_cv_search_pthread_cancel=none required")
+    elif name == "gnupg":
+        # Generate documentation with the native host utility, not a target executable.
+        gpg_error = next((WORK / "sources/libgpg-error").iterdir())
+        host = WORK / "host-gpg-error"
+        host.mkdir()
+        run(gpg_error / "configure", cwd=host)
+        run("make", "-C", host / "doc", "yat2m")
+        autotools(src, "--disable-doc", "--disable-dirmngr", "--disable-gpgsm",
+                  "--disable-scdaemon", "--disable-keyboxd", "--disable-tpm2d",
+                  "--disable-gpgtar", "--disable-wks-tools", "--disable-tofu",
+                  "--disable-sqlite", "--disable-bzip2", "--disable-ldap",
+                  "--disable-ntbtls", "--disable-gnutls", "--disable-nls",
+                  "--with-libgpg-error-prefix=" + str(PREFIX),
+                  "--with-libgcrypt-prefix=" + str(PREFIX),
+                  "--with-libassuan-prefix=" + str(PREFIX),
+                  "--with-ksba-prefix=" + str(PREFIX), "--with-npth-prefix=" + str(PREFIX),
+                  "ac_cv_path_YAT2M=" + str(host / "doc/yat2m"))
     elif name == "gpgme":
         autotools(src, "--disable-gpg-test", "--with-gpg=gpg",
                   "--without-gpgsm", "--without-g13", "--without-gpgconf",
                   "--with-libgpg-error-prefix=" + str(PREFIX),
                   "--with-libassuan-prefix=" + str(PREFIX), "ac_cv_path_YAT2M=:")
     elif name == "pacman":
+        run(sys.executable, RECIPE_DIR / "android-port.py", src)
         cross = WORK / "android.ini"
         cross.write_text("[binaries]\n" + "c = " + repr(str(CC)) + "\n" +
                          "ar = " + repr(str(TOOL / "bin/llvm-ar")) + "\n" +
@@ -69,6 +104,8 @@ def build_one(spec, src):
             p = installed / "bin" / name
             if p.is_file():
                 shutil.copy2(p, payload / "bin" / name)
+        for name in ("gpg", "gpgv", "gpgconf", "gpg-agent", "gpg-connect-agent"):
+            shutil.copy2(PREFIX / "bin" / name, payload / "bin" / name)
         for source in (PREFIX / "lib", installed / "lib"):
             for p in source.glob("*.so*"):
                 if p.is_symlink() or p.is_file():
@@ -85,6 +122,30 @@ def build_one(spec, src):
                 run("patchelf", "--set-rpath", rpath, p)
         (payload / "etc").mkdir()
         shutil.copy2(RECIPE_DIR / "pacman.conf", payload / "etc/pacman.conf")
+        # GnuPG's native relocation control file. The launcher supplies LUMINA_ROOT.
+        (payload / "bin/gpgconf.ctl").write_text(
+            "rootdir = ${LUMINA_ROOT}\nsysconfdir = ${LUMINA_ROOT}/etc/gnupg\n")
+        keydir = payload / "share/pacman/keyrings"
+        keydir.mkdir(parents=True)
+        key = keydir / "lumina.asc"
+        run("curl", "--fail", "--location", "--retry", "3", "--output", key,
+            "https://github.com/KudoPixel/lumina-packages-v2/releases/download/"
+            + PROFILE["arch"] + "/lumina-signing.asc")
+        expected = os.environ["GPG_FINGERPRINT"].strip().upper()
+        listing = subprocess.check_output(["gpg", "--batch", "--with-colons",
+            "--show-keys", str(key)], text=True)
+        primary = []
+        pending = False
+        for line in listing.splitlines():
+            fields = line.split(":")
+            if fields[0] == "pub":
+                pending = True
+            elif fields[0] == "fpr" and pending:
+                primary.append(fields[9])
+                pending = False
+        if primary != [expected]:
+            raise RuntimeError("Lumina key fingerprint mismatch")
+        (keydir / "lumina-trusted").write_text(expected + ":6:\n")
         (payload / "libexec").mkdir()
         for name in ("pacman", "pacman-conf"):
             (payload / "bin" / name).rename(payload / "libexec" / name)

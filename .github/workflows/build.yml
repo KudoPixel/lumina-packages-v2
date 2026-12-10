@@ -76,6 +76,7 @@ jobs:
         env:
           PROFILE: ${{ matrix.profile }}
           PACKAGE: ${{ inputs.package }}
+          GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
         run: |
           set -euo pipefail
           python3 scripts/build.py --profile "$PROFILE" --package "$PACKAGE" --published published.json
