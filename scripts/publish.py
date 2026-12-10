@@ -12,7 +12,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 REPO = os.environ["GITHUB_REPOSITORY"]
 CHANNELS = ("lumina", "lumina-preview")
-PACKAGE = re.compile(r"[a-z0-9][a-z0-9._+@-]*\.pkg\.tar\.zst")
+PACKAGE = re.compile(r"[a-z0-9][a-zA-Z0-9._+@~-]*\.pkg\.tar\.zst")
 FINGERPRINT = re.compile(r"(?:[0-9A-F]{40}|[0-9A-F]{64})")
 ENV = os.environ.copy()
 # Do not pass signing material to unrelated subprocesses.
@@ -162,13 +162,12 @@ def publish_candidates(tag, channel, candidates, head, key, scratch):
     needed = {p.name for p in candidates} | {p.name+".sig" for p in candidates}
     if len(set(existing) | needed) > 1000:
         raise ValueError("release asset limit reached")
+    # Validate all collisions and signing operations before uploading any payload.
     for pkg in candidates:
         if pkg.name in existing:
             prior = download(tag, pkg.name, scratch, existing[pkg.name])
             if sha(prior) != sha(pkg):
                 raise ValueError("immutable package collision; bump pkgrel: "+pkg.name)
-        else:
-            upload(tag, pkg)
         sig = Path(str(pkg)+".sig")
         if sig.name in existing:
             prior = download(tag, sig.name, scratch, existing[sig.name])
@@ -176,6 +175,11 @@ def publish_candidates(tag, channel, candidates, head, key, scratch):
             verify(pkg, key)
         else:
             sign(pkg, key)
+    for pkg in candidates:
+        sig = Path(str(pkg)+".sig")
+        if pkg.name not in existing:
+            upload(tag, pkg)
+        if sig.name not in existing:
             upload(tag, sig)
 
 def build_index(tag, release, channel, arch, site, key, scratch):
@@ -229,6 +233,7 @@ def main():
     parser.add_argument("--arch", required=True)
     parser.add_argument("--channel", choices=CHANNELS, required=True)
     parser.add_argument("--site", type=Path, required=True)
+    parser.add_argument("--validate-only", action="store_true")
     args = parser.parse_args()
     profiles = {json.loads(p.read_text())["arch"]
                 for p in (ROOT/"profiles").glob("android-*.json")}
@@ -237,6 +242,10 @@ def main():
     if not re.fullmatch(r"[0-9a-f]{40}", args.head):
         raise ValueError("invalid build commit")
     candidates = verify_candidate(args.candidate.resolve(), args.head, args.arch)
+    if args.validate_only:
+        for pkg in candidates:
+            print("Verified candidate:", pkg.name, sha(pkg))
+        return
     args.site.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryDirectory(prefix="lumina-publish-") as tmp:
         tmp = Path(tmp)
