@@ -118,12 +118,25 @@ jobs:
           key: compiler-v1-${{ inputs.profile }}-${{ inputs.recipe }}-${{ steps.profile.outputs.ndk }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             compiler-v1-${{ inputs.profile }}-${{ inputs.recipe }}-${{ steps.profile.outputs.ndk }}-
+      - name: Restore matching LLVM host tools
+        if: steps.pending.outputs.build == 'true' && inputs.recipe == 'llvm'
+        id: llvm-host
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/llvm-host-tools
+          key: llvm-host-v1-ubuntu24-x64-${{ hashFiles('packages/llvm/recipe.json', 'packages/llvm/build.py') }}
       - name: Compile selected recipe
         if: steps.pending.outputs.build == 'true'
         id: compile
         env:
           GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
         run: python3 scripts/build.py --profile "$PROFILE" --package "$RECIPE" --only --published published.json
+      - name: Save matching LLVM host tools
+        if: always() && steps.pending.outputs.build == 'true' && inputs.recipe == 'llvm' && steps.llvm-host.outputs.cache-hit != 'true' && hashFiles('.cache/llvm-host-tools/llvm-config', '.cache/llvm-host-tools/llvm-min-tblgen', '.cache/llvm-host-tools/llvm-tblgen', '.cache/llvm-host-tools/clang-tblgen') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/llvm-host-tools
+          key: llvm-host-v1-ubuntu24-x64-${{ hashFiles('packages/llvm/recipe.json', 'packages/llvm/build.py') }}
       - name: Save successful packages
         if: steps.compile.outcome == 'success'
         uses: actions/cache/save@v4

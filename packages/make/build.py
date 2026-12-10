@@ -4,7 +4,24 @@ p = src / "src/job.c"
 text = p.read_text()
 if 'default_shell = "/bin/sh"' not in text:
     raise RuntimeError("upstream make shell default changed")
-p.write_text(text.replace('default_shell = "/bin/sh"', 'default_shell = "/system/bin/sh"'))
+text = text.replace('default_shell = "/bin/sh"', 'default_shell = "/system/bin/sh"')
+# Bionic does not provide the POSIX _CS_PATH selector. Use Android's
+# normal system executable directories only when no PATH was supplied.
+old = """        size_t l = confstr (_CS_PATH, NULL, 0);
+        if (l)
+          {
+            char *dp = alloca (l);
+            confstr (_CS_PATH, dp, l);
+            p = dp;
+          }"""
+if old not in text:
+    raise RuntimeError("upstream make default PATH logic changed")
+text = text.replace(old, """#if defined (__ANDROID__)
+        p = "/system/bin:/system/xbin";
+#else
+""" + old + """
+#endif""")
+p.write_text(text)
 autotools(src, "--without-guile", "ac_cv_lib_elf_elf_begin=no", "am_cv_func_iconv=no")
 dest = WORK / "payload"
 (dest / "bin").mkdir(parents=True)

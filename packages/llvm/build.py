@@ -14,18 +14,42 @@ common = [
     "-DLLVM_BUILD_TOOLS=ON", "-DLLVM_INCLUDE_DOCS=OFF",
     "-DLLVM_PARALLEL_LINK_JOBS=1",
 ]
-# TableGen must run on the Linux builder.
-run("cmake", "-S", src / "llvm", "-B", host, "-G", "Ninja", *common)
-run("cmake", "--build", host, "--parallel", JOBS, "--target", "llvm-tblgen", "clang-tblgen")
+# Build only the matching native generators and llvm-config, never a full
+# host toolchain. Keep them outside WORK so the CI cache can reuse them.
+native = ROOT / ".cache" / "llvm-host-tools"
+tools = ("llvm-min-tblgen", "llvm-tblgen", "clang-tblgen", "llvm-config")
+if not all((native / name).is_file() and os.access(native / name, os.X_OK) for name in tools):
+    host_env = os.environ.copy()
+    for key in ("CC", "CXX", "AR", "RANLIB", "STRIP", "CFLAGS", "CXXFLAGS",
+                "CPPFLAGS", "LDFLAGS", "PKG_CONFIG_LIBDIR", "PKG_CONFIG_PATH",
+                "CMAKE_TOOLCHAIN_FILE"):
+        host_env.pop(key, None)
+    host_env.update(CC="/usr/bin/gcc", CXX="/usr/bin/g++")
+    launchers = ["-DCMAKE_C_COMPILER_LAUNCHER=ccache", "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache"] if shutil.which("ccache") else []
+    run("cmake", "-S", src / "llvm", "-B", host, "-G", "Ninja", *common,
+        "-DLLVM_ENABLE_PROJECTS=clang", *launchers, env=host_env)
+    run("cmake", "--build", host, "--parallel", JOBS, "--target", *tools, env=host_env)
+    native.mkdir(parents=True, exist_ok=True)
+    for name in tools:
+        shutil.copy2(host / "bin" / name, native / name)
+for name in tools:
+    run(native / name, "--version")
+
+target_env = ENV.copy()
+for key in ("CC", "CXX", "AR", "RANLIB", "STRIP"):
+    target_env.pop(key, None)
 run("cmake", "-S", src / "llvm", "-B", target, "-G", "Ninja", *common,
     "-DCMAKE_TOOLCHAIN_FILE=" + str(TOOL.parents[3] / "build/cmake/android.toolchain.cmake"),
     "-DANDROID_ABI=" + PROFILE["abi"], "-DANDROID_PLATFORM=android-" + str(PROFILE["api"]),
     "-DANDROID_STL=c++_shared", "-DCMAKE_INSTALL_PREFIX=" + str(PREFIX),
     "-DCMAKE_INSTALL_LIBDIR=lib", "-DLLVM_HOST_TRIPLE=aarch64-unknown-linux-android",
     "-DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-unknown-linux-android28",
-    "-DLLVM_NATIVE_TOOL_DIR=" + str(host / "bin"),
-    "-DLLVM_TABLEGEN=" + str(host / "bin/llvm-tblgen"),
-    "-DCLANG_TABLEGEN=" + str(host / "bin/clang-tblgen"),
+    "-DLLVM_NATIVE_TOOL_DIR=" + str(native),
+    "-DLLVM_HEADERS_TABLEGEN=" + str(native / "llvm-min-tblgen"),
+    "-DLLVM_TABLEGEN=" + str(native / "llvm-tblgen"),
+    "-DCLANG_TABLEGEN=" + str(native / "clang-tblgen"),
+    "-DLLVM_CONFIG_PATH=" + str(native / "llvm-config"),
+    "-DCROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_C_COMPILER=/usr/bin/gcc;-DCMAKE_CXX_COMPILER=/usr/bin/g++",
     "-DLLVM_BUILD_LLVM_DYLIB=ON", "-DLLVM_LINK_LLVM_DYLIB=ON",
     "-DLLVM_INSTALL_TOOLCHAIN_ONLY=ON", "-DLLVM_INSTALL_BINUTILS_SYMLINKS=ON",
     "-DLLVM_ENABLE_ZLIB=FORCE_ON", "-DLLVM_ENABLE_ZSTD=FORCE_ON",
@@ -36,9 +60,9 @@ run("cmake", "-S", src / "llvm", "-B", target, "-G", "Ninja", *common,
     "-DCMAKE_FIND_ROOT_PATH=" + str(DEPS),
     "-DCLANG_DEFAULT_LINKER=lld", "-DCLANG_DEFAULT_CXX_STDLIB=libc++",
     "-DCLANG_DEFAULT_RTLIB=compiler-rt", "-DCLANG_DEFAULT_UNWINDLIB=libunwind",
-    env=ENV)
-run("cmake", "--build", target, "--parallel", JOBS, env=ENV)
-run("cmake", "--install", target, env=ENV)
+    env=target_env)
+run("cmake", "--build", target, "--parallel", JOBS, env=target_env)
+run("cmake", "--install", target, env=target_env)
 roots = {name: WORK / "outputs" / name for name in ("llvm", "clang", "lld")}
 for dest in roots.values():
     dest.mkdir(parents=True)
