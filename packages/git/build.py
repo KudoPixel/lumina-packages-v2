@@ -1,6 +1,23 @@
 """Native Git; no GUI, Perl, Rust, or Python build-time runtime dependency."""
 import shutil
 src = fetch(RECIPE["sources"][0])
+# Android's Bionic does not implement POSIX thread cancellation.
+# Retain pthreads and the existing atfork signal mask protection, but omit
+# cancellation-state handling only on Android where cancellation cannot occur.
+run_command = src / "run-command.c"
+run_text = run_command.read_text()
+for old, new in (
+    ("struct atfork_state {\n#ifndef NO_PTHREADS\n\tint cs;\n#endif",
+     "struct atfork_state {\n#if !defined(NO_PTHREADS) && !defined(__ANDROID__)\n\tint cs;\n#endif"),
+    ("\tCHECK_BUG(pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &as->cs),\n\t\t\"disabling cancellation\");",
+     "#ifndef __ANDROID__\n\tCHECK_BUG(pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &as->cs),\n\t\t\"disabling cancellation\");\n#endif"),
+    ("\tCHECK_BUG(pthread_setcancelstate(as->cs, NULL),\n\t\t\"re-enabling cancellation\");",
+     "#ifndef __ANDROID__\n\tCHECK_BUG(pthread_setcancelstate(as->cs, NULL),\n\t\t\"re-enabling cancellation\");\n#endif"),
+):
+    if run_text.count(old) != 1:
+        raise RuntimeError("Git atfork cancellation block changed")
+    run_text = run_text.replace(old, new)
+run_command.write_text(run_text)
 env = ENV.copy()
 # Lumina uses PROFILE for its target; Git uses it to enable PGO.
 env.pop("PROFILE", None)
