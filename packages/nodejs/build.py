@@ -10,10 +10,31 @@ for name, path in sorted(ports.items()):
     patch.write_text(data)
     run("patch", "-p1", "--batch", "--forward", "-i", patch, cwd=src)
 
+# Android API 28 provides getauxval; the deprecated NDK cpufeatures
+# helper is unnecessary for the bundled AArch64 zlib implementation.
+cpu = src / "deps/zlib/cpu_features.c"
+text = cpu.read_text()
+old = "#if defined(ARMV8_OS_ANDROID)\\n#include <cpu-features.h>".replace("\\n", "\n")
+new = "#if defined(ARMV8_OS_ANDROID) && defined(__aarch64__)\n#include <asm/hwcap.h>\n#include <sys/auxv.h>\n#elif defined(ARMV8_OS_ANDROID)\n#include <cpu-features.h>"
+if text.count(old) != 1:
+    raise RuntimeError("Unexpected zlib CPU feature include")
+text = text.replace(old, new)
+old = """    uint64_t features = android_getCpuFeatures();
+    arm_cpu_enable_crc32 = !!(features & ANDROID_CPU_ARM64_FEATURE_CRC32);
+    arm_cpu_enable_pmull = !!(features & ANDROID_CPU_ARM64_FEATURE_PMULL);"""
+new = """    unsigned long features = getauxval(AT_HWCAP);
+    arm_cpu_enable_crc32 = !!(features & HWCAP_CRC32);
+    arm_cpu_enable_pmull = !!(features & HWCAP_PMULL);"""
+if text.count(old) != 1:
+    raise RuntimeError("Unexpected zlib AArch64 CPU feature detection")
+cpu.write_text(text.replace(old, new))
 env = target_env(globals())
-env.update(CC=str(CC), CXX=str(CXX), CC_host="/usr/bin/clang", CXX_host="/usr/bin/clang++",
+env.update(CC=ENV["CC"], CXX=ENV["CXX"], CC_host="/usr/bin/clang", CXX_host="/usr/bin/clang++",
            LINK_host="/usr/bin/clang++", AR_host="/usr/bin/ar", GYP_DEFINES="host_os=linux",
-           CC_target=str(CC), CXX_target=str(CXX), AR_target=ENV["AR"], LINK_target=str(CXX))
+           CC_target=ENV["CC"], CXX_target=ENV["CXX"], AR_target=ENV["AR"], LINK_target=str(CXX))
+if shutil.which("ccache") and env.get("CCACHE_DIR"):
+    env["CC_host"] = "ccache /usr/bin/clang"
+    env["CXX_host"] = "ccache /usr/bin/clang++"
 # Node's bundled dependencies isolate the native code generators from target libraries.
 for key in ("CPPFLAGS", "LDFLAGS", "CFLAGS", "CXXFLAGS"):
     env.pop(key, None)

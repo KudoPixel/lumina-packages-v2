@@ -1,4 +1,5 @@
 import shutil
+import subprocess
 src = fetch(RECIPE["sources"][0])
 from native import port_files, finish, target_env, host_env
 ports = port_files(globals())
@@ -9,8 +10,22 @@ for name, path in sorted(ports.items()):
     run("patch", "-p1", "--batch", "--forward", "-i", patch, cwd=src)
 
 env = target_env(globals())
+# Use the signed target headers and libraries for both feature probes
+# and final linkage. Do not search host OpenSSL installations.
+ssl_conf = src / "auto/lib/openssl/conf"
+text = ssl_conf.read_text()
+old = 'ngx_feature_path=\n        ngx_feature_libs="-lssl -lcrypto $NGX_LIBDL $NGX_LIBPTHREAD"'
+new = ('ngx_feature_path="' + str(DEPS / "include") + '"\n'
+       '        ngx_feature_libs="' + str(DEPS / "lib/libssl.so") + " "
+       + str(DEPS / "lib/libcrypto.so") + ' $NGX_LIBDL $NGX_LIBPTHREAD"')
+if text.count(old) != 1:
+    raise RuntimeError("Unexpected nginx OpenSSL probe")
+ssl_conf.write_text(text.replace(old, new))
+env["CFLAGS"] += " " + env["CPPFLAGS"]
+env["LDFLAGS"] += " -Wl,-rpath-link," + str(DEPS / "lib")
 # The runtime prefix is supplied by the launcher or embedding application.
-run("./configure", "--prefix=.", "--sbin-path=bin/nginx", "--conf-path=etc/nginx/nginx.conf",
+try:
+    run("./configure", "--prefix=.", "--sbin-path=bin/nginx", "--conf-path=etc/nginx/nginx.conf",
     "--pid-path=var/run/nginx.pid", "--lock-path=var/run/nginx.lock",
     "--error-log-path=var/log/nginx/error.log", "--http-log-path=var/log/nginx/access.log",
     "--crossbuild=Linux:5.4.0:aarch64", "--crossfile=" + str(src / "auto/cross/Android"),
@@ -20,6 +35,11 @@ run("./configure", "--prefix=.", "--sbin-path=bin/nginx", "--conf-path=etc/nginx
     "--with-http_ssl_module", "--with-http_v2_module", "--with-http_realip_module",
     "--with-http_auth_request_module", "--with-stream", "--with-stream_ssl_module",
     "--with-threads", cwd=src, env=env)
+except subprocess.CalledProcessError:
+    log = src / "objs/autoconf.err"
+    if log.is_file():
+        print(log.read_text(errors="replace"), flush=True)
+    raise
 run("make", "-j" + JOBS, cwd=src, env=env)
 (PREFIX / "libexec").mkdir()
 shutil.copy2(src / "objs/nginx", PREFIX / "libexec/nginx")
