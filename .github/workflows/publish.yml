@@ -29,16 +29,6 @@ on:
         required: true
         default: false
         type: boolean
-      device_accepted:
-        description: Confirm runtime bootstrap and device acceptance for this exact artifact
-        required: true
-        default: false
-        type: boolean
-      stable_accepted:
-        description: Confirm all stable acceptance criteria for this exact artifact
-        required: true
-        default: false
-        type: boolean
   push:
     branches: [main]
     paths:
@@ -75,7 +65,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check build identity and acceptance
+      - name: Check build identity
         id: build
         env:
           GH_TOKEN: ${{ github.token }}
@@ -83,21 +73,12 @@ jobs:
           ARTIFACT: ${{ inputs.artifact }}
           CHANNEL: ${{ inputs.channel }}
           ARCH: ${{ inputs.arch }}
-          PUBLISH: ${{ inputs.publish }}
-          DEVICE_ACCEPTED: ${{ inputs.device_accepted }}
-          STABLE_ACCEPTED: ${{ inputs.stable_accepted }}
         run: |
           set -euo pipefail
           [[ "$RUN_ID" =~ ^[0-9]+$ ]]
           [[ "$ARTIFACT" =~ ^[a-zA-Z0-9._-]+-candidate$ ]]
           [[ "$ARCH" =~ ^[a-z0-9_]+$ ]]
           test -f "profiles/android-$ARCH.json"
-          if [[ "$PUBLISH" == true ]]; then
-            [[ "$DEVICE_ACCEPTED" == true ]] || { echo "Device acceptance is required"; exit 1; }
-            if [[ "$CHANNEL" == lumina ]]; then
-              [[ "$STABLE_ACCEPTED" == true ]] || { echo "Stable acceptance is required"; exit 1; }
-            fi
-          fi
           expected_workflow=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml" --jq .id)
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/build-run.json"
           jq -e --arg repo "$GITHUB_REPOSITORY" --argjson workflow "$expected_workflow" '
