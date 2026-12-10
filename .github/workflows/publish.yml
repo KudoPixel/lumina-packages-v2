@@ -1,5 +1,9 @@
 name: Publish Lumina repository
 on:
+  workflow_run:
+    workflows: ["Build Pacman for Android"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       run_id:
@@ -19,7 +23,7 @@ on:
       channel:
         description: Repository channel
         required: true
-        default: lumina-preview
+        default: lumina
         type: choice
         options:
           - lumina-preview
@@ -27,7 +31,7 @@ on:
       publish:
         description: Publish rather than validate only
         required: true
-        default: false
+        default: true
         type: boolean
   push:
     branches: [main]
@@ -53,7 +57,7 @@ jobs:
         run: python3 -m py_compile scripts/publish.py
 
   prepare:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     needs: check
     runs-on: ubuntu-24.04
     permissions:
@@ -61,6 +65,11 @@ jobs:
       actions: read
     outputs:
       head: ${{ steps.build.outputs.head }}
+      run_id: ${{ steps.build.outputs.run_id }}
+      artifact: ${{ steps.build.outputs.artifact }}
+      arch: ${{ steps.build.outputs.arch }}
+      channel: ${{ steps.build.outputs.channel }}
+      publish: ${{ steps.build.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,12 +78,17 @@ jobs:
         id: build
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ inputs.run_id }}
-          ARTIFACT: ${{ inputs.artifact }}
-          CHANNEL: ${{ inputs.channel }}
-          ARCH: ${{ inputs.arch }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          ARTIFACT: ${{ inputs.artifact || 'pacman-aarch64-candidate' }}
+          CHANNEL: ${{ inputs.channel || 'lumina' }}
+          ARCH: ${{ inputs.arch || 'aarch64' }}
+          PUBLISH: ${{ github.event_name != 'workflow_dispatch' || inputs.publish == true }}
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            # A publication-code update also processes the latest completed build.
+            RUN_ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          fi
           [[ "$RUN_ID" =~ ^[0-9]+$ ]]
           [[ "$ARTIFACT" =~ ^[a-zA-Z0-9._-]+-candidate$ ]]
           [[ "$ARCH" =~ ^[a-z0-9_]+$ ]]
@@ -90,10 +104,15 @@ jobs:
           head=$(jq -r .head_sha "$RUNNER_TEMP/build-run.json")
           [[ "$head" =~ ^[0-9a-f]{40}$ ]]
           echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "artifact=$ARTIFACT" >> "$GITHUB_OUTPUT"
+          echo "arch=$ARCH" >> "$GITHUB_OUTPUT"
+          echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ inputs.artifact }}
-          run-id: ${{ inputs.run_id }}
+          name: ${{ steps.build.outputs.artifact }}
+          run-id: ${{ steps.build.outputs.run_id }}
           github-token: ${{ github.token }}
           path: candidate
       - name: Install host validation tools
@@ -103,12 +122,12 @@ jobs:
       - name: Validate package hashes and provenance
         env:
           BUILD_HEAD: ${{ steps.build.outputs.head }}
-          ARCH: ${{ inputs.arch }}
-          CHANNEL: ${{ inputs.channel }}
+          ARCH: ${{ steps.build.outputs.arch }}
+          CHANNEL: ${{ steps.build.outputs.channel }}
         run: python3 scripts/publish.py --candidate candidate --head "$BUILD_HEAD" --arch "$ARCH" --channel "$CHANNEL" --site site --validate-only
 
   publish:
-    if: inputs.publish == true
+    if: needs.prepare.outputs.publish == 'true'
     needs: prepare
     runs-on: ubuntu-24.04
     permissions:
@@ -120,8 +139,8 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ inputs.artifact }}
-          run-id: ${{ inputs.run_id }}
+          name: ${{ needs.prepare.outputs.artifact }}
+          run-id: ${{ needs.prepare.outputs.run_id }}
           github-token: ${{ github.token }}
           path: candidate
       - name: Install repository tooling
@@ -135,8 +154,8 @@ jobs:
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
           GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
           BUILD_HEAD: ${{ needs.prepare.outputs.head }}
-          ARCH: ${{ inputs.arch }}
-          CHANNEL: ${{ inputs.channel }}
+          ARCH: ${{ needs.prepare.outputs.arch }}
+          CHANNEL: ${{ needs.prepare.outputs.channel }}
         run: python3 scripts/publish.py --candidate candidate --head "$BUILD_HEAD" --arch "$ARCH" --channel "$CHANNEL" --site site
       - name: Upload repository indexes to Pages
         uses: actions/upload-pages-artifact@v3
