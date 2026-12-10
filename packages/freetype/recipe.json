@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "name": "freetype",
+  "version": "2.15.0",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "FreeType font rendering library",
+  "url": "https://downloads.sourceforge.net/freetype/freetype-2.15.0.tar.xz",
+  "license": [
+    "FTL",
+    "GPL-2.0-only"
+  ],
+  "dependencies": [
+    "zlib",
+    "libpng",
+    "bzip2"
+  ],
+  "build_dependencies": [
+    "zlib",
+    "libpng",
+    "bzip2"
+  ],
+  "outputs": [
+    "freetype"
+  ],
+  "sources": [
+    {
+      "name": "freetype",
+      "url": "https://downloads.sourceforge.net/freetype/freetype-2.15.0.tar.xz",
+      "sha256": "93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5"
+    }
+  ],
+  "options": [
+    "--with-harfbuzz=no",
+    "--with-brotli=no",
+    "--with-png=yes",
+    "--with-zlib=yes",
+    "--with-bzip2=yes"
+  ],
+  "license_paths": [
+    "docs/FTL.TXT",
+    "docs/GPLv2.TXT"
+  ]
+}

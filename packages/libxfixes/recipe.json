@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "name": "libxfixes",
+  "version": "6.0.2",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "libxfixes native library and development files",
+  "url": "https://xorg.freedesktop.org/",
+  "license": [
+    "MIT",
+    "HPND"
+  ],
+  "dependencies": [
+    "libx11"
+  ],
+  "build_dependencies": [
+    "libx11",
+    "xorg-util-macros",
+    "xorgproto"
+  ],
+  "outputs": [
+    "libxfixes"
+  ],
+  "sources": [
+    {
+      "name": "libxfixes",
+      "url": "https://xorg.freedesktop.org/releases/individual/lib/libXfixes-6.0.2.tar.xz",
+      "sha256": "39f115d72d9c5f8111e4684164d3d68cc1fd21f9b27ff2401b08fddfc0f409ba"
+    }
+  ],
+  "options": []
+}

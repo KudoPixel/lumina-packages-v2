@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "libxdmcp",
+  "version": "1.1.5",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "libxdmcp native library and development files",
+  "url": "https://xorg.freedesktop.org/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [],
+  "build_dependencies": [
+    "xorg-util-macros",
+    "xorgproto"
+  ],
+  "outputs": [
+    "libxdmcp"
+  ],
+  "sources": [
+    {
+      "name": "libxdmcp",
+      "url": "https://xorg.freedesktop.org/releases/individual/lib/libXdmcp-1.1.5.tar.xz",
+      "sha256": "d8a5222828c3adab70adf69a5583f1d32eb5ece04304f7f8392b6a353aa2228c"
+    }
+  ],
+  "options": []
+}

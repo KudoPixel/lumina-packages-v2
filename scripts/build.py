@@ -102,7 +102,7 @@ def build(recipe_path, profile_path, catalog, existing, dependency_files):
             "--exclude=.PKGINFO", "--exclude=.BUILDINFO", "--exclude=.MTREE")
     ENV["CPPFLAGS"] += " -I" + str(deps / "include")
     ENV["LDFLAGS"] += " -L" + str(deps / "lib")
-    ENV["PKG_CONFIG_LIBDIR"] += os.pathsep + str(deps / "lib/pkgconfig")
+    ENV["PKG_CONFIG_LIBDIR"] += os.pathsep + os.pathsep.join(map(str, (PREFIX / "share/pkgconfig", deps / "lib/pkgconfig", deps / "share/pkgconfig")))
     globals()["DEPS"] = deps
     if RECIPE["adapter"] == "custom":
         runpy.run_path(str(RECIPE_DIR / "build.py"), init_globals=globals())

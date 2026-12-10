@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "libiconv",
+  "version": "1.19.1",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "libiconv native library and development files",
+  "url": "https://mirrors.kernel.org/gnu/libiconv/libiconv-1.19.1.tar.gz",
+  "license": [
+    "LGPL-2.1-or-later",
+    "GPL-3.0-or-later"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "libiconv"
+  ],
+  "sources": [
+    {
+      "name": "libiconv",
+      "url": "https://mirrors.kernel.org/gnu/libiconv/libiconv-1.19.1.tar.gz",
+      "sha256": "9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab"
+    }
+  ],
+  "options": [
+    "--enable-extra-encodings"
+  ]
+}

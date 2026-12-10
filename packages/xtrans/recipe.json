@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "name": "xtrans",
+  "version": "1.6.0",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "X.Org transport headers",
+  "url": "https://xorg.freedesktop.org/",
+  "license": [
+    "MIT",
+    "HPND"
+  ],
+  "dependencies": [],
+  "build_dependencies": [
+    "xorg-util-macros"
+  ],
+  "outputs": [
+    "xtrans"
+  ],
+  "sources": [
+    {
+      "name": "xtrans",
+      "url": "https://xorg.freedesktop.org/releases/individual/lib/xtrans-1.6.0.tar.xz",
+      "sha256": "faafea166bf2451a173d9d593352940ec6404145c5d1da5c213423ce4d359e92"
+    }
+  ],
+  "options": [],
+  "native_mode": "host-autotools"
+}

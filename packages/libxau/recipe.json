@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "libxau",
+  "version": "1.0.12",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "libxau native library and development files",
+  "url": "https://xorg.freedesktop.org/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [],
+  "build_dependencies": [
+    "xorg-util-macros",
+    "xorgproto"
+  ],
+  "outputs": [
+    "libxau"
+  ],
+  "sources": [
+    {
+      "name": "libxau",
+      "url": "https://xorg.freedesktop.org/releases/individual/lib/libXau-1.0.12.tar.xz",
+      "sha256": "74d0e4dfa3d39ad8939e99bda37f5967aba528211076828464d2777d477fc0fb"
+    }
+  ],
+  "options": []
+}

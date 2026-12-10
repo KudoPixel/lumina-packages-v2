@@ -33,6 +33,18 @@ jobs:
           PACKAGE: ${{ inputs.package }}
           BEFORE: ${{ github.event.before }}
         run: python3 scripts/plan.py --profile android-aarch64 --package "$PACKAGE" --before "$BEFORE"
+  recipe_alsa_lib:
+    name: alsa-lib
+    needs: [plan, recipe_libandroid_shmem, recipe_libandroid_sysv_semaphore]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['alsa-lib'] && (!fromJSON(needs.plan.outputs.selected)['libandroid-shmem'] || needs.recipe_libandroid_shmem.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libandroid-sysv-semaphore'] || needs.recipe_libandroid_sysv_semaphore.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: alsa-lib
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['alsa-lib'] }}
+    secrets: inherit
   recipe_android_sysroot:
     name: android-sysroot
     needs: [plan]
@@ -69,6 +81,42 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['cmake'] }}
     secrets: inherit
+  recipe_cups:
+    name: cups
+    needs: [plan, recipe_android_sysroot, recipe_libandroid_spawn, recipe_libiconv, recipe_pacman]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['cups'] && (!fromJSON(needs.plan.outputs.selected)['android-sysroot'] || needs.recipe_android_sysroot.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libandroid-spawn'] || needs.recipe_libandroid_spawn.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libiconv'] || needs.recipe_libiconv.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: cups
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['cups'] }}
+    secrets: inherit
+  recipe_fontconfig:
+    name: fontconfig
+    needs: [plan, recipe_bzip2, recipe_freetype, recipe_libexpat, recipe_libpng, recipe_pacman]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['fontconfig'] && (!fromJSON(needs.plan.outputs.selected)['bzip2'] || needs.recipe_bzip2.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['freetype'] || needs.recipe_freetype.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libexpat'] || needs.recipe_libexpat.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libpng'] || needs.recipe_libpng.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: fontconfig
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['fontconfig'] }}
+    secrets: inherit
+  recipe_freetype:
+    name: freetype
+    needs: [plan, recipe_bzip2, recipe_libpng, recipe_pacman]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['freetype'] && (!fromJSON(needs.plan.outputs.selected)['bzip2'] || needs.recipe_bzip2.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libpng'] || needs.recipe_libpng.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: freetype
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['freetype'] }}
+    secrets: inherit
   recipe_git:
     name: git
     needs: [plan, recipe_pacman]
@@ -80,6 +128,42 @@ jobs:
       recipe: git
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['git'] }}
+    secrets: inherit
+  recipe_libandroid_shmem:
+    name: libandroid-shmem
+    needs: [plan]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libandroid-shmem'] }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libandroid-shmem
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libandroid-shmem'] }}
+    secrets: inherit
+  recipe_libandroid_spawn:
+    name: libandroid-spawn
+    needs: [plan, recipe_android_sysroot]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libandroid-spawn'] && (!fromJSON(needs.plan.outputs.selected)['android-sysroot'] || needs.recipe_android_sysroot.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libandroid-spawn
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libandroid-spawn'] }}
+    secrets: inherit
+  recipe_libandroid_sysv_semaphore:
+    name: libandroid-sysv-semaphore
+    needs: [plan]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libandroid-sysv-semaphore'] }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libandroid-sysv-semaphore
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libandroid-sysv-semaphore'] }}
     secrets: inherit
   recipe_libexpat:
     name: libexpat
@@ -104,6 +188,198 @@ jobs:
       recipe: libffi
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libffi'] }}
+    secrets: inherit
+  recipe_libice:
+    name: libice
+    needs: [plan, recipe_xorg_util_macros, recipe_xorgproto, recipe_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libice'] && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xtrans'] || needs.recipe_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libice
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libice'] }}
+    secrets: inherit
+  recipe_libiconv:
+    name: libiconv
+    needs: [plan]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libiconv'] }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libiconv
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libiconv'] }}
+    secrets: inherit
+  recipe_libpng:
+    name: libpng
+    needs: [plan, recipe_pacman]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libpng'] && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libpng
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libpng'] }}
+    secrets: inherit
+  recipe_libsm:
+    name: libsm
+    needs: [plan, recipe_libice, recipe_libuuid, recipe_xorg_util_macros, recipe_xorgproto, recipe_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libsm'] && (!fromJSON(needs.plan.outputs.selected)['libice'] || needs.recipe_libice.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libuuid'] || needs.recipe_libuuid.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xtrans'] || needs.recipe_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libsm
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libsm'] }}
+    secrets: inherit
+  recipe_libuuid:
+    name: libuuid
+    needs: [plan]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libuuid'] }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libuuid
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libuuid'] }}
+    secrets: inherit
+  recipe_libx11:
+    name: libx11
+    needs: [plan, recipe_libxau, recipe_libxcb, recipe_libxdmcp, recipe_xcb_proto, recipe_xorg_util_macros, recipe_xorgproto, recipe_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libx11'] && (!fromJSON(needs.plan.outputs.selected)['libxau'] || needs.recipe_libxau.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxcb'] || needs.recipe_libxcb.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxdmcp'] || needs.recipe_libxdmcp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xcb-proto'] || needs.recipe_xcb_proto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xtrans'] || needs.recipe_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libx11
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libx11'] }}
+    secrets: inherit
+  recipe_libxau:
+    name: libxau
+    needs: [plan, recipe_xorg_util_macros, recipe_xorgproto]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libxau'] && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libxau
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxau'] }}
+    secrets: inherit
+  recipe_libxcb:
+    name: libxcb
+    needs: [plan, recipe_libxau, recipe_libxdmcp, recipe_xcb_proto, recipe_xorg_util_macros, recipe_xorgproto]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libxcb'] && (!fromJSON(needs.plan.outputs.selected)['libxau'] || needs.recipe_libxau.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxdmcp'] || needs.recipe_libxdmcp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xcb-proto'] || needs.recipe_xcb_proto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libxcb
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxcb'] }}
+    secrets: inherit
+  recipe_libxdmcp:
+    name: libxdmcp
+    needs: [plan, recipe_xorg_util_macros, recipe_xorgproto]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libxdmcp'] && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libxdmcp
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxdmcp'] }}
+    secrets: inherit
+  recipe_libxext:
+    name: libxext
+    needs: [plan, recipe_libx11, recipe_libxau, recipe_libxcb, recipe_libxdmcp, recipe_xcb_proto, recipe_xorg_util_macros, recipe_xorgproto, recipe_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libxext'] && (!fromJSON(needs.plan.outputs.selected)['libx11'] || needs.recipe_libx11.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxau'] || needs.recipe_libxau.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxcb'] || needs.recipe_libxcb.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxdmcp'] || needs.recipe_libxdmcp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xcb-proto'] || needs.recipe_xcb_proto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xtrans'] || needs.recipe_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libxext
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxext'] }}
+    secrets: inherit
+  recipe_libxfixes:
+    name: libxfixes
+    needs: [plan, recipe_libx11, recipe_libxau, recipe_libxcb, recipe_libxdmcp, recipe_xcb_proto, recipe_xorg_util_macros, recipe_xorgproto, recipe_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libxfixes'] && (!fromJSON(needs.plan.outputs.selected)['libx11'] || needs.recipe_libx11.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxau'] || needs.recipe_libxau.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxcb'] || needs.recipe_libxcb.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxdmcp'] || needs.recipe_libxdmcp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xcb-proto'] || needs.recipe_xcb_proto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xtrans'] || needs.recipe_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libxfixes
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxfixes'] }}
+    secrets: inherit
+  recipe_libxi:
+    name: libxi
+    needs: [plan, recipe_libx11, recipe_libxau, recipe_libxcb, recipe_libxdmcp, recipe_libxext, recipe_libxfixes, recipe_xcb_proto, recipe_xorg_util_macros, recipe_xorgproto, recipe_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libxi'] && (!fromJSON(needs.plan.outputs.selected)['libx11'] || needs.recipe_libx11.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxau'] || needs.recipe_libxau.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxcb'] || needs.recipe_libxcb.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxdmcp'] || needs.recipe_libxdmcp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxext'] || needs.recipe_libxext.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxfixes'] || needs.recipe_libxfixes.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xcb-proto'] || needs.recipe_xcb_proto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xtrans'] || needs.recipe_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libxi
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxi'] }}
+    secrets: inherit
+  recipe_libxrandr:
+    name: libxrandr
+    needs: [plan, recipe_libx11, recipe_libxau, recipe_libxcb, recipe_libxdmcp, recipe_libxext, recipe_libxrender, recipe_xcb_proto, recipe_xorg_util_macros, recipe_xorgproto, recipe_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libxrandr'] && (!fromJSON(needs.plan.outputs.selected)['libx11'] || needs.recipe_libx11.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxau'] || needs.recipe_libxau.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxcb'] || needs.recipe_libxcb.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxdmcp'] || needs.recipe_libxdmcp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxext'] || needs.recipe_libxext.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxrender'] || needs.recipe_libxrender.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xcb-proto'] || needs.recipe_xcb_proto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xtrans'] || needs.recipe_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libxrandr
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxrandr'] }}
+    secrets: inherit
+  recipe_libxrender:
+    name: libxrender
+    needs: [plan, recipe_libx11, recipe_libxau, recipe_libxcb, recipe_libxdmcp, recipe_xcb_proto, recipe_xorg_util_macros, recipe_xorgproto, recipe_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libxrender'] && (!fromJSON(needs.plan.outputs.selected)['libx11'] || needs.recipe_libx11.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxau'] || needs.recipe_libxau.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxcb'] || needs.recipe_libxcb.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxdmcp'] || needs.recipe_libxdmcp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xcb-proto'] || needs.recipe_xcb_proto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xtrans'] || needs.recipe_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libxrender
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxrender'] }}
+    secrets: inherit
+  recipe_libxt:
+    name: libxt
+    needs: [plan, recipe_libice, recipe_libsm, recipe_libuuid, recipe_libx11, recipe_libxau, recipe_libxcb, recipe_libxdmcp, recipe_xcb_proto, recipe_xorg_util_macros, recipe_xorgproto, recipe_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libxt'] && (!fromJSON(needs.plan.outputs.selected)['libice'] || needs.recipe_libice.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libsm'] || needs.recipe_libsm.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libuuid'] || needs.recipe_libuuid.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libx11'] || needs.recipe_libx11.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxau'] || needs.recipe_libxau.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxcb'] || needs.recipe_libxcb.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxdmcp'] || needs.recipe_libxdmcp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xcb-proto'] || needs.recipe_xcb_proto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xtrans'] || needs.recipe_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libxt
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxt'] }}
+    secrets: inherit
+  recipe_libxtst:
+    name: libxtst
+    needs: [plan, recipe_libx11, recipe_libxau, recipe_libxcb, recipe_libxdmcp, recipe_libxext, recipe_libxfixes, recipe_libxi, recipe_xcb_proto, recipe_xorg_util_macros, recipe_xorgproto, recipe_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libxtst'] && (!fromJSON(needs.plan.outputs.selected)['libx11'] || needs.recipe_libx11.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxau'] || needs.recipe_libxau.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxcb'] || needs.recipe_libxcb.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxdmcp'] || needs.recipe_libxdmcp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxext'] || needs.recipe_libxext.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxfixes'] || needs.recipe_libxfixes.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxi'] || needs.recipe_libxi.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xcb-proto'] || needs.recipe_xcb_proto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xtrans'] || needs.recipe_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libxtst
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxtst'] }}
     secrets: inherit
   recipe_llvm:
     name: llvm
@@ -140,6 +416,18 @@ jobs:
       recipe: ninja
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['ninja'] }}
+    secrets: inherit
+  recipe_openjdk_25:
+    name: openjdk-25
+    needs: [plan, recipe_alsa_lib, recipe_android_sysroot, recipe_bzip2, recipe_cups, recipe_fontconfig, recipe_freetype, recipe_libandroid_shmem, recipe_libandroid_spawn, recipe_libandroid_sysv_semaphore, recipe_libexpat, recipe_libffi, recipe_libice, recipe_libiconv, recipe_libpng, recipe_libsm, recipe_libuuid, recipe_libx11, recipe_libxau, recipe_libxcb, recipe_libxdmcp, recipe_libxext, recipe_libxfixes, recipe_libxi, recipe_libxrandr, recipe_libxrender, recipe_libxt, recipe_libxtst, recipe_pacman, recipe_xcb_proto, recipe_xorg_util_macros, recipe_xorgproto, recipe_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['openjdk-25'] && (!fromJSON(needs.plan.outputs.selected)['alsa-lib'] || needs.recipe_alsa_lib.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['android-sysroot'] || needs.recipe_android_sysroot.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['bzip2'] || needs.recipe_bzip2.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['cups'] || needs.recipe_cups.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['fontconfig'] || needs.recipe_fontconfig.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['freetype'] || needs.recipe_freetype.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libandroid-shmem'] || needs.recipe_libandroid_shmem.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libandroid-spawn'] || needs.recipe_libandroid_spawn.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libandroid-sysv-semaphore'] || needs.recipe_libandroid_sysv_semaphore.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libexpat'] || needs.recipe_libexpat.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libffi'] || needs.recipe_libffi.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libice'] || needs.recipe_libice.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libiconv'] || needs.recipe_libiconv.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libpng'] || needs.recipe_libpng.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libsm'] || needs.recipe_libsm.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libuuid'] || needs.recipe_libuuid.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libx11'] || needs.recipe_libx11.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxau'] || needs.recipe_libxau.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxcb'] || needs.recipe_libxcb.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxdmcp'] || needs.recipe_libxdmcp.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxext'] || needs.recipe_libxext.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxfixes'] || needs.recipe_libxfixes.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxi'] || needs.recipe_libxi.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxrandr'] || needs.recipe_libxrandr.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxrender'] || needs.recipe_libxrender.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxt'] || needs.recipe_libxt.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libxtst'] || needs.recipe_libxtst.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xcb-proto'] || needs.recipe_xcb_proto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xorgproto'] || needs.recipe_xorgproto.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xtrans'] || needs.recipe_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: openjdk-25
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['openjdk-25'] }}
     secrets: inherit
   recipe_pacman:
     name: pacman
@@ -188,6 +476,54 @@ jobs:
       recipe: sqlite
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['sqlite'] }}
+    secrets: inherit
+  recipe_xcb_proto:
+    name: xcb-proto
+    needs: [plan]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['xcb-proto'] }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: xcb-proto
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['xcb-proto'] }}
+    secrets: inherit
+  recipe_xorg_util_macros:
+    name: xorg-util-macros
+    needs: [plan]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: xorg-util-macros
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['xorg-util-macros'] }}
+    secrets: inherit
+  recipe_xorgproto:
+    name: xorgproto
+    needs: [plan, recipe_xorg_util_macros]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['xorgproto'] && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: xorgproto
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['xorgproto'] }}
+    secrets: inherit
+  recipe_xtrans:
+    name: xtrans
+    needs: [plan, recipe_xorg_util_macros]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['xtrans'] && (!fromJSON(needs.plan.outputs.selected)['xorg-util-macros'] || needs.recipe_xorg_util_macros.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: xtrans
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['xtrans'] }}
     secrets: inherit
   recipe_xz:
     name: xz

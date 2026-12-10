@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "name": "libandroid-spawn",
+  "version": "0.3",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Android POSIX spawn compatibility library",
+  "url": "https://github.com/termux/termux-packages",
+  "license": [
+    "BSD-2-Clause"
+  ],
+  "dependencies": [
+    "libc++"
+  ],
+  "build_dependencies": [
+    "libc++"
+  ],
+  "outputs": [
+    "libandroid-spawn"
+  ],
+  "sources": [],
+  "options": [],
+  "native_mode": "spawn",
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "96103eec2368580171fe53f2bd87ecf0c43fd203",
+    "directory": "packages/libandroid-spawn",
+    "files": {
+      "LICENSE": "5828550d53c61184c2f5b830d50fab2330f7250f",
+      "posix_spawn.cpp": "1ddc8d43fa1cb3b7c3b08b255f720649c5ef0bba",
+      "posix_spawn.h": "4220389e9bc4da3470081a78c8e7480b6bf7dbf2"
+    }
+  }
+}

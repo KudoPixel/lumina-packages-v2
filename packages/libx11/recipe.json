@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "name": "libx11",
+  "version": "1.8.14",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "X11 client library",
+  "url": "https://xorg.freedesktop.org/",
+  "license": [
+    "MIT",
+    "X11"
+  ],
+  "dependencies": [
+    "libxcb",
+    "xorgproto"
+  ],
+  "build_dependencies": [
+    "libxcb",
+    "xorgproto",
+    "xorg-util-macros",
+    "xtrans"
+  ],
+  "outputs": [
+    "libx11"
+  ],
+  "sources": [
+    {
+      "name": "libx11",
+      "url": "https://xorg.freedesktop.org/releases/individual/lib/libX11-1.8.14.tar.xz",
+      "sha256": "bbc78c46217174655c2b32b138ad119f3ac15f50808b4d0b3a2677a4b1afc950"
+    }
+  ],
+  "options": [
+    "ac_cv_path_RAWCPP=/usr/bin/cpp",
+    "--enable-malloc0returnsnull"
+  ]
+}

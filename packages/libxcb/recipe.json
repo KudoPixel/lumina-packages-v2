@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "name": "libxcb",
+  "version": "1.17.0",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "X protocol C-language binding",
+  "url": "https://xcb.freedesktop.org/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "libxau",
+    "libxdmcp"
+  ],
+  "build_dependencies": [
+    "libxau",
+    "libxdmcp",
+    "xcb-proto",
+    "xorg-util-macros"
+  ],
+  "outputs": [
+    "libxcb"
+  ],
+  "sources": [
+    {
+      "name": "libxcb",
+      "url": "https://xorg.freedesktop.org/archive/individual/lib/libxcb-1.17.0.tar.xz",
+      "sha256": "599ebf9996710fea71622e6e184f3a8ad5b43d0e5fa8c4e407123c88a59a6d55"
+    }
+  ],
+  "options": [
+    "PYTHON=/usr/bin/python3",
+    "--disable-devel-docs"
+  ]
+}

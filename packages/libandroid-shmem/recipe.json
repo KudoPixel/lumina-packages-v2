@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "name": "libandroid-shmem",
+  "version": "0.7",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Android System V shared memory compatibility library",
+  "url": "https://github.com/termux/libandroid-shmem/archive/refs/tags/v0.7.tar.gz",
+  "license": [
+    "BSD-3-Clause"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "libandroid-shmem"
+  ],
+  "sources": [
+    {
+      "name": "libandroid-shmem",
+      "url": "https://github.com/termux/libandroid-shmem/archive/refs/tags/v0.7.tar.gz",
+      "sha256": "1e5ff8459bc0a8c229dd8a94b27d119987e09ef3414331c2b5ebfff20b98e867"
+    }
+  ],
+  "options": [],
+  "native_mode": "shmem"
+}

@@ -21,7 +21,7 @@ epoch = int(os.environ.get("SOURCE_DATE_EPOCH", "0"))
 def run(*args, **kwargs):
     subprocess.run([str(x) for x in args], check=True, **kwargs)
 
-libs = {p.name for directory in [payload / "lib", *dependency_libdirs] for p in directory.glob("*.so*")}
+libs = {p.name for directory in [payload / "lib", *dependency_libdirs] for p in directory.rglob("*.so*")}
 system = set(profile["system_libraries"])
 for p in sorted(payload.rglob("*")):
     if p.is_symlink():

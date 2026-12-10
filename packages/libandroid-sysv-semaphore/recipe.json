@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "name": "libandroid-sysv-semaphore",
+  "version": "0.1",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Android System V semaphore compatibility library",
+  "url": "https://github.com/termux/termux-packages",
+  "license": [
+    "BSD-2-Clause"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "libandroid-sysv-semaphore"
+  ],
+  "sources": [],
+  "options": [],
+  "native_mode": "semaphore",
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "96103eec2368580171fe53f2bd87ecf0c43fd203",
+    "directory": "packages/libandroid-sysv-semaphore",
+    "files": {
+      "LICENSE": "1b1afecfdca2d7d3bf5e037f729afe0ea7c30e00",
+      "sys_sem.c": "cbd6984c76843164ab2d6ee0d5e4a36c8fea392c",
+      "sys_sem.h": "a2bb3543bcfa81c19f9f40bad1a88376e97e046a"
+    }
+  }
+}

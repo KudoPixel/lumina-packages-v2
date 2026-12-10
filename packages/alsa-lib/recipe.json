@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "name": "alsa-lib",
+  "version": "1.2.16.1",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Advanced Linux Sound Architecture client library",
+  "url": "https://github.com/alsa-project/alsa-lib/archive/refs/tags/v1.2.16.1.tar.gz",
+  "license": [
+    "LGPL-2.1-or-later"
+  ],
+  "dependencies": [
+    "libandroid-sysv-semaphore",
+    "libandroid-shmem"
+  ],
+  "build_dependencies": [
+    "libandroid-sysv-semaphore",
+    "libandroid-shmem"
+  ],
+  "outputs": [
+    "alsa-lib"
+  ],
+  "sources": [
+    {
+      "name": "alsa-lib",
+      "url": "https://github.com/alsa-project/alsa-lib/archive/refs/tags/v1.2.16.1.tar.gz",
+      "sha256": "8df8253c6349cf309903c1dd7752efe783c1f456913c9d722bdb5731271c0988"
+    }
+  ],
+  "options": [
+    "--with-versioned=no",
+    "--with-tmpdir=/data/local/tmp"
+  ],
+  "autoreconf": true,
+  "extra_ldflags": "-landroid-sysv-semaphore -landroid-shmem",
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "96103eec2368580171fe53f2bd87ecf0c43fd203",
+    "directory": "packages/alsa-lib",
+    "files": {
+      "configure.ac.patch": "0848dde939f07507f6740356ad6e0edb05142a0f"
+    }
+  }
+}

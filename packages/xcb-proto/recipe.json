@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "xcb-proto",
+  "version": "1.17.0",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "XCB protocol definitions and Python generator",
+  "url": "https://xorg.freedesktop.org/archive/individual/proto/xcb-proto-1.17.0.tar.xz",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "xcb-proto"
+  ],
+  "sources": [
+    {
+      "name": "xcb-proto",
+      "url": "https://xorg.freedesktop.org/archive/individual/proto/xcb-proto-1.17.0.tar.xz",
+      "sha256": "2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148c"
+    }
+  ],
+  "options": [
+    "PYTHON=/usr/bin/python3"
+  ],
+  "native_mode": "host-autotools"
+}

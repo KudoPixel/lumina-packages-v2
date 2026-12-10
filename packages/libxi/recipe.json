@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "name": "libxi",
+  "version": "1.8.4",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "libxi native library and development files",
+  "url": "https://xorg.freedesktop.org/",
+  "license": [
+    "MIT",
+    "HPND"
+  ],
+  "dependencies": [
+    "libx11",
+    "libxext"
+  ],
+  "build_dependencies": [
+    "libx11",
+    "libxext",
+    "xorg-util-macros",
+    "xorgproto",
+    "libxfixes"
+  ],
+  "outputs": [
+    "libxi"
+  ],
+  "sources": [
+    {
+      "name": "libxi",
+      "url": "https://xorg.freedesktop.org/releases/individual/lib/libXi-1.8.4.tar.xz",
+      "sha256": "ddd6057b89a91903bc2f884d55c8467440906945e482c36547260dff28661afc"
+    }
+  ],
+  "options": [
+    "--enable-malloc0returnsnull"
+  ]
+}

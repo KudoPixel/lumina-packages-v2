@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "name": "libsm",
+  "version": "1.2.6",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "libsm native library and development files",
+  "url": "https://xorg.freedesktop.org/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "libice",
+    "libuuid"
+  ],
+  "build_dependencies": [
+    "libice",
+    "libuuid",
+    "xorg-util-macros",
+    "xtrans"
+  ],
+  "outputs": [
+    "libsm"
+  ],
+  "sources": [
+    {
+      "name": "libsm",
+      "url": "https://xorg.freedesktop.org/releases/individual/lib/libSM-1.2.6.tar.xz",
+      "sha256": "be7c0abdb15cbfd29ac62573c1c82e877f9d4047ad15321e7ea97d1e43d835be"
+    }
+  ],
+  "options": []
+}

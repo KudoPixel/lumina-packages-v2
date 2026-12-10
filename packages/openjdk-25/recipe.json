@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "name": "openjdk-25",
+  "version": "25.0.5.1",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "OpenJDK 25 development kit with HotSpot, AWT, Swing and Java Sound",
+  "url": "https://openjdk.org/",
+  "license": [
+    "GPL-2.0-only WITH Classpath-exception-2.0"
+  ],
+  "dependencies": [
+    "libc++",
+    "zlib",
+    "libffi",
+    "libiconv",
+    "libandroid-shmem",
+    "libandroid-spawn",
+    "libx11",
+    "libxext",
+    "libxrender",
+    "libxrandr",
+    "libxt",
+    "libxtst",
+    "libxi",
+    "fontconfig",
+    "freetype",
+    "alsa-lib",
+    "cups"
+  ],
+  "build_dependencies": [
+    "libc++",
+    "zlib",
+    "libffi",
+    "libiconv",
+    "libandroid-shmem",
+    "libandroid-spawn",
+    "libx11",
+    "libxext",
+    "libxrender",
+    "libxrandr",
+    "libxt",
+    "libxtst",
+    "libxi",
+    "fontconfig",
+    "freetype",
+    "alsa-lib",
+    "cups"
+  ],
+  "outputs": [
+    "openjdk-25"
+  ],
+  "sources": [
+    {
+      "name": "openjdk-25",
+      "url": "https://github.com/openjdk/jdk25u/archive/refs/tags/jdk-25.0.5.1-ga.tar.gz",
+      "sha256": "b4a28f325bc5f38f87c13489a5825613bba78a0e55ebe4202a993e982c62922e"
+    },
+    {
+      "name": "boot-jdk",
+      "url": "https://download.java.net/java/GA/jdk25/bd75d5f9689641da8e1daabeccb5528b/36/GPL/openjdk-25_linux-x64_bin.tar.gz",
+      "sha256": "59cdcaf255add4721de38eb411d4ecfe779356b61fb671aee63c7dec78054c2b"
+    }
+  ],
+  "options": [],
+  "host_packages": [
+    "clang",
+    "libx11-dev",
+    "libxext-dev",
+    "libxrender-dev",
+    "libxrandr-dev",
+    "libxtst-dev",
+    "libxt-dev",
+    "libasound2-dev",
+    "libcups2-dev",
+    "libfontconfig1-dev",
+    "libfreetype6-dev",
+    "libffi-dev",
+    "libz-dev",
+    "zip",
+    "unzip"
+  ],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "96103eec2368580171fe53f2bd87ecf0c43fd203",
+    "directory": "packages/openjdk-25",
+    "files": {
+      "0001-libinet-include-netinet-in.h-for-android-builds.patch": "31ed09fa227920abc8c635230afadd87a540d5be",
+      "0002-os_linux-add-android-checks-and-fixes.patch": "303c3781085b4adba1ed234448e370d245e025e6",
+      "0003-Define-sys-gettid-on-arm-and-aarch64.patch": "a67c884cfc65f5b7ff9ebab2239a5a529a53ab3d",
+      "0004-Disable-posix-print-uptime-overridden-by-linux.patch": "302adaa8ec0d53491b4155fa6b3cde3faf27a915",
+      "0005-android-prevent-build-of-libsa.patch": "88a92d168d3ebf4eb8751e2aedd03c9e6602b1b5",
+      "0006-aarch64_get_thread_helper-Thread-current.patch": "d2bf9f8bc690676ae058ee6d23b9cb751942b3d5",
+      "0007-Remove-aarch64_get_thread_helper.patch": "d47aa53dfea4ed3f2ce708660fea5f9e993ca015",
+      "0008-Use-Android-s-strerror_r.patch": "6b195c5b266bd9f1301c6d84eed5a1818f2b7be9",
+      "0009-Add-CXXFLAGS_JDKLIB-to-CXXFLAGS.patch": "d4b1c5ee6d7480bf6f54b6312d3cdea9ef98f4c9",
+      "0010-Use-ASCII-codeset-on-android.patch": "bc1f20fff5db894844e5ee74c995012fd2934bc7",
+      "0014-Libfontmanager-link-against-libawt-to-fix-link-error.patch": "381204bc30c0f2d5daa10c72d76f63b2822a16c6",
+      "0015-Try-to-get-libjvm.so-path-from-proc-self-maps-on-and.patch": "dcac9ba8c78c437b75a9af27e9c4c6bd7f78985a",
+      "0016-Warn-instead-of-exiting-if-getcpu-2-is-unsupported.patch": "9eba9f2772d1d61f3f887ef25b9d12cfaf29ab35",
+      "0019-Add-workaround-for-tagged-pointers-on-Android-12.patch": "5fdce14792f2a84931d4640f939ce38d73644581",
+      "0022-android-dlvsym-is-available-if-ANDROID_API-24.patch": "5fdbd59d2269dacc8b7edf66998d16c608488701",
+      "0024-elfFile.hpp-no-need-to-define-ELF-32-64-_ST_TYPE-on-.patch": "39dfa3d1b0935c5934601b677480fb101f370008",
+      "0025-os-linux-add-getloadavg-implementation-for-android.patch": "fb41cc111cff3601b2284c8fe706a2b95ed78138",
+      "0026-libjava-change-return-type-of-strerror_r.patch": "fde1671a09bc10b0b89066671ecce3b31143a0a0",
+      "0028-Fix-bugs-in-File.getCanonicalPath.patch": "e4b41af6a2eed0519f8a34c54ebecd344d64ce20",
+      "0029-version-script-remove-local-symbols.patch": "028af626cc2fe69c9b8386cf13474ca6e7d7fd1f",
+      "0031-hotspot-os_linux-do-not-use-dlinfo-and-RTLD_DI_LINKM.patch": "8d48d7471765db2e323882196ccce8e69e1aefc9",
+      "0032-OUTTREE-bionic-type-redef-fix.patch": "e8e24a001ad590e2146ff8892051cd2e68d532e3",
+      "0034-Do-not-disable-new-dtags.patch": "2178ab3694e724e0b3367d69560fb522ef2dfd96",
+      "0035-disable-statx-syscall.patch": "48eaf434fcf9420456acc29f559166a148cbcf8d",
+      "0036-link-with-iconv.patch": "75952d824fb3d90955f362f6140ec3baca29907e",
+      "0037-android-skip-proc-ipv6-check.patch": "2a9491aa59e6840dde712d4a790d5578c977f205"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "name": "libuuid",
+  "version": "2.42.4",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Universally unique identifier library",
+  "url": "https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz",
+  "license": [
+    "BSD-3-Clause"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "libuuid"
+  ],
+  "sources": [
+    {
+      "name": "libuuid",
+      "url": "https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz",
+      "sha256": "fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec"
+    }
+  ],
+  "options": [
+    "--disable-all-programs",
+    "--enable-libuuid",
+    "--disable-libblkid",
+    "--disable-libmount",
+    "--disable-libsmartcols",
+    "--disable-libfdisk",
+    "--disable-liblastlog2",
+    "--without-python",
+    "--without-systemd",
+    "--without-udev",
+    "--without-ncurses",
+    "--disable-nls",
+    "--disable-makeinstall-chown"
+  ],
+  "license_paths": [
+    "Documentation/licenses/COPYING.BSD-3-Clause"
+  ]
+}

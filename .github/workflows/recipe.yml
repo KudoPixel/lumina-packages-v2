@@ -75,6 +75,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ca-certificates gnupg ninja-build meson cmake pkg-config autoconf automake libtool gettext texinfo gperf patchelf libarchive-tools zstd ccache
+      - name: Install recipe host dependencies
+        if: steps.pending.outputs.build == 'true'
+        run: |
+          set -euo pipefail
+          mapfile -t packages < <(jq -r '.host_packages // [] | .[]' "packages/$RECIPE/recipe.json")
+          for package in "${packages[@]}"; do
+            [[ "$package" =~ ^[a-z0-9][a-z0-9+.-]*$ ]] || exit 1
+          done
+          if (( ${#packages[@]} )); then
+            sudo apt-get install -y "${packages[@]}"
+          fi
       - name: Restore NDK archive
         if: steps.pending.outputs.build == 'true'
         id: ndk
