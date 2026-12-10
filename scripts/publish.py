@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = os.environ["GITHUB_REPOSITORY"]
@@ -97,10 +98,25 @@ def sign(path, key):
         data=os.environ.get("GPG_PASSPHRASE", "")+"\n")
     verify(path, key)
 
-def list_releases():
-    rows = json.loads(gh("api", "--paginate", "--slurp",
-                         f"repos/{REPO}/releases?per_page=100", capture=True))
-    return {r["tag_name"]: r for page in rows for r in page}
+def release_by_tag(tag, required=False):
+    """Read an exact release, without depending on a paginated list snapshot."""
+    endpoint = f"repos/{REPO}/releases/tags/{tag}"
+    attempts = 6 if required else 1
+    for attempt in range(attempts):
+        result = subprocess.run(["gh", "api", endpoint], env=ENV, text=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if result.returncode == 0:
+            release = json.loads(result.stdout)
+            if release.get("tag_name") != tag or not release.get("id"):
+                raise ValueError("unexpected release identity: " + tag)
+            return release
+        if "HTTP 404" not in result.stderr:
+            raise RuntimeError("release lookup failed: " + result.stderr.strip())
+        if attempt + 1 < attempts:
+            time.sleep(min(2 ** attempt, 8))
+    if required:
+        raise RuntimeError("release not visible after creation: " + tag)
+    return None
 
 def assets(release):
     pages = json.loads(gh("api", "--paginate", "--slurp",
@@ -149,13 +165,23 @@ def verify_candidate(directory, head, arch):
     return packages
 
 def publish_candidates(tag, channel, candidates, head, key, scratch):
-    releases = list_releases()
-    if tag not in releases:
-        gh("release", "create", tag, "--repo", REPO, "--target", head,
-           "--title", tag, "--notes", "Lumina signed package repository. Versioned assets are immutable.",
-           *(["--prerelease"] if channel == "lumina-preview" else ["--latest=false"]))
-        releases = list_releases()
-    release = releases[tag]
+    release = release_by_tag(tag)
+    if release is None:
+        # The create endpoint returns the release object, including its ID.
+        release = json.loads(gh("api", "--method", "POST", f"repos/{REPO}/releases",
+            "-f", "tag_name="+tag, "-f", "target_commitish="+head,
+            "-f", "name="+tag,
+            "-f", "body=Lumina signed package repository. Versioned assets are immutable. Runtime compatibility is not certified by CI.",
+            "-F", "draft=false",
+            "-F", "prerelease="+str(channel == "lumina-preview").lower(),
+            "-f", "make_latest=false", capture=True))
+        if release.get("tag_name") != tag or not release.get("id"):
+            raise ValueError("invalid release creation response")
+        # Tag-based CLI operations may need a short propagation interval.
+        confirmed = release_by_tag(tag, required=True)
+        if confirmed["id"] != release["id"]:
+            raise ValueError("release ID changed after creation")
+        release = confirmed
     if release["draft"] or release["prerelease"] != (channel == "lumina-preview"):
         raise ValueError("release channel mismatch")
     existing = assets(release)
@@ -181,6 +207,13 @@ def publish_candidates(tag, channel, candidates, head, key, scratch):
             upload(tag, pkg)
         if sig.name not in existing:
             upload(tag, sig)
+    # Do not build an index from a stale asset-list snapshot.
+    for attempt in range(6):
+        if needed <= set(assets(release)):
+            return release
+        if attempt < 5:
+            time.sleep(min(2 ** attempt, 8))
+    raise RuntimeError("uploaded assets are not visible: " + tag)
 
 def build_index(tag, release, channel, arch, site, key, scratch):
     listed = assets(release)
@@ -252,15 +285,16 @@ def main():
         key = configure_key(tmp/"gnupg")
         previous = tmp/"previous"
         previous.mkdir()
-        publish_candidates(args.channel+"-"+args.arch, args.channel, candidates,
-                           args.head, key, previous)
-        releases = list_releases()
+        target_tag = args.channel+"-"+args.arch
+        target_release = publish_candidates(target_tag, args.channel, candidates,
+                                            args.head, key, previous)
         # Pages replaces the entire site; rebuild every declared channel and architecture.
         for arch in sorted(profiles):
             for channel in CHANNELS:
                 tag = channel+"-"+arch
-                if tag in releases:
-                    build_index(tag, releases[tag], channel, arch, args.site, key, tmp)
+                release = target_release if tag == target_tag else release_by_tag(tag)
+                if release is not None:
+                    build_index(tag, release, channel, arch, args.site, key, tmp)
         (args.site/"index.html").write_text(
             "<!doctype html><meta charset=utf-8><title>Lumina Packages</title>"
             "<h1>Lumina Packages</h1><p>Signed Pacman repository metadata.</p>")
