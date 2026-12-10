@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "name": "pcre2",
+  "version": "10.49",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Perl-compatible regular expression libraries",
+  "url": "https://pcre2project.github.io/pcre2/",
+  "license": [
+    "BSD-3-Clause"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "pcre2"
+  ],
+  "sources": [
+    {
+      "name": "pcre2",
+      "url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2",
+      "sha256": "53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384"
+    }
+  ],
+  "options": [
+    "--enable-jit",
+    "--enable-pcre2-16",
+    "--enable-pcre2-32",
+    "--disable-pcre2grep-libz",
+    "--disable-pcre2grep-libbz2"
+  ]
+}

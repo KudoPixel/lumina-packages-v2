@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "libandroid-execinfo",
+  "version": "0.1",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Stack backtrace compatibility library for Android",
+  "url": "https://github.com/termux/termux-packages",
+  "license": [
+    "BSD-2-Clause"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "libandroid-execinfo"
+  ],
+  "sources": [],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "0fa8f6d02d7ee8a0fb33a1669dcc69518b15d3d6",
+    "directory": "packages/libandroid-execinfo",
+    "files": {
+      "LICENSE": "dfc15f24f634285b866bbf468ae930e106b7ab0f",
+      "execinfo.c": "16fa13f4a1691e70f1ba5fbf17295b6e3bcf67c5",
+      "execinfo.h": "aacbe23e95ab3786ea1d9178ffa1d637784220e6"
+    }
+  }
+}

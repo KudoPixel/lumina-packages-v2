@@ -1,0 +1,44 @@
+import shutil
+import json
+import sys
+src = fetch(RECIPE["sources"][0])
+from native import port_files, finish, target_env, host_env
+ports = port_files(globals())
+for name, path in sorted(ports.items()):
+    patch = WORK / name
+    data = path.read_text().replace("@TERMUX_PREFIX@/bin/sh", "/system/bin/sh").replace("@TERMUX_PREFIX@/tmp", "/data/local/tmp").replace("@TERMUX_PREFIX@", "/system")
+    patch.write_text(data)
+    run("patch", "-p1", "--batch", "--forward", "-i", patch, cwd=src)
+
+env = target_env(globals())
+env.update(CC=str(CC), CXX=str(CXX), CC_host="/usr/bin/clang", CXX_host="/usr/bin/clang++",
+           LINK_host="/usr/bin/clang++", AR_host="/usr/bin/ar", GYP_DEFINES="host_os=linux",
+           CC_target=str(CC), CXX_target=str(CXX), AR_target=ENV["AR"], LINK_target=str(CXX))
+# Node's bundled dependencies isolate the native code generators from target libraries.
+for key in ("CPPFLAGS", "LDFLAGS", "CFLAGS", "CXXFLAGS"):
+    env.pop(key, None)
+env["LDFLAGS"] = "-Wl,--no-undefined"
+run(sys.executable, "configure", "--prefix=" + str(PREFIX), "--dest-cpu=arm64",
+    "--dest-os=android", "--cross-compiling", "--without-npm", "--with-intl=small-icu",
+    "--openssl-use-def-ca-store", "--ninja", cwd=src, env=env)
+run("ninja", "-C", "out/Release", "-j", JOBS, "node", cwd=src, env=env)
+run(sys.executable, "tools/install.py", "install", "--dest-dir=", "--prefix=" + str(PREFIX),
+    "--build-dir=out/Release/", cwd=src, env=env)
+finish(globals(), src)
+root = WORK / "outputs"
+(root).mkdir()
+(WORK / "payload").rename(root / "nodejs")
+npm = root / "npm"
+module = npm / "lib/node_modules/npm"
+module.parent.mkdir(parents=True)
+shutil.copytree(src / "deps/npm", module, symlinks=True)
+if json.loads((module / "package.json").read_text())["version"] != RECIPE["outputs"][1]["version"]:
+    raise RuntimeError("Bundled npm version mismatch")
+(npm / "bin").mkdir()
+for name in ("npm", "npx"):
+    script = npm / "bin" / name
+    script.write_text('#!/system/bin/sh\nexec "$(dirname "$0")/node" "$(dirname "$0")/../lib/node_modules/npm/bin/${0##*/}-cli.js" "$@"\n'.replace("${0##*/}", name))
+    script.chmod(0o755)
+notice = npm / "share/licenses/npm"
+notice.mkdir(parents=True)
+shutil.copy2(module / "LICENSE", notice / "LICENSE")

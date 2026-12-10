@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "name": "nodejs",
+  "version": "24.23.0",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Node.js LTS JavaScript runtime and native addon headers",
+  "url": "https://nodejs.org/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "libc++",
+    "ca-certificates"
+  ],
+  "build_dependencies": [
+    "libc++",
+    "ca-certificates"
+  ],
+  "outputs": [
+    {
+      "name": "nodejs"
+    },
+    {
+      "name": "npm",
+      "version": "11.21.3",
+      "description": "Node.js package manager and package runner",
+      "dependencies": [
+        "nodejs"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "name": "node",
+      "url": "https://nodejs.org/dist/v24.23.0/node-v24.23.0.tar.xz",
+      "sha256": "762120ef4b869f99a4225f6b5c469a6f62e103569b4888ae0f56da82e14b404e"
+    }
+  ],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "0fa8f6d02d7ee8a0fb33a1669dcc69518b15d3d6",
+    "directory": "packages/nodejs-lts",
+    "files": {
+      "avoid-ficlone-ioctl.patch": "5d3473e4d8fde51f507312c261bebb32f4eae183",
+      "common.gypi.patch": "5a7ea346c6c3b6d87d97a81888a651eb8d34d079",
+      "deps-uv-src-unix-core.c.patch": "7bb43c543d228d930fe60b4c8212dea25c116992",
+      "deps-uv-src-unix-process.c.patch": "054998f7c15675296a24ec811d7005591816bc21",
+      "deps-uv-uv.gyp.patch": "68c0faba59236a85cbe300fd788ff96e2ee7db38",
+      "deps-uvwasi-src-uvwasi.c.patch": "6a8a670650396d9d11db560cb10f319e30613e8c",
+      "deps-v8-src-flags-flag-definitions.h.patch": "a34ee96e49f2e045ce82bb73b836283ce159766f",
+      "deps-v8-src-trap-handler-trap-handler.h.patch": "a800b87ccad66afde3772f879e6c5954cf54d3ed",
+      "fix_multiple_definitions.patch": "06d61549851d1d2c01925926dcbe14c9dfdcd204",
+      "lib-child_process.js.patch": "3f2508a08f12806e74e011197a0ecd59568ca9f2",
+      "lib-os.js.patch": "44420063575367b5c0e7e2aeb9a4dc99de4f9a35",
+      "node.gyp.patch": "b769e501ca8435dd52b5eb1e7458ee4ebc0b249c",
+      "src-debug_utils.cc.patch": "361cde50f005a1ee7a4fc1da8161b214568308ca",
+      "src-getaddrinfo.patch": "4bb3e3d5beca988ef4c1f02b31dac917db9197c2",
+      "src-node_internals.h.patch": "ed70ad433cc152ab84f3fa867d855ef1bd3c910a",
+      "src-node_report.cc.patch": "c9e1d63db79e3d968fe6711bb40abe90fd3b5d14",
+      "tools-gyp-pylib-gyp-generator-ninja.py.patch": "5b263c3b702992fe6f16cb1597b7034ca31c5ce1",
+      "tools-v8_gypfiles-toolchain.gypi.patch": "4dde88dabae02fd52797ac55176a1b0aad649a66",
+      "tools-v8_gypfiles-v8.gyp.patch": "46c2dee17e34dabf169fc7d245b6a0d66467e63d",
+      "v8-regexp-supplementary-case-equivalents.patch": "0d4bdce135365464e37f3b097865f45b1ca51fc8"
+    }
+  },
+  "host_packages": [
+    "clang",
+    "g++"
+  ]
+}

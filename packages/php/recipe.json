@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "name": "php",
+  "version": "8.5.13",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "PHP command-line runtime, extensions and development headers",
+  "url": "https://php.net/",
+  "license": [
+    "PHP-3.01"
+  ],
+  "dependencies": [
+    "openssl",
+    "libcurl",
+    "libxml2",
+    "oniguruma",
+    "libzip",
+    "sqlite",
+    "zlib",
+    "bzip2",
+    "libiconv",
+    "libandroid-glob",
+    "libcrypt",
+    "ca-certificates"
+  ],
+  "build_dependencies": [
+    "openssl",
+    "libcurl",
+    "libxml2",
+    "oniguruma",
+    "libzip",
+    "sqlite",
+    "zlib",
+    "bzip2",
+    "libiconv",
+    "libandroid-glob",
+    "libcrypt",
+    "ca-certificates"
+  ],
+  "outputs": [
+    {
+      "name": "php"
+    },
+    {
+      "name": "php-fpm",
+      "description": "FastCGI process manager for PHP",
+      "dependencies": [
+        "php"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "name": "php",
+      "url": "https://github.com/php/php-src/archive/refs/tags/php-8.5.13.tar.gz",
+      "sha256": "2ca41e53ffb89b448e134a428a421ed7415450e7fb0063ff405690337fdc6bd9"
+    }
+  ],
+  "host_packages": [
+    "bison",
+    "re2c"
+  ],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "0fa8f6d02d7ee8a0fb33a1669dcc69518b15d3d6",
+    "directory": "packages/php",
+    "files": {
+      "ext-opcache-config.m4.patch": "066dde13c2d5e294a89ce48cefdf8c8e24d5d75d",
+      "ext-opcache-jit-Makefile.frag.patch": "fc265fb2745124274356834b8b274e4d008e7949",
+      "ext-phar-Makefile.frag.patch": "a6375af17685f6d4ec05cf62dc9a43db9bf8ff2d",
+      "ext-standard-dns.c.patch": "180284a01224f35c8e6ae35ad7d0e170f6dc310b",
+      "ext-standard-php_fopen_wrapper.c.patch": "f8ba91bb97d6cc35ff9bbb554be37e3faf7efaa8",
+      "ext-standard-proc_open.c.patch": "bda03f772e3db061c2e62b8189c0e4b256ade8e0",
+      "main-streams-cast.c.patch": "79e2c5568e8d035b840dc6bd505cb23ed94e397c",
+      "php-fpm.patch": "b38639940bea246a584bc2abce97fe701761818f",
+      "use-local-fastcgi-header.patch": "c6a6a3bdb1735864ed89c142a6e46c8aa3da190f"
+    }
+  }
+}

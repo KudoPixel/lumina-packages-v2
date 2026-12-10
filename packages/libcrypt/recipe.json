@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "name": "libcrypt",
+  "version": "0.2",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Password hashing crypt(3) compatibility library",
+  "url": "https://github.com/termux/termux-packages",
+  "license": [
+    "BSD-2-Clause"
+  ],
+  "dependencies": [
+    "openssl"
+  ],
+  "build_dependencies": [
+    "openssl"
+  ],
+  "outputs": [
+    "libcrypt"
+  ],
+  "sources": [],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "0fa8f6d02d7ee8a0fb33a1669dcc69518b15d3d6",
+    "directory": "packages/libcrypt",
+    "files": {
+      "LICENSE": "6866f8d2d25c7ec867e9cdc58ba3833ba19402ac",
+      "crypt.h": "38be23eb1fbe35b83405a4242699d630daca051a",
+      "crypt3.c": "c029db6e50e5aef4e4a118b17a2ca9ff1fa9be97"
+    }
+  }
+}

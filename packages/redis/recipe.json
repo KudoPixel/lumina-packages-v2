@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "name": "redis",
+  "version": "8.12.2",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Redis database, cache and command-line client with TLS",
+  "url": "https://redis.io/",
+  "license": [
+    "AGPL-3.0-only"
+  ],
+  "dependencies": [
+    "openssl",
+    "libandroid-glob",
+    "libandroid-execinfo"
+  ],
+  "build_dependencies": [
+    "openssl",
+    "libandroid-glob",
+    "libandroid-execinfo"
+  ],
+  "outputs": [
+    "redis"
+  ],
+  "sources": [
+    {
+      "name": "redis",
+      "url": "https://download.redis.io/releases/redis-8.12.2.tar.gz",
+      "sha256": "4e8d8d5d9922eff2357a1c091bf1dc88438c3cded5dd1a826b38d0a8dd667c00"
+    }
+  ],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "0fa8f6d02d7ee8a0fb33a1669dcc69518b15d3d6",
+    "directory": "packages/redis",
+    "files": {
+      "fix-deps-lua.patch": "6598ac1f8353f4549e89e50de645a8604ac6b504",
+      "pthread_cancel.patch": "dbf8c082196234e85537d3d4067446fdeadfdcae",
+      "setproctitle.patch": "77c6c05934b4d964179b2e88cb55446fb955c2d7"
+    }
+  }
+}

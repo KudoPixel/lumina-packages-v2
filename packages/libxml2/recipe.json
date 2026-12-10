@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "name": "libxml2",
+  "version": "2.15.4",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "XML parser and XML utilities",
+  "url": "https://gitlab.gnome.org/GNOME/libxml2",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "libandroid-glob",
+    "libiconv",
+    "zlib"
+  ],
+  "build_dependencies": [
+    "libandroid-glob",
+    "libiconv",
+    "zlib"
+  ],
+  "outputs": [
+    "libxml2"
+  ],
+  "sources": [
+    {
+      "name": "libxml2",
+      "url": "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.4.tar.xz",
+      "sha256": "98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821"
+    }
+  ]
+}

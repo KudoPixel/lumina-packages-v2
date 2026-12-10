@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "name": "mariadb",
+  "version": "13.1.2",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "MariaDB relational database server and client tools",
+  "url": "https://mariadb.org/",
+  "license": [
+    "GPL-2.0-only"
+  ],
+  "dependencies": [
+    "libc++",
+    "openssl",
+    "zlib",
+    "zstd",
+    "bzip2",
+    "xz",
+    "pcre2",
+    "libxml2",
+    "libcrypt"
+  ],
+  "build_dependencies": [
+    "libc++",
+    "openssl",
+    "zlib",
+    "zstd",
+    "bzip2",
+    "xz",
+    "pcre2",
+    "libxml2",
+    "libcrypt"
+  ],
+  "outputs": [
+    "mariadb"
+  ],
+  "sources": [
+    {
+      "name": "mariadb",
+      "url": "https://mirror.mariadb.org/mariadb-13.1.2/source/mariadb-13.1.2.tar.gz",
+      "sha256": "097bf3b7692ebbe8106a854af4ada1f4ecb0759c93ebd946b536fe9ef78eaa7a"
+    }
+  ],
+  "host_packages": [
+    "bison",
+    "flex",
+    "g++",
+    "libncurses-dev",
+    "libssl-dev",
+    "zlib1g-dev"
+  ],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "0fa8f6d02d7ee8a0fb33a1669dcc69518b15d3d6",
+    "directory": "packages/mariadb",
+    "files": {
+      "CMakeLists.txt.patch": "9def76a386ed224f856c1a8a563e805d7476775a",
+      "client-CMakeLists.txt.patch": "711bf43f1909dad34721576763953441f63918b5",
+      "cmake-install_layout.cmake.patch": "09e71d1faaa11b7bbb23cbb66763085bf2865abb",
+      "my_rdtsc.h.patch": "5488e965c8c891524f542ed3b3914b40abeb3651",
+      "plugin-disks-information_schema_disks.cc.patch": "63086b235013ee999914174bde81d358fea1ce60",
+      "tpool-tpool_generic.cc.patch": "adc83692596273f727975bc3dc515f2764d05d1c"
+    }
+  }
+}

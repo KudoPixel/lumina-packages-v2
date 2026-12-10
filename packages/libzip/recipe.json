@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "name": "libzip",
+  "version": "1.12.1",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "ZIP archive manipulation library",
+  "url": "https://libzip.org/",
+  "license": [
+    "BSD-3-Clause"
+  ],
+  "dependencies": [
+    "openssl",
+    "zlib",
+    "zstd",
+    "xz",
+    "bzip2"
+  ],
+  "build_dependencies": [
+    "openssl",
+    "zlib",
+    "zstd",
+    "xz",
+    "bzip2"
+  ],
+  "outputs": [
+    "libzip"
+  ],
+  "sources": [
+    {
+      "name": "libzip",
+      "url": "https://github.com/nih-at/libzip/releases/download/v1.12.1/libzip-1.12.1.tar.gz",
+      "sha256": "3b66fe92cbc768d8d4d16e1427bfb7399e15d9c2795c2fc482e7b30a6332a422"
+    }
+  ]
+}

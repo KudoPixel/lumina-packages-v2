@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "name": "composer",
+  "version": "2.11.4",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Dependency manager for PHP",
+  "url": "https://getcomposer.org/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "php",
+    "ca-certificates"
+  ],
+  "build_dependencies": [
+    "php",
+    "ca-certificates"
+  ],
+  "outputs": [
+    "composer"
+  ],
+  "sources": [
+    {
+      "name": "composer",
+      "url": "https://getcomposer.org/download/2.11.4/composer.phar",
+      "sha256": "564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "name": "nginx",
+  "version": "1.31.11",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "HTTP, FastCGI, reverse proxy and TCP server",
+  "url": "https://nginx.org/",
+  "license": [
+    "BSD-2-Clause"
+  ],
+  "dependencies": [
+    "libandroid-glob",
+    "libcrypt",
+    "pcre2",
+    "openssl",
+    "zlib"
+  ],
+  "build_dependencies": [
+    "libandroid-glob",
+    "libcrypt",
+    "pcre2",
+    "openssl",
+    "zlib"
+  ],
+  "outputs": [
+    "nginx"
+  ],
+  "sources": [
+    {
+      "name": "nginx",
+      "url": "https://nginx.org/download/nginx-1.31.11.tar.gz",
+      "sha256": "70a9423c0adb82c6092ce2aed7b724c0fb5a50ca15749b1be36f5d76eb19915e"
+    }
+  ],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "0fa8f6d02d7ee8a0fb33a1669dcc69518b15d3d6",
+    "directory": "packages/nginx",
+    "files": {
+      "Android-crossfile.patch64": "a46a57f30c462e98f94e23afc47ab624de7b60f1",
+      "cross-compile-nginx.patch": "d431d150c6697e941feffb376940380489fda885",
+      "nginx.c.patch": "f98f9ea3942311e987f2884077a3110c42607211",
+      "src-core-ngx_cycle.c.patch": "3ff25ca2112b77960f8a98437d88c6f6ffc4b076",
+      "src-core-ngx_file.c.patch": "7756718c4991dfc287e39f068b9606b0759c822c",
+      "src-event-modules-ngx_epoll_module.c.patch": "754192a7f001074744b191f508edbe36e9644d6b",
+      "src-os-unix-ngx_linux_config.h.patch": "4b70d249e6369968d26a987c48c869724cea68b2",
+      "src-os-unix-ngx_setaffinity.h.patch": "6eab2e5f902105755b174871a4e4640d337cf0cf"
+    }
+  },
+  "backup": [
+    "etc/nginx/nginx.conf"
+  ]
+}

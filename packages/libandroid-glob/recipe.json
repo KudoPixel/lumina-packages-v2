@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "libandroid-glob",
+  "version": "0.6",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "POSIX glob compatibility library for Android",
+  "url": "https://github.com/termux/termux-packages",
+  "license": [
+    "BSD-3-Clause"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "libandroid-glob"
+  ],
+  "sources": [],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "0fa8f6d02d7ee8a0fb33a1669dcc69518b15d3d6",
+    "directory": "packages/libandroid-glob",
+    "files": {
+      "LICENSE": "1e5a6a12b612d8b53fa12c2662c28ffd26ea8c41",
+      "glob.c": "0a49f2f9aed25059f77e570aecfbe58099bf60db",
+      "glob.h": "d7f8aec2d3e0d0adf5750ecd0c3d17e037144280"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "name": "postgresql",
+  "version": "18.7",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "PostgreSQL server, command-line tools and development libraries",
+  "url": "https://www.postgresql.org/",
+  "license": [
+    "PostgreSQL"
+  ],
+  "dependencies": [
+    "openssl",
+    "zlib",
+    "libxml2",
+    "libuuid",
+    "libandroid-shmem",
+    "libandroid-execinfo"
+  ],
+  "build_dependencies": [
+    "openssl",
+    "zlib",
+    "libxml2",
+    "libuuid",
+    "libandroid-shmem",
+    "libandroid-execinfo"
+  ],
+  "outputs": [
+    "postgresql"
+  ],
+  "sources": [
+    {
+      "name": "postgresql",
+      "url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2",
+      "sha256": "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd"
+    }
+  ],
+  "host_packages": [
+    "bison",
+    "flex"
+  ],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "0fa8f6d02d7ee8a0fb33a1669dcc69518b15d3d6",
+    "directory": "packages/postgresql",
+    "files": {
+      "src-backend-Makefile.patch": "844632acb5feb2333d5e3e2dc3aa1664c6d3dd11",
+      "src-backend-storage-ipc-dsm_impl.c.patch": "dd4d659a3fd4433c530aa61c6c7326864db28031",
+      "src-bin-initdb-initdb.c.patch": "b714a9bce3522f9e0ef9a751701fe145e0fa6e8e"
+    }
+  }
+}
