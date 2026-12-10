@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "name": "git",
+  "version": "2.56.1",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Git distributed version control with HTTPS transport",
+  "url": "https://git-scm.com/",
+  "license": [
+    "GPL-2.0-only"
+  ],
+  "dependencies": [
+    "libcurl",
+    "openssl",
+    "zlib",
+    "ca-certificates"
+  ],
+  "build_dependencies": [
+    "libcurl",
+    "openssl",
+    "zlib",
+    "ca-certificates"
+  ],
+  "outputs": [
+    "git"
+  ],
+  "sources": [
+    {
+      "name": "git",
+      "url": "https://mirrors.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz",
+      "sha256": "f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "name": "xz",
+  "version": "5.8.5",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "XZ utilities and liblzma",
+  "url": "https://tukaani.org/xz/",
+  "license": [
+    "0BSD",
+    "LGPL-2.1-or-later",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "xz"
+  ],
+  "sources": [
+    {
+      "name": "xz",
+      "url": "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.xz",
+      "sha256": "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2"
+    }
+  ]
+}

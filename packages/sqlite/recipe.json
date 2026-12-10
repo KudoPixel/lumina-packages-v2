@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "sqlite",
+  "version": "3.55.0",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "SQLite SQL database library and CLI",
+  "url": "https://sqlite.org/",
+  "license": [
+    "Public-Domain"
+  ],
+  "dependencies": [
+    "zlib"
+  ],
+  "build_dependencies": [
+    "zlib"
+  ],
+  "outputs": [
+    "sqlite"
+  ],
+  "sources": [
+    {
+      "name": "sqlite",
+      "url": "https://sqlite.org/2026/sqlite-autoconf-3550000.tar.gz",
+      "sha256": "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8"
+    }
+  ]
+}

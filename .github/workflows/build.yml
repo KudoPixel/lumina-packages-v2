@@ -45,6 +45,66 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['android-sysroot'] }}
     secrets: inherit
+  recipe_bzip2:
+    name: bzip2
+    needs: [plan]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['bzip2'] }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: bzip2
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['bzip2'] }}
+    secrets: inherit
+  recipe_cmake:
+    name: cmake
+    needs: [plan, recipe_android_sysroot, recipe_libexpat, recipe_pacman]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['cmake'] && (!fromJSON(needs.plan.outputs.selected)['android-sysroot'] || needs.recipe_android_sysroot.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libexpat'] || needs.recipe_libexpat.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: cmake
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['cmake'] }}
+    secrets: inherit
+  recipe_git:
+    name: git
+    needs: [plan, recipe_pacman]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['git'] && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: git
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['git'] }}
+    secrets: inherit
+  recipe_libexpat:
+    name: libexpat
+    needs: [plan]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libexpat'] }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libexpat
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libexpat'] }}
+    secrets: inherit
+  recipe_libffi:
+    name: libffi
+    needs: [plan]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libffi'] }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libffi
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libffi'] }}
+    secrets: inherit
   recipe_llvm:
     name: llvm
     needs: [plan, recipe_android_sysroot, recipe_pacman]
@@ -104,4 +164,40 @@ jobs:
       recipe: pkgconf
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['pkgconf'] }}
+    secrets: inherit
+  recipe_python:
+    name: python
+    needs: [plan, recipe_bzip2, recipe_libexpat, recipe_libffi, recipe_pacman, recipe_sqlite, recipe_xz]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['python'] && (!fromJSON(needs.plan.outputs.selected)['bzip2'] || needs.recipe_bzip2.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libexpat'] || needs.recipe_libexpat.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libffi'] || needs.recipe_libffi.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['sqlite'] || needs.recipe_sqlite.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xz'] || needs.recipe_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: python
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['python'] }}
+    secrets: inherit
+  recipe_sqlite:
+    name: sqlite
+    needs: [plan, recipe_pacman]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['sqlite'] && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: sqlite
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['sqlite'] }}
+    secrets: inherit
+  recipe_xz:
+    name: xz
+    needs: [plan]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['xz'] }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: xz
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['xz'] }}
     secrets: inherit

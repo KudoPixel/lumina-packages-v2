@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "name": "libexpat",
+  "version": "2.11.0",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Expat streaming XML parser",
+  "url": "https://libexpat.github.io/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "libexpat"
+  ],
+  "sources": [
+    {
+      "name": "libexpat",
+      "url": "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.bz2",
+      "sha256": "e4fad0deffe151dbb4ba23226211a4c607765bebfbe02772db3644a928482777"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "name": "python",
+  "version": "3.14.10",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "CPython interpreter, standard library and development headers",
+  "url": "https://python.org/",
+  "license": [
+    "PSF-2.0"
+  ],
+  "dependencies": [
+    "openssl",
+    "zlib",
+    "zstd",
+    "libffi",
+    "libexpat",
+    "sqlite",
+    "xz",
+    "bzip2",
+    "ca-certificates"
+  ],
+  "build_dependencies": [
+    "openssl",
+    "zlib",
+    "zstd",
+    "libffi",
+    "libexpat",
+    "sqlite",
+    "xz",
+    "bzip2",
+    "ca-certificates"
+  ],
+  "outputs": [
+    "python"
+  ],
+  "sources": [
+    {
+      "name": "python",
+      "url": "https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tar.xz",
+      "sha256": "de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032"
+    }
+  ]
+}

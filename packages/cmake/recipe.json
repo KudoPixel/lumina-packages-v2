@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "name": "cmake",
+  "version": "4.5.1",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "CMake native project configuration and build tools",
+  "url": "https://cmake.org/",
+  "license": [
+    "BSD-3-Clause"
+  ],
+  "dependencies": [
+    "libc++",
+    "libarchive",
+    "libcurl",
+    "libexpat",
+    "zlib",
+    "ca-certificates"
+  ],
+  "build_dependencies": [
+    "libc++",
+    "libarchive",
+    "libcurl",
+    "libexpat",
+    "zlib",
+    "ca-certificates"
+  ],
+  "outputs": [
+    "cmake"
+  ],
+  "sources": [
+    {
+      "name": "cmake",
+      "url": "https://cmake.org/files/v4.5/cmake-4.5.1.tar.gz",
+      "sha256": "a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69e"
+    }
+  ]
+}

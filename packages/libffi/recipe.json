@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "name": "libffi",
+  "version": "3.8.3",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Foreign function interface library",
+  "url": "https://sourceware.org/libffi/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "libffi"
+  ],
+  "sources": [
+    {
+      "name": "libffi",
+      "url": "https://github.com/libffi/libffi/releases/download/v3.8.3/libffi-3.8.3.tar.gz",
+      "sha256": "ec4eced49619165c5a18a66b00a0a501250e74eb1b0e7b6547c8beabf95a98e2"
+    }
+  ]
+}
