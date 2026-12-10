@@ -2,6 +2,8 @@
 import shutil
 src = fetch(RECIPE["sources"][0])
 env = ENV.copy()
+# Lumina uses PROFILE for its target; Git uses it to enable PGO.
+env.pop("PROFILE", None)
 # Git uses SHELL_PATH both for installed scripts and host code generators.
 # Keep the target interpreter while running generators with the host shell.
 makefile = src / "Makefile"
@@ -19,6 +21,7 @@ run(src / "configure", "--host=" + TRIPLE, "--prefix=" + str(PREFIX),
     "ac_cv_iconv_omits_bom=no", "ac_cv_header_libintl_h=no",
     cwd=src, env=env)
 args = [
+    "PROFILE=",  # Never consume a host or target PGO profile in this cross-build.
     "prefix=" + str(PREFIX), "CC=" + ENV["CC"], "AR=" + ENV["AR"],
     "SHELL=/bin/sh", "SHELL_PATH=/system/bin/sh",
     "PROCFS_EXECUTABLE_PATH=/proc/self/exe", "NO_GETTEXT=1", "NO_ICONV=1", "NO_EXPAT=1",

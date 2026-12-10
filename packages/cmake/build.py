@@ -15,6 +15,18 @@ new = ('if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR ANDROID)\n'
 if uv_text.count(old) != 1:
     raise RuntimeError("bundled libuv platform block changed")
 uv_cmake.write_text(uv_text.replace(old, new))
+# Bionic has sched_setaffinity, not pthread_setaffinity_np. In the
+# forked child, PID 0 selects the calling thread; preserve libuv's
+# negative errno convention and its existing error reporting.
+uv_process = src / "Utilities/cmlibuv/src/unix/process.c"
+process_text = uv_process.read_text()
+old = "    r = -pthread_setaffinity_np(pthread_self(), sizeof(cpuset), &cpuset);"
+new = ("#if defined(__ANDROID__)\n"
+       "    r = sched_setaffinity(0, sizeof(cpuset), &cpuset) == 0 ? 0 : -errno;\n"
+       "#else\n" + old + "\n#endif")
+if process_text.count(old) != 1:
+    raise RuntimeError("bundled libuv process affinity block changed")
+uv_process.write_text(process_text.replace(old, new))
 env = ENV.copy()
 for key in ("CC", "CXX", "AR", "RANLIB", "STRIP"):
     env.pop(key, None)
