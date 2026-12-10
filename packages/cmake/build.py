@@ -72,4 +72,6 @@ for exe in (payload / "bin").iterdir():
         run("patchelf", "--set-rpath", "$ORIGIN/../lib", exe)
 notice = payload / "share/licenses/cmake"
 notice.mkdir(parents=True, exist_ok=True)
-shutil.copy2(src / "Copyright.txt", notice / "Copyright.txt")
+shutil.copy2(src / "LICENSE.rst", notice / "LICENSE.rst")
+if (src / "CONTRIBUTORS.rst").is_file():
+    shutil.copy2(src / "CONTRIBUTORS.rst", notice / "CONTRIBUTORS.rst")

@@ -1,5 +1,7 @@
 """Native Git; no GUI, Perl, Rust, or Python build-time runtime dependency."""
 import shutil
+import re
+import shlex
 src = fetch(RECIPE["sources"][0])
 # Android's Bionic does not implement POSIX thread cancellation.
 # Retain pthreads and the existing atfork signal mask protection, but omit
@@ -21,6 +23,26 @@ run_command.write_text(run_text)
 env = ENV.copy()
 # Lumina uses PROFILE for its target; Git uses it to enable PGO.
 env.pop("PROFILE", None)
+# The published libcurl is a library package, not a host curl-config tool.
+# Read target metadata from the signed dependency's public header, and
+# expose only that metadata to Git's host-side build queries.
+curl_header = DEPS / "include/curl/curlver.h"
+match = re.search(r"(?m)^#\s*define\s+LIBCURL_VERSION_NUM\s+0x([0-9a-fA-F]+)", curl_header.read_text())
+curl_library = DEPS / "lib/libcurl.so"
+if not match or not curl_library.is_file():
+    raise RuntimeError("Missing staged libcurl library or version metadata")
+curl_version = match.group(1).lower().zfill(6)
+curl_config = WORK / "curl-config"
+curl_cflags = "-I" + str(DEPS / "include")
+curl_ldflags = "-L" + str(DEPS / "lib") + " -lcurl"
+curl_config.write_text(
+    "#!/bin/sh\ncase \"$1\" in\n"
+    "  --vernum) printf '%s\\n' " + shlex.quote(curl_version) + " ;;\n"
+    "  --cflags) printf '%s\\n' " + shlex.quote(curl_cflags) + " ;;\n"
+    "  --libs) printf '%s\\n' " + shlex.quote(curl_ldflags) + " ;;\n"
+    "  *) exit 1 ;;\nesac\n")
+curl_config.chmod(0o755)
+env["CURL_CONFIG"] = str(curl_config)
 # Git uses SHELL_PATH both for installed scripts and host code generators.
 # Keep the target interpreter while running generators with the host shell.
 makefile = src / "Makefile"
@@ -54,6 +76,8 @@ args = [
     "NO_INSTALL_HARDLINKS=1", "INSTALL_SYMLINKS=1", "RUNTIME_PREFIX=1",
     "CSPRNG_METHOD=openssl", "DEFAULT_PAGER=cat", "DEFAULT_EDITOR=vi",
     "CURLDIR=" + str(DEPS), "OPENSSLDIR=" + str(DEPS),
+    "CURL_CONFIG=" + str(curl_config),
+    "CURL_CFLAGS=" + curl_cflags, "CURL_LDFLAGS=" + curl_ldflags,
     "CFLAGS=" + ENV["CFLAGS"] + " " + ENV["CPPFLAGS"],
     "LDFLAGS=" + ENV["LDFLAGS"],
 ]
