@@ -2,7 +2,7 @@
   "schema": 1,
   "profile": "android-aarch64",
   "adapter": "custom",
-  "pkgrel": 1,
+  "pkgrel": 2,
   "dependencies": [],
   "url": "https://developer.android.com/ndk",
   "license": [

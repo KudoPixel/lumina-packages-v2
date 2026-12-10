@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "pacman",
   "version": "7.1.0",
-  "pkgrel": 7,
+  "pkgrel": 8,
   "adapter": "custom",
   "profile": "android-aarch64",
   "dependencies": [
@@ -14,7 +14,7 @@
     {
       "name": "zlib",
       "version": "1.4",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "zlib for Android",
       "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.xz",
       "license": [
@@ -26,7 +26,7 @@
     {
       "name": "zstd",
       "version": "1.6.0",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "zstd for Android",
       "url": "https://github.com/facebook/zstd/archive/refs/tags/v1.6.0.tar.gz",
       "license": [
@@ -39,7 +39,7 @@
     {
       "name": "openssl",
       "version": "3.6.5",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "openssl for Android",
       "url": "https://github.com/openssl/openssl/releases/download/openssl-3.6.5/openssl-3.6.5.tar.gz",
       "license": [
@@ -51,7 +51,7 @@
     {
       "name": "libarchive",
       "version": "3.8.11",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "libarchive for Android",
       "url": "https://github.com/libarchive/libarchive/releases/download/v3.8.11/libarchive-3.8.11.tar.gz",
       "license": [
@@ -67,7 +67,7 @@
     {
       "name": "libcurl",
       "version": "8.24.0",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "curl for Android",
       "url": "https://github.com/curl/curl/releases/download/curl-8_24_0/curl-8.24.0.tar.xz",
       "license": [
@@ -83,7 +83,7 @@
     {
       "name": "libgpg-error",
       "version": "1.61",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "libgpg-error for Android",
       "url": "https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.61.tar.bz2",
       "license": [
@@ -95,7 +95,7 @@
     {
       "name": "libassuan",
       "version": "3.0.2",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "libassuan for Android",
       "url": "https://www.gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2",
       "license": [
@@ -109,7 +109,7 @@
     {
       "name": "libgcrypt",
       "version": "1.12.5",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "libgcrypt for Android",
       "url": "https://www.gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.5.tar.bz2",
       "license": [
@@ -123,7 +123,7 @@
     {
       "name": "libksba",
       "version": "1.9.2",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "libksba for Android",
       "url": "https://www.gnupg.org/ftp/gcrypt/libksba/libksba-1.9.2.tar.bz2",
       "license": [
@@ -138,7 +138,7 @@
     {
       "name": "libnpth",
       "version": "1.8",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "libnpth for Android",
       "url": "https://www.gnupg.org/ftp/gcrypt/npth/npth-1.8.tar.bz2",
       "license": [
@@ -150,7 +150,7 @@
     {
       "name": "gnupg",
       "version": "2.5.25",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "gnupg for Android",
       "url": "https://www.gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.25.tar.bz2",
       "license": [
@@ -169,7 +169,7 @@
     {
       "name": "gpgme",
       "version": "2.3.1",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "gpgme for Android",
       "url": "https://www.gnupg.org/ftp/gcrypt/gpgme/gpgme-2.3.1.tar.bz2",
       "license": [
@@ -185,7 +185,7 @@
     {
       "name": "libalpm",
       "version": "16.0.0",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "Arch Linux package management library",
       "license": [
         "GPL-2.0-or-later"
@@ -201,7 +201,7 @@
     {
       "name": "ca-certificates",
       "version": "2026.12",
-      "pkgrel": 1,
+      "pkgrel": 2,
       "description": "Trusted CA certificate bundle",
       "license": [
         "MPL-2.0"
