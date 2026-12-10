@@ -92,3 +92,11 @@ edit("lib/libalpm/dload.c",
 #endif""")
 p = src / "lib/libalpm/dload.c"
 p.write_text("#include <limits.h>\n#include <stdio.h>\n" + p.read_text())
+
+
+# Bionic's faccessat rejects AT_SYMLINK_NOFOLLOW with EINVAL, even
+# for ordinary readable files. Retain real permission checks using
+# flags=0 on Android; keep upstream behavior on other platforms.
+edit("lib/libalpm/util.c",
+     "#ifdef AT_SYMLINK_NOFOLLOW",
+     "#if defined(AT_SYMLINK_NOFOLLOW) && !defined(__ANDROID__)")
