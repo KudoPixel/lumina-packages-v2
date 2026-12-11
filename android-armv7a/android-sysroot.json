@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "android-sysroot",
+  "build_keys": [
+    "6f15644aaf51ad51b2521b832ea67e11e8781674c0df40d521018a68e1b76cf9"
+  ]
+}
