@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "cups",
+  "build_keys": [
+    "c71f839ff0d8d8b9bf3c386e145d830d549afb8895039cdee4fea790badaaf14"
+  ]
+}
