@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "alsa-lib",
+  "build_keys": [
+    "437eac31ab1a5873959cd4be20042f72d5fe47b610192bc293674f0f3577538b"
+  ]
+}
