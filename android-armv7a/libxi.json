@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libxi",
+  "build_keys": [
+    "11b87154573261583ecd300c3976219a2ff64dc3f19fd7c0b59933a21e51e5fd"
+  ]
+}
