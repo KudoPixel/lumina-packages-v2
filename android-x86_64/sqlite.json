@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "sqlite",
+  "build_keys": [
+    "9a0c4f3a72bdbfbe4b3519fba5facd343d24c17c044057c79893e13e123c8123"
+  ]
+}
