@@ -3,6 +3,7 @@
   "profile": "android-armv7a",
   "recipe": "xorgproto",
   "build_keys": [
+    "56a7772ceeabb97e70529dc42ed6944d7d06908186dcb389297e136b1216c249",
     "7319a47ea084184e4cf9e7cd7dd9e35e4bcf5701bbe546aedf9f1da04861ed24"
   ]
 }
