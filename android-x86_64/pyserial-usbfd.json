@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "pyserial-usbfd",
+  "build_keys": [
+    "02f8bb9ef57f3f94e5fccdf6ed60a2984ad15572ad0e7138b0b981427cc97f78"
+  ]
+}
