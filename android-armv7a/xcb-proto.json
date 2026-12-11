@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "xcb-proto",
+  "build_keys": [
+    "e335c7105ef4d5e2e6f299ee8692486f4f5a6ff42df54d5ef236b17bd244d280"
+  ]
+}
