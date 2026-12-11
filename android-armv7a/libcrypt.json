@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libcrypt",
+  "build_keys": [
+    "52533850fa05bf319392982d64affcad8560e76d13fc6bee54dce09047b9f0f2"
+  ]
+}
