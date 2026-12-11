@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "esp-idf",
+  "build_keys": [
+    "42f9351d7ee55a81da2f3d3f1a47a0c1ce70c852a93eaf42a11241a0126aa697"
+  ]
+}
