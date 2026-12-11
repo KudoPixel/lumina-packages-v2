@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "xorg-util-macros",
+  "build_keys": [
+    "1bca13556cdf0269088721604817298a6be4226a1cea694968efbf76cbe198bc"
+  ]
+}
