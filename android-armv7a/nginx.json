@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "nginx",
+  "build_keys": [
+    "894397fd073ffab94cb8142a945cff72e34476b8af9b4d84a041c8e383f75fba"
+  ]
+}
