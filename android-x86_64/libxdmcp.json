@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libxdmcp",
+  "build_keys": [
+    "c987f098e27c5a111e6b92276e1660128b664b24b45938a9d66915966c976a7b"
+  ]
+}
