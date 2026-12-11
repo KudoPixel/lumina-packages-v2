@@ -3,6 +3,7 @@
   "profile": "android-armv7a",
   "recipe": "git",
   "build_keys": [
-    "39c1323fd21673cddece6b082b1e3043d82c2f4561b4aeaa20a5a8981fdc0779"
+    "39c1323fd21673cddece6b082b1e3043d82c2f4561b4aeaa20a5a8981fdc0779",
+    "8716e4565855f6c57a8637032579c4186e0cc2780748546e058fde7b619dfcbf"
   ]
 }
