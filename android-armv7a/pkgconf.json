@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "pkgconf",
+  "build_keys": [
+    "7a950f4eb099be20d05cfe164f75d7dc8f960a45ec4de2498f7a75daefde28dc"
+  ]
+}
