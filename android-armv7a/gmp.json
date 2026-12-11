@@ -3,6 +3,7 @@
   "profile": "android-armv7a",
   "recipe": "gmp",
   "build_keys": [
-    "afe1bf7f424849beabe19932b030e2953696c864de5d2bbbcd46efbf653fe20c"
+    "afe1bf7f424849beabe19932b030e2953696c864de5d2bbbcd46efbf653fe20c",
+    "b3327ebf168597f0056f8c4cd86d6a0d58ef674bbcddf19ee001963d2486e2b1"
   ]
 }
