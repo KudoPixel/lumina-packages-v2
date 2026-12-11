@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libcrypt",
+  "build_keys": [
+    "c6348b24e1b27633eb72c77ceb1dc56a70a2cd1d67ddd2b28e50c0e79f5a2a11"
+  ]
+}
