@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libiconv",
+  "build_keys": [
+    "3469ec3a70623b4d4226b68b49f74a04c7931ab0c14a86a447f574aed6bfa729"
+  ]
+}
