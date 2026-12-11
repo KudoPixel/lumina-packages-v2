@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "openjdk-25",
+  "build_keys": [
+    "1953df2d5c082dacf53139f9d45148fb76187afd87b0639387c852054d729a6e"
+  ]
+}
