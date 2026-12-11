@@ -67,7 +67,12 @@ if PROFILE["arch"] in ("x86_64", "armv7h"):
     for config in sorted((src / "deps/openssl/config").glob("*.h")):
         text = config.read_text()
         if old in text:
-            config.write_text(text.replace(old, new))
+            text = text.replace(old, new)
+            if PROFILE["arch"] == "armv7h":
+                text = text.replace(
+                    "#elif defined(OPENSSL_LINUX) && defined(__ILP32__)",
+                    "#elif defined(OPENSSL_LINUX) && defined(__x86_64__) && defined(__ILP32__)")
+            config.write_text(text)
             selectors.add(config.name)
     required = {"configuration_asm.h", "configuration_no-asm.h",
                 "bn_conf_asm.h", "bn_conf_no-asm.h"}

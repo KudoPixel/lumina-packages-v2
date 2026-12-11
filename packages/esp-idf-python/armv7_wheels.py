@@ -70,6 +70,9 @@ def prepare(g, python, env):
             "    arm64_v8a = auto()\n    armeabi_v7a = auto()\n")
     replace(architecture, '"android": {cls.x86_64, cls.arm64_v8a}',
             '"android": {cls.x86_64, cls.arm64_v8a, cls.armeabi_v7a}')
+    replace(package / "logger.py", '    "android_arm64_v8a": "Android arm64_v8a",\n',
+            '    "android_arm64_v8a": "Android arm64_v8a",\n'
+            '    "android_armeabi_v7a": "Android armeabi_v7a",\n')
     resources = package / "resources"
     record = ("  { identifier = \"cp314-android_armeabi_v7a\", version = \"3.14\", url = " +
               json.dumps(archive.as_uri()) + ", sha256 = " + json.dumps(digest) + " },\n")
