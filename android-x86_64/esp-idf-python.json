@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "esp-idf-python",
+  "build_keys": [
+    "c10e433c65852b90536d97854f52ef38fd6a0d38d11878588bcb4fc6741866c3"
+  ]
+}
