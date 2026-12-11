@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libpng",
+  "build_keys": [
+    "05d1d88543d3d5ce68bf78f8b5c27c74748c3aa0c5d633313d096bd9bcd3c150"
+  ]
+}
