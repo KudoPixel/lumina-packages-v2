@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libuuid",
+  "build_keys": [
+    "06f0abda6c8bc7194e9ae5eb416a1f4fd1e1a4e013cb527fbd178cacec519dd8"
+  ]
+}
