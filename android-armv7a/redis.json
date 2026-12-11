@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "redis",
+  "build_keys": [
+    "fe79037c8ccbc412bf16bf47bfbb1379d9b3281ef841da01440aec65f720d2d2"
+  ]
+}
