@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "python",
+  "build_keys": [
+    "a77f5acbc206987b8db1c2bb64c55299ef80eadf2d3e7d4de6718c7399c322f8"
+  ]
+}
