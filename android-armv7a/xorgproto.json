@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "xorgproto",
+  "build_keys": [
+    "7319a47ea084184e4cf9e7cd7dd9e35e4bcf5701bbe546aedf9f1da04861ed24"
+  ]
+}
