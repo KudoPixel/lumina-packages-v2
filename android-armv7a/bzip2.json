@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "bzip2",
+  "build_keys": [
+    "cc1b23191f112f524d2626a70c46ddcac7908dc706fef73eb2a7130709ec8be7"
+  ]
+}
