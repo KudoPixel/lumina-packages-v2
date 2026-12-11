@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libusbserial",
+  "build_keys": [
+    "f284982c7c87afb1171f0da2329d65e6bae0c079b5f4eae45a90291e8a8a0d76"
+  ]
+}
