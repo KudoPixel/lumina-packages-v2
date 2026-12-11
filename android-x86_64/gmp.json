@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "gmp",
+  "build_keys": [
+    "d8818e05bdd6a28b2c4693fadce5d33f1d5cb15453c6cf8cc9fa17596a9df962"
+  ]
+}
