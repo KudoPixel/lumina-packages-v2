@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "android-sysroot",
+  "build_keys": [
+    "f879051c7a8f011bd6ea0dd48a2623ee5786c3d1b8d0992e7276fa373fc82bd4"
+  ]
+}
