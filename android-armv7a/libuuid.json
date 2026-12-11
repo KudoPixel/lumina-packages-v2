@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libuuid",
+  "build_keys": [
+    "b2d1bd1fe496c0c95e952a1ee73eae88397c64e937f2da083271ab438e25a55e"
+  ]
+}
