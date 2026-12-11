@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "cmake",
+  "build_keys": [
+    "686b7184b647561063c22770d4bd9a7a4c681826b727d8b4630fd2e79380eeb3"
+  ]
+}
