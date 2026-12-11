@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "php",
+  "build_keys": [
+    "f6aef31a2a40454fa4012640a3a69bace6284700eef42250842070202f876ca0"
+  ]
+}
