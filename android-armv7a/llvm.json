@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "llvm",
+  "build_keys": [
+    "d0c75d8ed839d5c674d96e3ff4d51d85e6d25a056c0f232ceaf59b8e8695b5ed"
+  ]
+}
