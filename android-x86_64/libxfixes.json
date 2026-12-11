@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libxfixes",
+  "build_keys": [
+    "d4302254ed37a3656a8eb402c09e5d518fe6314daf1db06c61b6dbf82b7a1141"
+  ]
+}
