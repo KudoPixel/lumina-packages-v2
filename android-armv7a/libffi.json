@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libffi",
+  "build_keys": [
+    "f3926c12ce03b040765c67434a0fdbdfd4080397828f68cfb3b302527c10d747"
+  ]
+}
