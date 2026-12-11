@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "php",
+  "build_keys": [
+    "3ff42482206c9449f9b3485f4ecd196601124ac6be57271bfb741b6f911ab1b0"
+  ]
+}
