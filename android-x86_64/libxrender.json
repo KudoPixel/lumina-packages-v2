@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libxrender",
+  "build_keys": [
+    "53ee39f145b37f3d6b7e1c7c5e0db97378c3facad47bda3f0de10fd3c645e55d"
+  ]
+}
