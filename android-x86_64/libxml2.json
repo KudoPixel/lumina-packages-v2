@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libxml2",
+  "build_keys": [
+    "394993902a498d5a1971507c085ebd153c36d52947b421e3a92ecaf9d7087f60"
+  ]
+}
