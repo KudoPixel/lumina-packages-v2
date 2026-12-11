@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libxext",
+  "build_keys": [
+    "de79c9b722c07d84c517f4e95130981d0b90791308a16f01e95b35170c0f01df"
+  ]
+}
