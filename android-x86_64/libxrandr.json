@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libxrandr",
+  "build_keys": [
+    "ebe8fb2958d466db3070bb09d2abf00ef2dd46dc61e0a60e27383bd3592159bc"
+  ]
+}
