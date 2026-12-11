@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "xtrans",
+  "build_keys": [
+    "9e6f2e0c5099c2eeec5eef67432639c275885a43461488697b2d5ccf8d2c31f8"
+  ]
+}
