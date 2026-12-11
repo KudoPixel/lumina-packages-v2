@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libxrandr",
+  "build_keys": [
+    "0b9e6c19c54a7ade06458d43a275527283f40c2cc3a84b349007ec7b916becac"
+  ]
+}
