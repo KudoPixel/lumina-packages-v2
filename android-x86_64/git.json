@@ -3,6 +3,7 @@
   "profile": "android-x86_64",
   "recipe": "git",
   "build_keys": [
+    "5ee65cd5c0209c0ee8e10025eb5fda73d5b54609ac3b95df617397e8be654e52",
     "b81b49934ccf5308436e8d89f3a5db6f7d0a3e0c0a67c04cb7da7461fd08cf0f"
   ]
 }
