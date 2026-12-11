@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libandroid-glob",
+  "build_keys": [
+    "f9229949a39dc58884eb2b7abb6d639593c32c73dfa242012857dcde1663fa11"
+  ]
+}
