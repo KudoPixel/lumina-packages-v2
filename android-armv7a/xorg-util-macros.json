@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "xorg-util-macros",
+  "build_keys": [
+    "d847c468269b0211797df83542c4bf3e9151c6792964c6ce9a0f37ed700ffd12"
+  ]
+}
