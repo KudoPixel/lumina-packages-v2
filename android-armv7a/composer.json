@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "composer",
+  "build_keys": [
+    "915855280709598b589d931fa5cd42b33df08ca13361b249823f56700776941f"
+  ]
+}
