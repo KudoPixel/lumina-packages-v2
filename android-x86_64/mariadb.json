@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "mariadb",
+  "build_keys": [
+    "ba39aa1bd21724dc6d52b142e73192bf7a97dd8b790ca0e0d29f0e609603638e"
+  ]
+}
