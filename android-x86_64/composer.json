@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "composer",
+  "build_keys": [
+    "5602c57cbd3e12b521b72e0e89bd3b1b0da2b775c7e30b949de32d69919b1069"
+  ]
+}
