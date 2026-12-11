@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "pacman",
+  "build_keys": [
+    "0b42c66d6d7e5ac885cde231ccf24ec83ef8829b4bc3225d88e32424e94426ec"
+  ]
+}
