@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "mariadb",
+  "build_keys": [
+    "4480e635bf2cbcd0abc2a8a27ceee34d14b36fe8b00e58e3854044e226b8efbc"
+  ]
+}
