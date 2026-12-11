@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libxdmcp",
+  "build_keys": [
+    "4e0a8da5635d108010eb69ec2a7217c0675c321cb42ff47f31624a9d6c794226"
+  ]
+}
