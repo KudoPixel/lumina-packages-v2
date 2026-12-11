@@ -20,17 +20,24 @@ run("patch", "-p1", "--batch", "--forward", "-i",
     RECIPE_DIR / "android-ushort.patch", cwd=src)
 run("patch", "-p1", "--batch", "--forward", "-i",
     RECIPE_DIR / "get-password-ctype.patch", cwd=src)
+for name in ("curses-header-detection.patch", "client-curses-includes.patch",
+             "cxx17-register.patch"):
+    run("patch", "-p1", "--batch", "--forward", "-i", RECIPE_DIR / name, cwd=src)
 
 env = target_env(globals())
 env["PATH"] = str(host / "strings") + ":" + env["PATH"]
 env["CFLAGS"] += " " + env["CPPFLAGS"]
-env["CXXFLAGS"] += " " + env["CPPFLAGS"] + " -Wno-register"
-env["LDFLAGS"] += " -lcrypt"
+env["CXXFLAGS"] += " " + env["CPPFLAGS"]
+env["LDFLAGS"] += " -Wl,-rpath-link," + str(DEPS / "lib")
 target = WORK / "target"
 run("cmake", "-S", src, "-B", target, "-G", "Unix Makefiles",
     "-DCMAKE_TOOLCHAIN_FILE=" + str(TOOL.parents[3] / "build/cmake/android.toolchain.cmake"),
     "-DANDROID_ABI=" + PROFILE["abi"], "-DANDROID_PLATFORM=android-" + str(PROFILE["api"]),
     "-DANDROID_STL=c++_shared", "-DCMAKE_BUILD_TYPE=Release",
+    "-DCMAKE_C_FLAGS=" + env["CFLAGS"], "-DCMAKE_CXX_FLAGS=" + env["CXXFLAGS"],
+    "-DCMAKE_EXE_LINKER_FLAGS=" + env["LDFLAGS"],
+    "-DCMAKE_SHARED_LINKER_FLAGS=" + env["LDFLAGS"],
+    "-DCMAKE_MODULE_LINKER_FLAGS=" + env["LDFLAGS"],
     "-DCMAKE_INSTALL_PREFIX=" + str(PREFIX), "-DCMAKE_PREFIX_PATH=" + str(DEPS),
     "-DCMAKE_FIND_ROOT_PATH=" + str(DEPS), "-DIMPORT_EXECUTABLES=" + str(host / "import_executables.cmake"),
     "-DINSTALL_LAYOUT=STANDALONE", "-DINSTALL_SBINDIR=bin", "-DWITH_SSL=system",

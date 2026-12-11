@@ -1,0 +1,57 @@
+--- a/include/my_global.h
++++ b/include/my_global.h
+@@ -988,19 +988,38 @@
+ #ifndef USING_X
+-#define reg1 register
+-#define reg2 register
+-#define reg3 register
+-#define reg4 register
+-#define reg5 register
+-#define reg6 register
+-#define reg7 register
+-#define reg8 register
+-#define reg9 register
+-#define reg10 register
+-#define reg11 register
+-#define reg12 register
+-#define reg13 register
+-#define reg14 register
+-#define reg15 register
+-#define reg16 register
++#if defined(__cplusplus) && __cplusplus >= 201703L
++#define reg1
++#define reg2
++#define reg3
++#define reg4
++#define reg5
++#define reg6
++#define reg7
++#define reg8
++#define reg9
++#define reg10
++#define reg11
++#define reg12
++#define reg13
++#define reg14
++#define reg15
++#define reg16
++#else
++#define reg1 register
++#define reg2 register
++#define reg3 register
++#define reg4 register
++#define reg5 register
++#define reg6 register
++#define reg7 register
++#define reg8 register
++#define reg9 register
++#define reg10 register
++#define reg11 register
++#define reg12 register
++#define reg13 register
++#define reg14 register
++#define reg15 register
++#define reg16 register
++#endif
+ #endif
+ 
