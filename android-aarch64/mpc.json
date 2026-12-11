@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "mpc",
+  "build_keys": [
+    "2625c2d3b422535f2d2b13befb615b9d6b293514c910acfbc0a9519368b5d298"
+  ]
+}
