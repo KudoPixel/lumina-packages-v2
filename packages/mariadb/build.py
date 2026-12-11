@@ -16,11 +16,13 @@ for name, path in sorted(ports.items()):
 
 run("patch", "-p1", "--batch", "--forward", "-i",
     RECIPE_DIR / "readline-standard-strchr.patch", cwd=src)
+run("patch", "-p1", "--batch", "--forward", "-i",
+    RECIPE_DIR / "android-ushort.patch", cwd=src)
 
 env = target_env(globals())
 env["PATH"] = str(host / "strings") + ":" + env["PATH"]
-env["CFLAGS"] += " " + env["CPPFLAGS"] + " -Dushort=u_short"
-env["CXXFLAGS"] += " " + env["CPPFLAGS"] + " -Dushort=u_short -Wno-register"
+env["CFLAGS"] += " " + env["CPPFLAGS"]
+env["CXXFLAGS"] += " " + env["CPPFLAGS"] + " -Wno-register"
 env["LDFLAGS"] += " -lcrypt"
 target = WORK / "target"
 run("cmake", "-S", src, "-B", target, "-G", "Unix Makefiles",

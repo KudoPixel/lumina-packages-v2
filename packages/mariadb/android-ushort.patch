@@ -1,0 +1,12 @@
+--- a/include/my_global.h
++++ b/include/my_global.h
+@@ -460,6 +460,9 @@
+ #undef HAVE_UINT
+ #define HAVE_UINT
+ typedef unsigned int uint;
+ typedef unsigned short ushort;
++#elif defined(__ANDROID__)
++/* Bionic supplies uint but not the legacy ushort alias. */
++typedef unsigned short ushort;
+ #endif
+ 
