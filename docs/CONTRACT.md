@@ -35,7 +35,7 @@ Release assets include package archives, detached signatures, `lumina.db`, `lumi
 
 Publication validates candidate checksums, package identity, architecture and build key. Packages and signatures are uploaded before indexes are regenerated with `repo-add`. The publisher verifies signed assets and replaces the repository indexes and bootstrap artifacts. Publication jobs serialize writes through a separate concurrency group for each target profile.
 
-Signing uses the configured GPG private key, passphrase and expected fingerprint. The bootstrap client requires repository package signatures; database and local package signatures are optional under its default policy. Establish the signing fingerprint through a trusted distribution channel.
+Signing uses the configured GPG private key, passphrase and expected fingerprint. The repository public key is published once and verified against the configured fingerprint on subsequent publications. The bootstrap client requires repository package signatures; database and local package signatures are optional under its default policy. Establish the signing fingerprint through a trusted distribution channel.
 
 ## Build planning and publication recovery
 

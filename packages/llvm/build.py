@@ -2,6 +2,14 @@
 import os
 import shutil
 src = fetch(RECIPE["sources"][0])
+if PROFILE["arch"] == "x86_64" and PROFILE["api"] < 29:
+    rtdyld = src / "llvm/tools/llvm-rtdyld/llvm-rtdyld.cpp"
+    text = rtdyld.read_text()
+    old = "#if defined(__x86_64__) && defined(__ELF__) && defined(__linux__)"
+    new = old + " && (!defined(__ANDROID__) || __ANDROID_API__ >= 29)"
+    if text.count(old) != 2:
+        raise RuntimeError("Unexpected RuntimeDyld TLS implementation")
+    rtdyld.write_text(text.replace(old, new))
 host = WORK / "host"
 target = WORK / "target"
 common = [

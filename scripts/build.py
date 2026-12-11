@@ -11,6 +11,7 @@ import tarfile
 import argparse
 import runpy
 from recipes import outputs, filename, closure, depname, supports_profile
+from release_io import download_named_asset, list_assets, release_by_tag
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JOBS = str(min(os.cpu_count() or 2, 8))
@@ -189,17 +190,23 @@ def main():
         closure([name], catalog)
     cache = ROOT / "work" / profile["arch"] / "dependency-downloads"
     cache.mkdir(parents=True, exist_ok=True)
+    repo = os.environ["GITHUB_REPOSITORY"]
+    release = None
+    assets = {}
     def dependency_file(name):
+        nonlocal release
         file = filename(catalog[name], profile)
         local = ROOT / "dist" / file
         if local.exists():
             return local
         if file not in existing or file + ".sig" not in existing:
             raise RuntimeError("build dependency not available: " + file)
-        base = "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/releases/download/" + profile["arch"]
+        if release is None:
+            release = release_by_tag(repo, profile["arch"], required=True)
+            assets.update(list_assets(repo, release))
         for asset in ("lumina-signing.asc", file, file + ".sig"):
             if not (cache / asset).exists():
-                run("curl", "-fL", "--retry", "3", "-o", cache / asset, base + "/" + asset)
+                download_named_asset(repo, release, assets, cache / asset)
         home = cache / "gnupg"
         home.mkdir(mode=0o700, exist_ok=True)
         listing = subprocess.check_output(["gpg", "--batch", "--with-colons", "--show-keys",

@@ -82,7 +82,7 @@ def key_for(base, profile_name, graph):
             add(path)
         for dep in graph[name]:
             visit(dep)
-    for name in ("build.py", "package.py", "recipes.py", "native.py"):
+    for name in ("build.py", "package.py", "recipes.py", "native.py", "release_io.py"):
         add(ROOT / "scripts" / name)
     add(ROOT / "profiles" / (profile_name + ".json"))
     visit(base)

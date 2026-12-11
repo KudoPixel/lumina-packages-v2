@@ -148,3 +148,24 @@ def download_asset(repo, asset, dest):
     finally:
         part.unlink(missing_ok=True)
     return path
+
+
+def download_named_asset(repo, release, assets, dest):
+    """Resolve an uploaded asset, refreshing stale release metadata on a 404."""
+    path = Path(dest)
+    for attempt in range(ATTEMPTS):
+        asset = assets.get(path.name)
+        if asset is not None and asset["state"] == "uploaded":
+            try:
+                return download_asset(repo, asset, path)
+            except HTTPError as exc:
+                if exc.code != 404 or attempt + 1 == ATTEMPTS:
+                    raise
+        elif attempt + 1 == ATTEMPTS:
+            raise RuntimeError("Release asset not visible: " + path.name)
+        delay = min(2 ** attempt, 8)
+        print(f"Release asset visibility retry for {path.name} in {delay}s", flush=True)
+        time.sleep(delay)
+        fresh = list_assets(repo, release)
+        assets.clear()
+        assets.update(fresh)

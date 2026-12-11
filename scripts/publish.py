@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 from recipes import depname
-from release_io import ATTEMPTS, download_asset, list_assets, release_by_tag
+from release_io import ATTEMPTS, download_asset, download_named_asset, list_assets, release_by_tag
 import re
 import subprocess
 import tempfile
@@ -133,6 +133,26 @@ def upload(tag, path, release):
         print(f"Release upload retry for {path.name} in {delay}s", flush=True)
         time.sleep(delay)
 
+def public_key(tag, release, assets, path, key):
+    if path.name in assets:
+        download_named_asset(REPO, release, assets, path)
+    else:
+        path.write_text(gpg("--armor", "--export", key, capture=True))
+    listing = gpg("--with-colons", "--show-keys", path, capture=True)
+    primary = []
+    awaiting = False
+    for line in listing.splitlines():
+        fields = line.split(":")
+        if fields[0] == "pub":
+            awaiting = True
+        elif fields[0] == "fpr" and awaiting:
+            primary.append(fields[9])
+            awaiting = False
+    if primary != [key]:
+        raise ValueError("repository signing key fingerprint mismatch")
+    if path.name not in assets:
+        upload(tag, path, release)
+
 def candidates(directory, arch, build_key=None):
     if not (directory / "SHA256SUMS").exists():
         return []
@@ -227,7 +247,7 @@ def publish(arch, paths, key, scratch):
             alias.unlink()
         (index / ("lumina."+suffix+".tar.gz")).rename(alias)
         sign(alias, key)
-    (index/"lumina-signing.asc").write_text(gpg("--armor", "--export", key, capture=True))
+    public_key(tag, release, listed, index / "lumina-signing.asc", key)
     # Bootstrap is a distribution artifact, not a Pacman package. Use the
     # native host Pacman to register the already verified package metadata.
     bootstrap = scratch / "bootstrap"
@@ -262,8 +282,8 @@ def publish(arch, paths, key, scratch):
         "-C", bootstrap, ".")
     run("sudo", "chown", "-R", f"{os.getuid()}:{os.getgid()}", bootstrap, bootstrap_keys, archive, scratch / "bootstrap.log")
     sign(archive, key)
-    # Only index/bootstrap files are mutable. All packages and their signatures remain immutable.
-    for name in sorted(index_names):
+    # Only index/bootstrap files are mutable.
+    for name in sorted(index_names - {"lumina-signing.asc"}):
         gh("release", "upload", tag, index/name, "--repo", REPO, "--clobber")
 
 def main():

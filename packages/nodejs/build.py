@@ -28,8 +28,7 @@ new = """    unsigned long features = getauxval(AT_HWCAP);
 if text.count(old) != 1:
     raise RuntimeError("Unexpected zlib AArch64 CPU feature detection")
 cpu.write_text(text.replace(old, new))
-# OpenSSL's generated configurations use the Linux AArch64 ELF ABI.
-# Select that configuration for Android instead of the x86-64 fallback.
+# Select OpenSSL's generated ELF configurations for the Android target.
 for config in (src / "deps/openssl").glob("openssl*.gypi"):
     text = config.read_text()
     original = text
@@ -39,8 +38,21 @@ for config in (src / "deps/openssl").glob("openssl*.gypi"):
                         'target_arch=="arm64" and OS in ("linux", "openharmony", "android")')
     text = text.replace('target_arch=="arm64" and OS=="linux"',
                         'target_arch=="arm64" and OS in ("linux", "android")')
+    if PROFILE["arch"] == "x86_64":
+        text = text.replace('target_arch=="x64" and OS=="linux"',
+                            'target_arch=="x64" and OS in ("linux", "android")')
     if text != original:
         config.write_text(text)
+if PROFILE["arch"] == "x86_64":
+    openssl = src / "deps/openssl"
+    for name in ("configuration_asm.h", "configuration_no-asm.h"):
+        config = openssl / "config" / name
+        text = config.read_text()
+        old = "#if defined(__linux) && !defined(__ANDROID__)"
+        new = "#if defined(__linux) && (!defined(__ANDROID__) || defined(__x86_64__))"
+        if text.count(old) != 1:
+            raise RuntimeError("Unexpected OpenSSL configuration selector: " + name)
+        config.write_text(text.replace(old, new))
 for name in ("openssl_asm.gypi", "openssl_asm_avx2.gypi"):
     if '"android"' not in (src / "deps/openssl" / name).read_text():
         raise RuntimeError("Missing Android OpenSSL architecture mapping: " + name)
