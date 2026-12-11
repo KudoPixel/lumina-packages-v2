@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "python-pip",
+  "build_keys": [
+    "06219801ae7e87ff1d310838be13f8a0652296f7c4499e26f5c3f82f944d5173"
+  ]
+}
