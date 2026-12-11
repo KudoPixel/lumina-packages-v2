@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "ncurses",
+  "build_keys": [
+    "da01feb276b2bfc20e7b7971f3de106947b330e0b897e652187b9979be032da8"
+  ]
+}
