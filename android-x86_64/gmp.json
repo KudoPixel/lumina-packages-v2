@@ -3,6 +3,7 @@
   "profile": "android-x86_64",
   "recipe": "gmp",
   "build_keys": [
-    "d8818e05bdd6a28b2c4693fadce5d33f1d5cb15453c6cf8cc9fa17596a9df962"
+    "d8818e05bdd6a28b2c4693fadce5d33f1d5cb15453c6cf8cc9fa17596a9df962",
+    "fe017fc15711750ec62e4f60980690fd3cffd7161aac196363f94561e06f3a67"
   ]
 }
