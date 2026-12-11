@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libxi",
+  "build_keys": [
+    "a26717a7dd6210c7f4e177ce4e62a066c2dbb65e19423b2143705bfc09a55a7c"
+  ]
+}
