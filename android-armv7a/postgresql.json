@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "postgresql",
+  "build_keys": [
+    "29f8e3da428549d8486d008de0a0e890cac693536f5bd4c5256e1d8111c463ea"
+  ]
+}
