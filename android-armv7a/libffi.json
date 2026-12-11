@@ -3,6 +3,7 @@
   "profile": "android-armv7a",
   "recipe": "libffi",
   "build_keys": [
+    "0b0ab0fb6af9e076e69418e7eac91ac6e219cc5e5fefa91cb26e4069ca319645",
     "f3926c12ce03b040765c67434a0fdbdfd4080397828f68cfb3b302527c10d747"
   ]
 }
