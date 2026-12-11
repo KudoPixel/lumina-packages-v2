@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "pacman",
+  "build_keys": [
+    "e2f0c803a67849eeac042e155e84a39f64c9db220bea7e23a3ae36a81931f764"
+  ]
+}
