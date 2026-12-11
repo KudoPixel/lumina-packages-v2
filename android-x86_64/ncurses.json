@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "ncurses",
+  "build_keys": [
+    "0b16dfbad2989b2a5e0015cd08ec648b0c6855f231aeb9c3e3ea8fcdf39d9cff"
+  ]
+}
