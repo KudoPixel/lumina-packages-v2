@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "xcb-proto",
+  "build_keys": [
+    "bdacc08611b451cc7df0cbc699f1dd2d052f5b6c4e3a80be1934927ae50a55cb"
+  ]
+}
