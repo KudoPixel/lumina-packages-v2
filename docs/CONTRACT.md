@@ -1,26 +1,52 @@
 # Lumina Packages — repository contract v2
 
-## Build
-Lumina distributes native Android/Bionic packages. Target profiles define ABI, API, pinned NDK and system libraries. Each package has a directory under packages/ containing recipe.json, source versions and SHA-256 hashes, metadata, build options and an optional custom build.py. Shared build and packaging logic belongs in scripts/. Build source groups in isolated work directories; a recipe may define multiple outputs, each with its own name, version, description and runtime dependencies. Build dependencies are ordered by recipe and staged separately from output payloads; published build inputs are signature-verified. Generic CMake and Autotools adapters are available; specialized builds use a recipe-local adapter. Runtime dependency names use Pacman metadata.
+Lumina distributes native Android tools and libraries for application-owned installation roots. The repository uses the Pacman package format, dependency model and repository protocol.
 
-## Package format
-Archives use .pkg.tar.zst, .PKGINFO, .MTREE and .BUILDINFO. Payload paths are relative to the installation root. ELF objects must target the profile architecture and use compatible libraries. Record source provenance and include applicable license notices. Increment pkgrel when the package payload changes; increment pkgver for upstream updates. Published versioned package files and their detached signatures are immutable.
+## Target profiles
 
-## Repository
-Each architecture has a GitHub Release tagged with its architecture name. The release holds packages, detached signatures, lumina.db, lumina.files, their signatures and the public signing key. There is one repository named lumina.
+Profiles in `profiles/` define the architecture, Android ABI, target triple, minimum API level, libc, pinned NDK and permitted system libraries. The current profile is `android-aarch64` (arm64-v8a, Android API 28, Bionic, NDK r27d).
+
+## Recipes and build inputs
+
+Each package base has a directory under `packages/` with a `recipe.json` manifest. The manifest defines its version, package revision, target profile, metadata, licenses, source inputs, dependencies and outputs. A recipe may produce multiple independently installable packages. Output-specific metadata overrides the base manifest. Dependencies identify packages; build scheduling resolves their owning recipes and transitive dependency closure.
+
+Upstream archives use pinned versions and cryptographic checksums. Imported port files use a pinned upstream revision and Git blob hashes. Recipe-local source files, patches and custom build adapters form part of the build input. Shared adapters and packaging utilities reside in `scripts/`; additional shared inputs are declared through `build_inputs`.
+
+Builds use isolated source, dependency, staging and output directories. Published build dependencies are signature-verified and extracted into a separate dependency root. Host tools and target objects use their respective toolchains. Standard CMake and Autotools adapters and recipe-local Python adapters provide the build interface.
+
+## Package format and installation
+
+Packages use `.pkg.tar.zst` archives containing `.PKGINFO`, `.BUILDINFO` and `.MTREE`. Payload paths are relative to the installation root. Native objects must match the target ABI and resolve their ELF dependencies through the declared package closure or permitted system libraries. Embedded-target objects are admitted through explicit `target_artifacts` declarations. Symlinks must resolve within the package or its declared dependency closure. Packages include applicable license notices and source provenance.
+
+Installations use application-owned storage. Executable and library paths, package configuration and package-manager state are resolved relative to the installation root where supported by the corresponding tools. The signed `lumina-bootstrap.tar.zst` archive provides Pacman, its runtime dependency closure and a populated native local package database; extract it into a fresh installation root.
+
+Increment `version` for upstream releases and `pkgrel` for changes to the payload of an existing version. A published package filename and its detached signature are immutable.
+
+## Repository and trust
+
+Each architecture uses a GitHub Release tagged with its architecture name. The repository name is `lumina`.
 
 ```ini
 [lumina]
 Server = https://github.com/KudoPixel/lumina-packages-v2/releases/download/$arch
 ```
 
-Use the standard Pacman protocol. Repository indexes are generated with repo-add from signed packages, selecting the newest version of each package. Index files are replaceable; versioned package assets are not. Publish package assets before replacing indexes.
+Release assets include package archives, detached signatures, `lumina.db`, `lumina.files`, their signatures, the signing public key and the signed bootstrap archive. The indexes contain the newest available signed version of each package.
 
-## CI and trust
-A push selects changed recipes and unpublished dependencies or affected unpublished dependents; shared build changes select all unpublished recipes. Manual dispatch selects named recipes/packages (comma or space separated), or all unpublished versions when empty. Each recipe has independent build and publish jobs; dependent recipes wait for their required publishers, while independent recipes continue after other failures. Run `python3 scripts/generate-workflow.py` after adding a recipe or changing its dependency graph. Source archives, pinned NDK archive, ccache objects and successful package archives use GitHub Actions caches. Package cache keys cover the recipe, dependency recipes, target profile and shared build scripts. Successful candidates are cached before publication. The publish job serializes repository writes using GitHub concurrency with queue: max; the architecture currently uses the legacy lumina-main group to avoid racing an older workflow. Published versions are skipped; increment pkgrel for a changed payload. A manual dispatch can repair an uploaded package missing from the index without recompilation. Publication uses GPG_PRIVATE_KEY, GPG_PASSPHRASE and GPG_FINGERPRINT; validate the signing fingerprint and signatures. The default client signature policy requires repository package signatures; database and local package signatures are optional. The public key fingerprint must be established through a trusted distribution channel.
+Publication validates candidate checksums, package identity, architecture and build key. Packages and signatures are uploaded before indexes are regenerated with `repo-add`. The publisher verifies signed assets and replaces the repository indexes and bootstrap artifacts. Publication jobs serialize writes through the `lumina-main` concurrency group.
 
-## Installation
-The signed lumina-bootstrap.tar.zst contains Pacman and its runtime dependency closure with a native Pacman local database. Extract it into a fresh application-owned directory. Existing manually extracted monolithic installations should bootstrap into a new directory to avoid unowned file conflicts. Pacman ships with the default Lumina repository configuration. Executable-relative paths locate the installation root, configuration, database, cache and keyring. The installation remains in application-owned storage.
+Signing uses the configured GPG private key, passphrase and expected fingerprint. The bootstrap client requires repository package signatures; database and local package signatures are optional under its default policy. Establish the signing fingerprint through a trusted distribution channel.
 
-## Native C toolchain
-Install clang to obtain LLVM, LLD, the API 28 Android sysroot, compiler builtins and the shared C++ runtime. The first target is AArch64. GNU Make, Ninja and pkgconf are separate optional packages. The sysroot and builtins are taken from the profile's pinned NDK, while LLVM/Clang/LLD are built from their shared upstream source. CMake, Git and Python are independent native developer tools. CPython uses a matching host interpreter for cross-build code generation; SQLite, libffi, Expat, XZ and bzip2 are independently versioned packages. The initial Python recipe targets CLI scripting with SSL, ctypes, SQLite and compression support; GUI, readline, curses and pip installation are deferred. Git initially provides the core CLI and HTTPS transport (SSH needs an external client); optional GUI, Perl and Rust components are disabled.
+## Build planning and publication recovery
+
+The planner resolves the current recipe catalog against uploaded package archives, detached signatures and repository index entries. A recipe is pending if any current output is missing its archive, signature or index entry.
+
+Pushes select pending changed recipes, their pending dependencies and affected pending dependents. Changes to shared scripts, profiles or workflows select all pending recipes. Manual dispatch accepts comma- or space-separated recipe or package names; an empty selection processes all pending recipes.
+
+On automatic runs, additional pending recipes with complete signed assets or a matching successful package cache are eligible for publication recovery. A recovery recipe is selected only when its pending dependencies are selected for build or recovery. Recovery does not schedule unrelated dependency builds. Named manual dispatches retain their explicit scope.
+
+Every selected recipe has a build job and a publication job. The build job restores an exact package cache when available and checks current release assets. It compiles missing outputs when necessary for a normal build. A recovery-only job restores its existing candidate or uses already uploaded signed assets to repair the index. If the required cache is unavailable or incomplete, recovery fails with a diagnostic rather than starting a fresh compilation. An explicit recipe dispatch permits a new build when its candidate is unavailable.
+
+Package cache keys follow `packages-v1-{profile}-{recipe}-{build_key}`. The build key covers the recipe, transitive dependency recipes, target profile and shared build inputs. Successful candidates are cached before publication and transferred to the publisher as workflow artifacts. Source archives, NDK archives and compiler objects use separate caches. Compiler caches may retain objects from unsuccessful builds; only successful package candidates qualify for publication recovery.
+
+Dependencies must complete publication before selected dependents proceed. Independent recipes can build and publish despite failures elsewhere in the graph. Regenerate the workflow DAG with `python3 scripts/generate-workflow.py` after adding recipes, modifying dependency relationships or changing its generator.

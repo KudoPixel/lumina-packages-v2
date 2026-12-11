@@ -9,7 +9,8 @@ import subprocess
 import tarfile
 import tempfile
 from recipes import outputs, closure, filename
-from release_io import download_asset, list_assets, release_by_tag
+from urllib.parse import urlencode
+from release_io import api_get, download_asset, list_assets, release_by_tag
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,7 +43,7 @@ def snapshot(arch, include_index=True):
     if release is None:
         return set(), set()
     listed = list_assets(repo, release)
-    assets = set(listed)
+    assets = {name for name, asset in listed.items() if asset['state'] == 'uploaded'}
     indexed = set()
     if include_index and {"lumina.db", "lumina.db.sig"} <= assets:
         with tempfile.TemporaryDirectory() as tmp:
@@ -81,6 +82,76 @@ def key_for(base, profile_name, graph):
     visit(base)
     return h.hexdigest()
 
+def cache_key(profile, base, build_key):
+    return f"packages-v1-{profile}-{base}-{build_key}"
+
+
+def package_caches(profile):
+    """List complete package caches on the current ref, not compiler caches."""
+    repo = os.environ["GITHUB_REPOSITORY"]
+    ref = os.environ["GITHUB_REF"]
+    keys = set()
+    page = 1
+    while True:
+        query = urlencode({"ref": ref, "key": f"packages-v1-{profile}-",
+                           "per_page": 100, "page": page})
+        result = api_get(f"repos/{repo}/actions/caches?{query}")
+        batch = result["actions_caches"]
+        keys.update(item["key"] for item in batch
+                    if item["ref"] == ref and item["size_in_bytes"] > 0)
+        if len(batch) < 100:
+            return keys
+        page += 1
+
+
+def build_selection(pending, graph, requested, follow_dependents):
+    """Select requested builds and their unpublished dependency closure."""
+    selected = set()
+    active = set()
+
+    def visit(base):
+        if base in active:
+            raise ValueError("recipe dependency cycle: " + base)
+        if base in selected or not pending[base]:
+            return
+        active.add(base)
+        for dep in graph[base]:
+            visit(dep)
+        active.remove(base)
+        selected.add(base)
+
+    for base in sorted(requested):
+        visit(base)
+    if follow_dependents:
+        while True:
+            size = len(selected)
+            for base, deps in graph.items():
+                if pending[base] and set(deps) & selected:
+                    visit(base)
+            if len(selected) == size:
+                break
+    return selected
+
+
+def recovery_selection(pending, graph, selected, recoverable):
+    """Recover candidates without scheduling unrelated dependency builds."""
+    recovery = set()
+    while True:
+        eligible = {base for base in recoverable - selected - recovery
+                    if pending[base] and all(
+                        not pending[dep] or dep in selected or dep in recovery
+                        for dep in graph[base])}
+        if not eligible:
+            return recovery
+        recovery.update(eligible)
+
+
+def publication_state(files, assets, indexed):
+    """Return whether publication is pending and all signed assets exist."""
+    signed = all({file, file + ".sig"} <= assets for file in files)
+    return not signed or any(file not in indexed for file in files), signed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", required=True)
@@ -94,11 +165,10 @@ def main():
     if args.snapshot_only:
         return
     recipes, catalog, owners, graph = catalog_for(args.profile)
-    pending = {}
+    pending, signed = {}, {}
     for base, recipe in recipes.items():
-        pending[base] = any(
-            file not in indexed or not {file, file + ".sig"} <= assets
-            for file in (filename(m, profile) for m in outputs(recipe).values()))
+        files = [filename(m, profile) for m in outputs(recipe).values()]
+        pending[base], signed[base] = publication_state(files, assets, indexed)
     requested = set()
     if args.package.strip():
         for name in args.package.replace(",", " ").split():
@@ -118,34 +188,38 @@ def main():
                              if p.startswith("packages/") and p.split("/")[1] in recipes)
     else:
         requested.update(recipes)
-    selected = set()
-    active = set()
-    def visit(base):
-        if base in active:
-            raise ValueError("recipe dependency cycle: " + base)
-        if base in selected or not pending[base]:
-            return
-        active.add(base)
-        for dep in graph[base]:
-            visit(dep)
-        active.remove(base)
-        selected.add(base)
-    for base in requested:
-        visit(base)
-    if not args.package and args.before:
-        again = True
-        while again:
-            size = len(selected)
-            for base, deps in graph.items():
-                if pending[base] and set(deps) & selected:
-                    visit(base)
-            again = len(selected) != size
+    selected = build_selection(pending, graph, requested,
+                               not args.package and bool(args.before))
     keys = {base: key_for(base, args.profile, graph) for base in selected}
+    recovery = set()
+    # Explicit named dispatches retain their requested scope.
+    if not args.package.strip():
+        remaining = {base for base in recipes if pending[base] and base not in selected}
+        recoverable = {base for base in remaining if signed[base]}
+        unresolved = remaining - recoverable
+        if unresolved:
+            caches = package_caches(args.profile)
+            for base in sorted(unresolved):
+                key = key_for(base, args.profile, graph)
+                if cache_key(args.profile, base, key) in caches:
+                    recoverable.add(base)
+                    keys[base] = key
+        recovery = recovery_selection(pending, graph, selected, recoverable)
+        for base in recovery:
+            if base not in keys:
+                keys[base] = key_for(base, args.profile, graph)
+        for base in recoverable - recovery:
+            keys.pop(base, None)
+        print("Publication recovery:", ", ".join(sorted(recovery)) or "(none)")
+        print("Deferred recovery:", ", ".join(sorted(recoverable - recovery)) or "(none)")
+    selected.update(recovery)
     print("Selected:", ", ".join(sorted(selected)) or "(none)")
     print("Already published:", ", ".join(sorted(b for b in requested if not pending[b])) or "(none)")
     with open(os.environ["GITHUB_OUTPUT"], "a") as f:
         f.write("selected=" + json.dumps({b: b in selected for b in recipes}, separators=(",", ":")) + "\n")
         f.write("keys=" + json.dumps(keys, separators=(",", ":")) + "\n")
+        f.write("recovery=" + json.dumps({b: b in recovery for b in recipes},
+                                         separators=(",", ":")) + "\n")
 
 if __name__ == "__main__":
     main()
