@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libandroid-spawn",
+  "build_keys": [
+    "8bdc3d595a8957c71630d29d313f8622a333cddbd37f3d42e6ed4c89bff20028"
+  ]
+}
