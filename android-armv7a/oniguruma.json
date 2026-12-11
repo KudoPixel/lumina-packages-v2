@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "oniguruma",
+  "build_keys": [
+    "01113425784bb45b168503e4c736aba153756d5cd5bd3c42849908f33e6b7839"
+  ]
+}
