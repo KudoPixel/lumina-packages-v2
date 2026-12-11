@@ -40,6 +40,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
         run: python3 website/generate.py --output "${RUNNER_TEMP}/lumina-site" --base-url "$PAGES_URL"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -5,7 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }}</title>
   <meta name="description" content="{{ description }}">
-  {% if index %}<link rel="canonical" href="{{ canonical }}">{% else %}<meta name="robots" content="noindex">{% endif %}
+  {% if index %}
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lumina Packages">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ title }}">
+  <meta name="twitter:description" content="{{ description }}">
+  <script type="application/ld+json">{{ structured_data }}</script>
+  {% else %}<meta name="robots" content="noindex">{% endif %}
+  {% if section == 'home' %}
+  {% for name, value in verification.items() %}<meta name="{{ name }}" content="{{ value }}">
+  {% endfor %}
+  {% endif %}
+  <link rel="icon" type="image/svg+xml" href="{{ url('assets/favicon.svg') }}">
   <link rel="stylesheet" href="{{ url('assets/site.css') }}">
   <script src="{{ url('assets/site.js') }}" defer></script>
 </head>

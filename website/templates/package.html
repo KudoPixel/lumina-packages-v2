@@ -17,6 +17,7 @@
 <section class="detail-section">
   <h2>Details</h2>
   <dl class="metadata">
+    <dt>Platform</dt><dd>Android (Bionic)</dd>
     <dt>Architecture</dt><dd>{{ package.architecture }}</dd>
     {% if package.base != package.name %}<dt>Package base</dt><dd>{{ package.base }}</dd>{% endif %}
     <dt>License</dt><dd>{{ package.licenses|join(', ') or '—' }}</dd>

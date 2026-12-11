@@ -8,6 +8,7 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, urlsplit
+from markupsafe import Markup
 from xml.etree import ElementTree
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -38,7 +39,7 @@ def safe_url(value):
     return value if parsed.scheme in ("https", "http") and parsed.netloc else ""
 
 
-def generate(packages, output, base_url, repo):
+def generate(packages, output, base_url, repo, verification=None):
     base_url = base_url.rstrip("/") + "/"
     parsed = urlsplit(base_url)
     if parsed.scheme != "https" or not parsed.netloc or parsed.query or parsed.fragment:
@@ -59,19 +60,33 @@ def generate(packages, output, base_url, repo):
         return prefix + "/" + path.lstrip("/")
 
     repository_url = "https://github.com/" + repo
-    environment.globals.update(url=url, repository_url=repository_url)
+    environment.globals.update(url=url, repository_url=repository_url,
+                               verification=verification or {})
     routes = []
 
-    def page(template, path, title, description, section="", index=True, **context):
+    def page(template, path, title, description, section="", index=True,
+             structured=None, **context):
         target = output / path
         target.parent.mkdir(parents=True, exist_ok=True)
         relative = path.removesuffix("index.html") if path.endswith("index.html") else path
         canonical = base_url + "/".join(quote(part, safe="") for part in relative.split("/"))
         if index:
             routes.append(canonical)
+        data = None
+        if index:
+            graph = [{"@type": "WebPage", "@id": canonical + "#webpage",
+                      "url": canonical, "name": title, "description": description,
+                      "isPartOf": {"@id": base_url + "#website"}}]
+            if structured:
+                graph.extend(structured(canonical))
+            # JSON in a script element must not be able to close that element.
+            data = Markup(json.dumps({"@context": "https://schema.org", "@graph": graph},
+                                     ensure_ascii=True, separators=(",", ":"))
+                          .replace("<", "\\u003c").replace(">", "\\u003e")
+                          .replace("&", "\\u0026"))
         target.write_text(environment.get_template(template).render(
             title=title, description=description, canonical=canonical, section=section,
-            index=index, **context), encoding="utf-8")
+            index=index, structured_data=data, **context), encoding="utf-8")
 
     by_identity = {(p["repository_architecture"], p["name"]): p for p in packages}
     for package in packages:
@@ -96,19 +111,54 @@ def generate(packages, output, base_url, repo):
 
     environment.globals["dependency_path"] = dependency_path
     architectures = sorted({p["repository_architecture"] for p in packages})
-    page("home.html", "index.html", "Lumina Packages",
-         "Native software packages for Android.", "home", architectures=architectures)
-    page("packages.html", "packages/index.html", "Packages — Lumina",
-         "Browse native Android packages in the Lumina repository.",
+    home_description = ("Native tools and libraries for Android (Bionic). "
+                        "Browse Pacman-compatible packages, dependencies and signed downloads "
+                        "for application-owned installations.")
+
+    def website_data(canonical):
+        return [{"@type": "WebSite", "@id": base_url + "#website",
+                 "name": "Lumina Packages", "url": base_url,
+                 "description": home_description}]
+
+    def breadcrumbs(items):
+        return {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": name, "item": address}
+            for i, (name, address) in enumerate(items, 1)]}
+
+    page("home.html", "index.html", "Lumina Packages | Native Android Software",
+         home_description, "home", structured=website_data, architectures=architectures)
+    page("packages.html", "packages/index.html", "Native Android Packages | Lumina",
+         "Browse native Android (Bionic) tools and libraries, package versions, dependencies and signed downloads.",
          "packages", packages=packages, architectures=architectures)
     for package in packages:
         arch, name = package["repository_architecture"], package["name"]
         folder = f"packages/{arch}/{name}/"
         api = f"api/v1/packages/{arch}/{name}.json"
-        page("package.html", folder + "index.html", f"{name} — Lumina Packages",
-             package["description"], "packages", package=package)
-        page("files.html", folder + "files/index.html", f"{name} — Package files — Lumina",
-             f"Files installed by {name} {package['version']}.", "packages", package=package)
+        package_url = base_url + package["path"]
+        package_description = " ".join(filter(None, (
+            package["description"].strip(),
+            f"Native Android (Bionic) package for {arch}, version {package['version']}.",
+            "Dependencies, file list and signed download."
+        )))
+        package_breadcrumbs = [("Packages", base_url + "packages/"), (name, package_url)]
+
+        def package_data(canonical):
+            return [breadcrumbs(package_breadcrumbs),
+                    {"@type": "CreativeWork", "@id": canonical + "#package",
+                     "name": name, "version": package["version"],
+                     "description": package["description"], "url": canonical,
+                     "mainEntityOfPage": {"@id": canonical + "#webpage"}}]
+
+        def file_data(canonical):
+            return [breadcrumbs(package_breadcrumbs + [("Files", canonical)])]
+
+        page("package.html", folder + "index.html",
+             f"{name} for Android ({arch}) | Lumina Packages",
+             package_description, "packages", structured=package_data, package=package)
+        page("files.html", folder + "files/index.html",
+             f"{name} Android package files ({arch}) | Lumina",
+             f"Files installed by {name} {package['version']} on Android ({arch}).",
+             "packages", structured=file_data, package=package)
         (output / folder / "files/list.txt").write_text(
             "".join(path + "\n" for path in package["files"]), encoding="utf-8")
         write_json(output / api, {k: v for k, v in package.items() if k != "files"})
@@ -125,8 +175,9 @@ def generate(packages, output, base_url, repo):
         ElementTree.SubElement(ElementTree.SubElement(sitemap, "url"), "loc").text = route
     ElementTree.ElementTree(sitemap).write(output / "sitemap.xml", encoding="utf-8",
                                             xml_declaration=True)
-    (output / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: " +
-                                       base_url + "sitemap.xml\n", encoding="utf-8")
+    if not prefix:
+        (output / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: " +
+                                           base_url + "sitemap.xml\n", encoding="utf-8")
     (output / ".nojekyll").touch()
 
 
@@ -142,7 +193,11 @@ def main():
     if not architectures:
         raise ValueError("No repository architectures")
     packages = [p for arch in architectures for p in read_repository(repo, arch, fingerprint)]
-    generate(packages, args.output, args.base_url, repo)
+    verification = {key: value for key, value in (
+        ("google-site-verification", os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()),
+        ("msvalidate.01", os.environ.get("BING_SITE_VERIFICATION", "").strip())
+    ) if value}
+    generate(packages, args.output, args.base_url, repo, verification)
 
 
 if __name__ == "__main__":
