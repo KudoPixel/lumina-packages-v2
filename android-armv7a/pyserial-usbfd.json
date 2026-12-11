@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "pyserial-usbfd",
+  "build_keys": [
+    "184ef58806b90f82cd81b5b0887f86e9895b487db102507bf7e62f9375e21d02"
+  ]
+}
