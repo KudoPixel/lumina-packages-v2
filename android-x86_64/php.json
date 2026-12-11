@@ -3,6 +3,7 @@
   "profile": "android-x86_64",
   "recipe": "php",
   "build_keys": [
+    "24392f67b4d2ea9446d710ad4ee66a5caf2a08ec04f87e6d382cab3762f5e5d1",
     "f6aef31a2a40454fa4012640a3a69bace6284700eef42250842070202f876ca0"
   ]
 }
