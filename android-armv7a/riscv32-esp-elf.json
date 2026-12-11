@@ -3,6 +3,7 @@
   "profile": "android-armv7a",
   "recipe": "riscv32-esp-elf",
   "build_keys": [
+    "6d29cabb3917e918301bf981c5bc2e842e46deb46c48869ce5e55116f6c48b23",
     "807a66f5031da75701e16f8b95150055b9650ce7652e39dd101c4a50745413a9"
   ]
 }
