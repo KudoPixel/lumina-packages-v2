@@ -68,6 +68,8 @@ jobs:
           test -n "$version"
           echo "IMAGE_REVISION=$revision" >> "$GITHUB_ENV"
           echo "EMULATOR_REVISION=$version" >> "$GITHUB_ENV"
+          cpu=$(awk '/^$/{exit} /^(vendor_id|cpu family|model[ \t]*:|flags)/ {print}' /proc/cpuinfo | sha256sum | cut -d' ' -f1)
+          echo "AVD_CPU=$cpu" >> "$GITHUB_ENV"
       - name: Save Android SDK
         if: steps.sdk-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -77,21 +79,48 @@ jobs:
       - name: Plan validation
         id: plan
         run: python3 validation/validate.py plan
+      - name: Restore validation APK
+        if: steps.plan.outputs.pending == 'true'
+        id: apk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.VALIDATION_DIR }}/host.apk
+          key: validation-apk-v1-ubuntu-24.04-${{ hashFiles('validation/app/**') }}
+      - name: Build validation APK
+        if: steps.plan.outputs.pending == 'true' && steps.apk-cache.outputs.cache-hit != 'true'
+        run: bash validation/app/build.sh
+      - name: Save validation APK
+        if: steps.plan.outputs.pending == 'true' && steps.apk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.VALIDATION_DIR }}/host.apk
+          key: ${{ steps.apk-cache.outputs.cache-primary-key }}
       - name: Restore Android virtual device
         if: steps.plan.outputs.pending == 'true'
         id: avd-cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ env.ANDROID_AVD_HOME }}
-          key: android-avd-v1-ubuntu-24.04-x86_64-api28-google-apis-${{ env.IMAGE_REVISION }}-${{ env.EMULATOR_REVISION }}-${{ hashFiles('validation/emulator.sh') }}
+          key: android-avd-v2-ubuntu-24.04-x86_64-api28-google-apis-${{ env.IMAGE_REVISION }}-${{ env.EMULATOR_REVISION }}-${{ env.AVD_CPU }}-${{ hashFiles('validation/emulator.sh', '.github/workflows/validation.yml') }}
       - name: Prepare Android host
         if: steps.plan.outputs.pending == 'true'
         run: |
           sudo chmod a+rw /dev/kvm
-          command -v zstd >/dev/null || sudo apt-get install -y zstd
       - name: Create Android virtual device
         if: steps.plan.outputs.pending == 'true' && steps.avd-cache.outputs.cache-hit != 'true'
-        run: echo no | avdmanager create avd --force --name lumina-validation --package "$IMAGE" --path "$ANDROID_AVD_HOME/lumina-validation.avd"
+        run: |
+          echo no | avdmanager create avd --force --name lumina-validation --package "$IMAGE" --path "$ANDROID_AVD_HOME/lumina-validation.avd"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          path = Path(os.environ["ANDROID_AVD_HOME"]) / "lumina-validation.avd/config.ini"
+          settings = {"hw.cpu.ncore": "2", "hw.ramSize": "1536",
+                      "disk.dataPartition.size": "4G", "hw.gpu.enabled": "yes",
+                      "hw.gpu.mode": "swiftshader_indirect"}
+          lines = [line for line in path.read_text().splitlines()
+                   if line.split("=", 1)[0].strip() not in settings]
+          path.write_text("\n".join(lines + [f"{k}={v}" for k, v in settings.items()]) + "\n")
+          PY
       - name: Initialize clean Quick Boot snapshot
         if: steps.plan.outputs.pending == 'true' && steps.avd-cache.outputs.cache-hit != 'true'
         id: snapshot

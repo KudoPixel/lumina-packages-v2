@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Validate signed, published Android packages in isolated installation roots."""
+import base64
 import datetime
 import hashlib
 import json
 import os
 from pathlib import Path
-import shlex
 import subprocess
 import sys
 import tempfile
@@ -18,7 +18,7 @@ from release_io import download_asset, list_assets, release_by_tag
 
 ARCH = "x86_64"
 REF = "refs/heads/validation-state"
-REMOTE = "/data/local/tmp/lv"
+APP = "org.lumina.validation"
 IDENTITY = ("-c", "user.name=lumina-ci", "-c", "user.email=lumina-ci@users.noreply.github.com")
 
 
@@ -93,6 +93,7 @@ def plan(directory):
         "runner": sha256(Path(__file__)),
         "workflow": sha256(ROOT / ".github/workflows/validation.yml"),
         "emulator_launcher": sha256(ROOT / "validation/emulator.sh"),
+        "application": {p.name: sha256(p) for p in sorted((ROOT / "validation/app").iterdir()) if p.is_file()},
         "repository_reader": sha256(ROOT / "website/repository.py"),
         "release_reader": sha256(ROOT / "scripts/release_io.py"),
         "dependency_resolver": sha256(ROOT / "scripts/recipes.py"),
@@ -100,17 +101,18 @@ def plan(directory):
     baseline = sorted(closure(["pacman"], catalog))
     head = state_head()
     pending = {}
-    for name, commands in sorted(definitions.items()):
+    for name, definition in sorted(definitions.items()):
+        commands = definition["commands"]
         if not NAME.fullmatch(name):
             raise ValueError("Invalid test package name: " + name)
         if name not in catalog:
             print("Not published:", name)
             continue
-        dependencies = sorted(closure([name], catalog))
+        dependencies = sorted(closure([name, *definition.get("packages", [])], catalog))
         installed = sorted(set(baseline) | set(dependencies))
         identity = {"architecture": ARCH, "package": name, "environment": environment,
                     "packages": {p: catalog[p]["sha256"] for p in installed},
-                    "commands": commands}
+                    "definition": definition}
         key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
         previous = read_state(head, name)
         if previous.get("key") == key and previous.get("status") == "passed":
@@ -136,7 +138,16 @@ def plan(directory):
                 expected = next(p["sha256"] for p in catalog.values() if p["filename"] == filename)
                 if sha256(path) != expected:
                     raise ValueError("Package differs from signed index: " + filename)
+        def download_spec(name):
+            return {"name": name, "url": assets[name]["browser_download_url"],
+                    "size": (store / name).stat().st_size, "sha256": sha256(store / name)}
+
+        for entry in pending.values():
+            entry["files"] = [{"archive": download_spec(name),
+                               "signature": download_spec(name + ".sig")}
+                              for name in entry["files"]]
         (directory / "plan.json").write_text(json.dumps({
+            "bootstrap": download_spec("lumina-bootstrap.tar.zst"),
             "baseline": {p: catalog[p]["version"] for p in baseline},
             "pending": pending,
         }, indent=2))
@@ -146,86 +157,44 @@ def plan(directory):
 
 
 def adb(*args, timeout=180):
-    return subprocess.run(["adb", *map(str, args)], timeout=timeout, check=True,
-                          capture_output=True, text=True).stdout
+    result = subprocess.run(["adb", *map(str, args)], timeout=timeout, check=True,
+                            capture_output=True, text=True)
+    return result.stdout
 
 
-def shell(command, timeout=120):
-    return adb("shell", "-T", command, timeout=timeout)
+def shell(*args, timeout=120):
+    return adb("shell", "-T", *args, timeout=timeout)
 
 
-def remote(command, timeout=120):
-    marker = "__LUMINA_EXIT__"
-    result = subprocess.run(
-        ["adb", "shell", "-T", command + "; rc=$?; printf '\\n" + marker + "%s\\n' \"$rc\""],
-        timeout=timeout, check=True, capture_output=True, text=True)
-    stdout, separator, code = result.stdout.rpartition("\n" + marker)
-    if not separator or not code.strip().isdigit():
-        raise RuntimeError("Missing guest exit status")
-    return int(code.strip()), stdout.strip(), result.stderr.strip()
-
-
-def checked(command, timeout=120):
-    code, stdout, stderr = remote(command, timeout)
-    if code:
-        raise RuntimeError(f"Guest command failed ({code}): {stdout}\n{stderr}")
-    return stdout
-
-
-def installed_packages(env, pacman):
-    return dict(line.split(None, 1) for line in checked(env + pacman + " -Q").splitlines())
-
-
-def validate(name, entry, baseline):
-    case = REMOTE + "/" + name
-    prefix = case + "/prefix"
-    quote = shlex.quote
-    checked("mkdir -p " + quote(prefix) + " " + quote(case + "/home") + " " + quote(case + "/tmp"))
-    checked("tar --no-same-owner -xf " + REMOTE + "/bootstrap.tar -C " + quote(prefix))
-    env = ("export PATH=" + quote(prefix + "/bin:/system/bin") +
-           " HOME=" + quote(case + "/home") + " TMPDIR=" + quote(case + "/tmp") +
-           " LUMINA_ROOT=" + quote(prefix) + "; cd " + quote(case + "/home") + " || exit 1; ")
-    pacman = quote(prefix + "/bin/pacman")
-    if installed_packages(env, pacman) != baseline:
-        raise RuntimeError("Bootstrap packages differ from signed repository snapshot")
-    if entry["files"]:
-        checked("sed -i 's/^LocalFileSigLevel = Optional$/LocalFileSigLevel = Required/' " +
-                quote(prefix + "/etc/pacman.conf"))
-        command = env + pacman + " -U --noconfirm " + " ".join(
-            quote(REMOTE + "/packages/" + f) for f in entry["files"])
-        code, output, stderr = remote(command, 240)
-        if code:
-            return "failed", "Installation failed: " + output + "\n" + stderr
-    if installed_packages(env, pacman) != entry["installed"]:
-        return "failed", "Installed packages differ from the declared closure"
-    for test in entry["commands"]:
-        binary, *args = test["command"]
-        command = env + shlex.join([prefix + "/bin/" + binary, *args])
-        code, output, stderr = remote(command, test.get("timeout", 60))
-        print(f"{name}: {binary}: exit={code}\n{output}\n{stderr}", flush=True)
-        if code != test.get("exit_code", 0) or output != test.get("stdout", output):
-            return "failed", f"{binary}: exit={code}, stdout={output}, stderr={stderr}"
-    return "passed", ""
+def validate(entry, plan_data):
+    if shell("pm", "clear", APP).strip() != "Success":
+        raise RuntimeError("Cannot clear validation application data")
+    request = {**entry, "bootstrap": plan_data["bootstrap"], "baseline": plan_data["baseline"]}
+    encoded = base64.b64encode(json.dumps(request).encode()).decode("ascii")
+    output = shell("am", "instrument", "-w", "-r", "-e", "request", encoded,
+                   APP + "/.Runner", timeout=900)
+    payloads = [line.split("=", 1)[1] for line in output.splitlines()
+                if line.startswith("INSTRUMENTATION_RESULT: payload=")]
+    if len(payloads) != 1:
+        raise RuntimeError("Invalid instrumentation result:\n" + output)
+    result = json.loads(base64.b64decode(payloads[0], validate=True))
+    if result["status"] not in ("passed", "failed", "error"):
+        raise ValueError("Invalid validation status")
+    return result["status"], result["detail"]
 
 
 def run(directory):
     plan_data = json.loads((directory / "plan.json").read_text())
-    if shell("getprop ro.product.cpu.abi").strip() != ARCH or shell("getprop ro.build.version.sdk").strip() != "28":
+    if shell("getprop", "ro.product.cpu.abi").strip() != ARCH or shell("getprop", "ro.build.version.sdk").strip() != "28":
         raise RuntimeError("Unexpected Android target")
-    if shell("id -u").strip() == "0":
-        raise RuntimeError("Validation requires an unprivileged Android shell")
-    checked("mkdir -p " + REMOTE + "/packages")
-    store = directory / "packages"
-    bootstrap = directory / "bootstrap.tar"
-    subprocess.run(["zstd", "-d", "-f", str(store / "lumina-bootstrap.tar.zst"),
-                    "-o", str(bootstrap)], check=True)
-    adb("push", bootstrap, REMOTE + "/bootstrap.tar")
-    for path in sorted(store.glob("*.pkg.tar.zst*")):
-        adb("push", path, REMOTE + "/packages/" + path.name)
+    print(adb("install", "-r", "-t", directory / "host.apk"), flush=True)
+    uid = int(shell("run-as", APP, "id", "-u").strip())
+    if uid < 10000:
+        raise RuntimeError("Validation requires an Android application UID")
     results = {}
     for name, entry in plan_data["pending"].items():
         try:
-            status, detail = validate(name, entry, plan_data["baseline"])
+            status, detail = validate(entry, plan_data)
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             status, detail = "error", str(exc)
             if isinstance(exc, subprocess.CalledProcessError):
@@ -236,11 +205,8 @@ def run(directory):
                          "checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                          "detail": detail[-4000:]}
         print(f"{name}: {status} {detail}", flush=True)
-        try:
-            checked("rm -rf " + shlex.quote(REMOTE + "/" + name))
-        except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
-            print("Cleanup failed:", exc, flush=True)
     save_state(results)
+    shell("pm", "clear", APP)
     if any(r["status"] != "passed" for r in results.values()):
         raise SystemExit(1)
 
