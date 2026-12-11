@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "name": "pyserial-usbfd",
+  "version": "0.1.0",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "pySerial transport for open USB device descriptors",
+  "url": "https://github.com/KudoPixel/lumina-packages-v2",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "python",
+    "esp-idf-python",
+    "libusbserial"
+  ],
+  "build_dependencies": [
+    "python",
+    "esp-idf-python",
+    "libusbserial",
+    "esptool"
+  ],
+  "outputs": [
+    "pyserial-usbfd",
+    {
+      "name": "esptool-usbfd",
+      "description": "Espressif flasher USB descriptor integration",
+      "dependencies": [
+        "esptool",
+        "pyserial-usbfd"
+      ]
+    }
+  ],
+  "sources": []
+}

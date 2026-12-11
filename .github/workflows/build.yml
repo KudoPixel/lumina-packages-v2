@@ -321,6 +321,30 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libsm'] }}
     secrets: inherit
+  recipe_libusb:
+    name: libusb
+    needs: [plan]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libusb'] }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libusb
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libusb'] }}
+    secrets: inherit
+  recipe_libusbserial:
+    name: libusbserial
+    needs: [plan, recipe_libusb]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['libusbserial'] && (!fromJSON(needs.plan.outputs.selected)['libusb'] || needs.recipe_libusb.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libusbserial
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['libusbserial'] }}
+    secrets: inherit
   recipe_libuuid:
     name: libuuid
     needs: [plan]
@@ -680,6 +704,18 @@ jobs:
       recipe: postgresql
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['postgresql'] }}
+    secrets: inherit
+  recipe_pyserial_usbfd:
+    name: pyserial-usbfd
+    needs: [plan, recipe_android_sysroot, recipe_bzip2, recipe_esp_idf_python, recipe_libexpat, recipe_libffi, recipe_libusb, recipe_libusbserial, recipe_pacman, recipe_python, recipe_python_pip, recipe_sqlite, recipe_xz]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.selected)['pyserial-usbfd'] && (!fromJSON(needs.plan.outputs.selected)['android-sysroot'] || needs.recipe_android_sysroot.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['bzip2'] || needs.recipe_bzip2.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['esp-idf-python'] || needs.recipe_esp_idf_python.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libexpat'] || needs.recipe_libexpat.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libffi'] || needs.recipe_libffi.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libusb'] || needs.recipe_libusb.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['libusbserial'] || needs.recipe_libusbserial.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['pacman'] || needs.recipe_pacman.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['python'] || needs.recipe_python.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['python-pip'] || needs.recipe_python_pip.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['sqlite'] || needs.recipe_sqlite.result == 'success') && (!fromJSON(needs.plan.outputs.selected)['xz'] || needs.recipe_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: pyserial-usbfd
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan.outputs.keys)['pyserial-usbfd'] }}
     secrets: inherit
   recipe_python:
     name: python

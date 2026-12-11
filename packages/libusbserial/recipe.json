@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "libusbserial",
+  "version": "0.1.0",
+  "pkgrel": 1,
+  "profile": "android-aarch64",
+  "adapter": "custom",
+  "description": "Native USB serial transport over an open device descriptor",
+  "url": "https://github.com/KudoPixel/lumina-packages-v2",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "libusb"
+  ],
+  "build_dependencies": [
+    "libusb"
+  ],
+  "outputs": [
+    "libusbserial"
+  ],
+  "sources": []
+}
