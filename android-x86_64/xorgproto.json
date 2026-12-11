@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "xorgproto",
+  "build_keys": [
+    "74d992fe6a7c7606a869b800e50983ae95e9bf265cba59a097080abf5551c31c"
+  ]
+}
