@@ -3,9 +3,9 @@
   "architecture": "x86_64",
   "package": "libgpg-error",
   "version": "1.61-2",
-  "key": "ba51a8a791bc8bbed1f9029d9b56b5d62631e371f9f7e6dc22dfdba635e6e05b",
+  "key": "8869c540128ae5afe72524da3a5d25e09051d9df876e422d77eaf42b6f04dfe8",
   "status": "passed",
-  "run_id": "48813846903",
-  "checked_at": "2026-12-11T15:32:25.332559+00:00",
+  "run_id": "48827726232",
+  "checked_at": "2026-12-11T16:51:21.198523+00:00",
   "detail": "uid=10086 prefix=/data/user/0/org.lumina.validation/files/p\n[pacman, -Q] exit=0\nca-certificates 2026.12-2\ngnupg 2.5.25-2\ngpgme 2.3.1-2\nlibalpm 16.0.0-2\nlibarchive 3.8.11-2\nlibassuan 3.0.2-2\nlibcurl 8.24.0-2\nlibgcrypt 1.12.5-2\nlibgpg-error 1.61-2\nlibksba 1.9.2-2\nlibnpth 1.8-2\nopenssl 3.6.5-2\npacman 7.1.0-8\nzlib 1.4-2\nzstd 1.6.0-2\ngpg: keybox '/data/data/org.lumina.validation/files/p/etc/pacman.d/gnupg/pubring.gpg' created\ngpg: /data/data/org.lumina.validation/files/p/etc/pacman.d/gnupg/trustdb.gpg: trustdb created\ngpg: key E45664A16035783B: public key \"Lumina Package Signing\" imported\ngpg: Total number processed: 1\ngpg:               imported: 1\ngpg: inserting ownertrust of 6\nwarning: database file for 'lumina' does not exist (use '-Sy' to download)\n[pacman, -Q] exit=0\nca-certificates 2026.12-2\ngnupg 2.5.25-2\ngpgme 2.3.1-2\nlibalpm 16.0.0-2\nlibarchive 3.8.11-2\nlibassuan 3.0.2-2\nlibcurl 8.24.0-2\nlibgcrypt 1.12.5-2\nlibgpg-error 1.61-2\nlibksba 1.9.2-2\nlibnpth 1.8-2\nopenssl 3.6.5-2\npacman 7.1.0-8\nzlib 1.4-2\nzstd 1.6.0-2\nwarning: database file for 'lumina' does not exist (use '-Sy' to download)\nlibrary: lib/libgpg-error.so OK\n"
 }
