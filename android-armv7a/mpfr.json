@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "mpfr",
+  "build_keys": [
+    "2a839f56cf138aceeb80120a5130eef88de9f26cda0cd66dc7bad54fbfa96f83"
+  ]
+}
