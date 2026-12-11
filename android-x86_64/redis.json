@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "redis",
+  "build_keys": [
+    "19459e7054db6c4371506a8247a3e3e9eb95214d911e17c9effc906067d69726"
+  ]
+}
