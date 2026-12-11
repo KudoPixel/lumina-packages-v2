@@ -3,6 +3,7 @@
   "profile": "android-armv7a",
   "recipe": "mpfr",
   "build_keys": [
-    "2a839f56cf138aceeb80120a5130eef88de9f26cda0cd66dc7bad54fbfa96f83"
+    "2a839f56cf138aceeb80120a5130eef88de9f26cda0cd66dc7bad54fbfa96f83",
+    "3db01d21e6ebd1fa8a8830a27749fa6fe992d2aebc247a39e462b55ca964329c"
   ]
 }
