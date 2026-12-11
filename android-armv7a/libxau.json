@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libxau",
+  "build_keys": [
+    "431107e7e26760dd25295812932534a2db47d6c7879dc1c79adad43cd8c8399c"
+  ]
+}
