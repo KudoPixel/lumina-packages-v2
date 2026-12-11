@@ -60,3 +60,11 @@ The website is generated from the signed Pacman indexes in each published archit
 Website source resides in `website/`. Its independent workflow runs after completion of the package build workflow, on website changes, on manual dispatch and daily reconciliation. The site is regenerated in full and deployed as a GitHub Pages artifact. Package build and publication jobs have no dependency on the catalog.
 
 The public read-only API uses `api/v1/search-index.json` for discovery and `api/v1/packages/{architecture}/{name}.json` for exact package lookup. Returned paths are relative to the site root. Package metadata, HTML pages and file lists are generated from the same snapshot. The API reference defines the public response fields.
+
+## Runtime validation
+
+The independent validation workflow reads the signed x86_64 repository snapshot after package workflow completion, on validation input changes and on manual dispatch. Smoke tests are defined by output package in `validation/smoke.json` as command argument arrays with expected exit codes (default zero), optional exact trimmed stdout and timeouts (default 60 seconds).
+
+Validation uses one hardware-accelerated Android API 28 x86_64 emulator. Each test starts from a fresh signed bootstrap installation and installs its declared runtime dependency closure with native Pacman using verified local archives. Commands execute as the unprivileged Android shell in a separate installation root and working directory.
+
+The independent `validation-state` branch stores the latest result per architecture and package. The validation key covers the tested package, installed dependency and bootstrap package digests, test definition and execution environment. Matching successful results are skipped; failed, missing or changed results are selected for validation. Infrastructure errors are recorded separately from package failures. Validation does not modify package archives, release indexes or build receipts.

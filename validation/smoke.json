@@ -1,0 +1,61 @@
+{
+  "pacman": [
+    {
+      "command": [
+        "pacman",
+        "-Qq",
+        "pacman"
+      ],
+      "stdout": "pacman"
+    }
+  ],
+  "git": [
+    {
+      "command": [
+        "git",
+        "init",
+        "--quiet",
+        "."
+      ],
+      "stdout": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "--is-inside-work-tree"
+      ],
+      "stdout": "true"
+    }
+  ],
+  "sqlite": [
+    {
+      "command": [
+        "sqlite3",
+        ":memory:",
+        "CREATE TABLE t(n INTEGER); INSERT INTO t VALUES (21); SELECT n*2 FROM t;"
+      ],
+      "stdout": "42"
+    }
+  ],
+  "python": [
+    {
+      "command": [
+        "python3",
+        "-c",
+        "import sqlite3, ssl, ctypes; print(sqlite3.connect(':memory:').execute('select 6*7').fetchone()[0])"
+      ],
+      "stdout": "42"
+    }
+  ],
+  "nodejs": [
+    {
+      "command": [
+        "node",
+        "-e",
+        "const crypto = require('node:crypto'); console.log(crypto.createHash('sha256').update('abc').digest('hex'))"
+      ],
+      "stdout": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    }
+  ]
+}

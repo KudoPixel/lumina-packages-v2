@@ -1,0 +1,72 @@
+name: Validate published packages
+on:
+  workflow_run:
+    workflows: ["Build and publish Lumina"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - 'validation/**'
+      - '.github/workflows/validation.yml'
+      - 'website/repository.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lumina-validation-x86_64
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
+      VALIDATION_DIR: ${{ runner.temp }}/lumina-validation
+      IMAGE: system-images;android-28;google_apis;x86_64
+      ANDROID_SERIAL: emulator-5554
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Resolve Android environment
+        run: |
+          set -euo pipefail
+          revision=$(sdkmanager --list --channel=0 | awk -F'|' -v image="$IMAGE" '{ p=$1; gsub(/^[ \t]+|[ \t\r]+$/, "", p); if (p==image) { v=$2; gsub(/^[ \t]+|[ \t\r]+$/, "", v); print v } }' | sort -V | tail -1)
+          test -n "$revision"
+          echo "IMAGE_REVISION=$revision" >> "$GITHUB_ENV"
+          version=$(sed -n 's/^Pkg.Revision *= *//p' "$ANDROID_HOME/emulator/source.properties")
+          test -n "$version"
+          echo "EMULATOR_REVISION=$version" >> "$GITHUB_ENV"
+      - name: Plan validation
+        id: plan
+        run: python3 validation/validate.py plan
+      - name: Install Android system image
+        if: steps.plan.outputs.pending == 'true'
+        run: |
+          set -euo pipefail
+          sdkmanager --install "$IMAGE"
+          revision=$(sed -n 's/^Pkg.Revision *= *//p' "$ANDROID_HOME/system-images/android-28/google_apis/x86_64/source.properties")
+          test "$revision" = "$IMAGE_REVISION"
+          echo no | avdmanager create avd --force --name lumina-validation --package "$IMAGE"
+          sudo chmod a+rw /dev/kvm
+          emulator -accel-check
+          command -v zstd >/dev/null || sudo apt-get install -y zstd
+      - name: Validate in Android
+        if: steps.plan.outputs.pending == 'true'
+        run: |
+          set -euo pipefail
+          emulator -avd lumina-validation -port 5554 -accel on -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -partition-size 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          trap 'adb emu kill >/dev/null 2>&1 || true; kill "$pid" 2>/dev/null || true' EXIT
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          python3 validation/validate.py run
+      - name: Preserve emulator log
+        if: failure() && steps.plan.outputs.pending == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-emulator-log
+          path: ${{ runner.temp }}/emulator.log
+          if-no-files-found: ignore
