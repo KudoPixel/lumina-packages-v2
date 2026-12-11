@@ -121,7 +121,7 @@ def record_success(profile, recipe, key):
 def validate_candidate(profile, recipe, key, directory, assets):
     manifest = json.loads((ROOT / "packages" / recipe / "recipe.json").read_text())
     target = json.loads((ROOT / "profiles" / (profile + ".json")).read_text())
-    expected = {filename(meta, target) for meta in outputs(manifest).values()}
+    expected = {filename(meta, target): meta for meta in outputs(manifest).values()}
     missing = {name for name in expected if not {name, name + ".sig"} <= assets}
     if not missing:
         return False
@@ -142,7 +142,7 @@ def validate_candidate(profile, recipe, key, directory, assets):
         info = json.loads((directory / (name + ".json")).read_text())
         if (actual != digest or info["sha256"] != digest
                 or info["build_key"] != key or info["profile"] != target
-                or info["recipe"]["name"] != recipe):
+                or info["recipe"] != expected[name]):
             raise ValueError("Invalid package candidate: " + name)
     return True
 

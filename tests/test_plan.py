@@ -1,6 +1,7 @@
 """Publication planning invariants."""
 import sys
 import json
+import hashlib
 import subprocess
 import tempfile
 from pathlib import Path
@@ -93,6 +94,38 @@ class ReceiptTests(unittest.TestCase):
                 self.assertEqual(build_state.successful_builds("android-x86_64"), {})
                 self.assertEqual(build_state.git("ls-tree", "-r", "--name-only", latest).splitlines(),
                                  ["android-aarch64/other.json", "android-aarch64/ready.json"])
+
+    def test_split_candidate_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            profile = {"arch": "aarch64"}
+            recipe = {"name": "base", "version": "1", "pkgrel": 1,
+                      "outputs": ["base", {"name": "extra"}]}
+            (root / "profiles").mkdir()
+            (root / "packages/base").mkdir(parents=True)
+            (root / "profiles/android-aarch64.json").write_text(json.dumps(profile))
+            (root / "packages/base/recipe.json").write_text(json.dumps(recipe))
+            dist = root / "dist"
+            dist.mkdir()
+            from recipes import outputs, filename
+            meta = outputs(recipe)["extra"]
+            name = filename(meta, profile)
+            data = b"package contents"
+            digest = hashlib.sha256(data).hexdigest()
+            (dist / name).write_bytes(data)
+            (dist / "SHA256SUMS").write_text(digest + "  " + name + "\n")
+            info = {"recipe": meta, "profile": profile, "build_key": "a" * 64, "sha256": digest}
+            metadata = dist / (name + ".json")
+            metadata.write_text(json.dumps(info))
+            base = filename(outputs(recipe)["base"], profile)
+            assets = {base, base + ".sig"}
+            with patch.object(build_state, "ROOT", root):
+                self.assertTrue(build_state.validate_candidate("android-aarch64", "base",
+                                                               "a" * 64, dist, assets))
+                info["recipe"] = {**meta, "pkgbase": "unrelated"}
+                metadata.write_text(json.dumps(info))
+                with self.assertRaises(ValueError):
+                    build_state.validate_candidate("android-aarch64", "base", "a" * 64, dist, assets)
 
     def test_receipt_identity(self):
         raw = json.dumps({"schema": 1, "profile": "android-aarch64",
