@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "ninja",
+  "build_keys": [
+    "f82adc89df7d8242da7f6e154dbc58388973786f22257cd0822bcb4100a4ed90"
+  ]
+}
