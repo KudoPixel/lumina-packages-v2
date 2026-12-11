@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "pcre2",
+  "build_keys": [
+    "def3b2a8e8beb7dbdb1e0a6a9b5e60f09362172f70fe575f4797c10768216c72"
+  ]
+}
