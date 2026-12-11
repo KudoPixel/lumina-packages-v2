@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "pcre2",
+  "build_keys": [
+    "b213329339d55f2cb59cae0facab352d2d60be85b4352c97f9efe9551e1001ff"
+  ]
+}
