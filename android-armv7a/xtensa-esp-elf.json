@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "xtensa-esp-elf",
+  "build_keys": [
+    "934907cf9ecb44e1312cec912dae80ee750b7c828d9262c08b1bac85e171e652"
+  ]
+}
