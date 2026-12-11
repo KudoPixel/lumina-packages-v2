@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "openjdk-25",
+  "build_keys": [
+    "c800438cede3976c52b288defdf5436d554f4f06dd569ff421120a90bcdf218f"
+  ]
+}
