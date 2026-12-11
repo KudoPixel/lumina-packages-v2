@@ -14,6 +14,9 @@ for name, path in sorted(ports.items()):
     patch.write_text(data)
     run("patch", "-p1", "--batch", "--forward", "-i", patch, cwd=src)
 
+run("patch", "-p1", "--batch", "--forward", "-i",
+    RECIPE_DIR / "readline-standard-strchr.patch", cwd=src)
+
 env = target_env(globals())
 env["PATH"] = str(host / "strings") + ":" + env["PATH"]
 env["CFLAGS"] += " " + env["CPPFLAGS"] + " -Dushort=u_short"

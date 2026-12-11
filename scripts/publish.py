@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 from recipes import depname
-from release_io import download_asset, list_assets, release_by_tag
+from release_io import ATTEMPTS, download_asset, list_assets, release_by_tag
 import re
 import subprocess
 import tempfile
@@ -96,9 +96,42 @@ def sign(path, key):
         data=os.environ.get("GPG_PASSPHRASE", "")+"\n")
     verify(path, key)
 
-def upload(tag, path):
-    # No --clobber: a versioned payload or signature is immutable.
-    gh("release", "upload", tag, path, "--repo", REPO)
+def upload(tag, path, release):
+    # A failed upload may have been accepted by GitHub, or left an empty
+    # starter asset. Reconcile the remote state before retrying.
+    for attempt in range(ATTEMPTS):
+        asset = list_assets(REPO, release).get(path.name)
+        if asset is not None:
+            if asset["state"] == "uploaded":
+                with tempfile.TemporaryDirectory(prefix="lumina-upload-") as tmp:
+                    remote = download_asset(REPO, asset, Path(tmp) / path.name)
+                    if sha(remote) != sha(path):
+                        raise ValueError("immutable asset collision: " + path.name)
+                return
+            if asset["state"] != "starter" or asset["size"] != 0:
+                raise ValueError("unexpected release asset state: " + path.name)
+            # Only an incomplete, empty upload may be removed.
+            gh("api", "--method", "DELETE",
+               f"repos/{REPO}/releases/assets/{asset['id']}")
+        result = subprocess.run(
+            ["gh", "release", "upload", tag, str(path), "--repo", REPO],
+            text=True, stderr=subprocess.PIPE, env=ENV)
+        if result.returncode == 0:
+            return
+        print(result.stderr, end="", flush=True)
+        asset = list_assets(REPO, release).get(path.name)
+        if asset is not None and asset["state"] == "uploaded":
+            with tempfile.TemporaryDirectory(prefix="lumina-upload-") as tmp:
+                remote = download_asset(REPO, asset, Path(tmp) / path.name)
+                if sha(remote) != sha(path):
+                    raise ValueError("immutable asset collision: " + path.name)
+            return
+        if (attempt + 1 == ATTEMPTS or
+                not re.search(r"\bHTTP (?:408|500|502|503|504)\b", result.stderr)):
+            result.check_returncode()
+        delay = min(2 ** attempt, 30)
+        print(f"Release upload retry for {path.name} in {delay}s", flush=True)
+        time.sleep(delay)
 
 def candidates(directory, arch, build_key=None):
     if not (directory / "SHA256SUMS").exists():
@@ -131,7 +164,8 @@ def publish(arch, paths, key, scratch):
            "-f", "name="+tag, "-f", "body=Lumina package repository for "+arch,
            "-F", "draft=false", "-F", "prerelease=false", "-f", "make_latest=false", capture=True)
         release = release_by_tag(REPO, tag, required=True)
-    existing = list_assets(REPO, release)
+    existing = {name: asset for name, asset in list_assets(REPO, release).items()
+                if asset["state"] == "uploaded"}
     # Reuse immutable signed assets if another run already published them.
     paths = [p for p in paths if not {p.name, p.name+".sig"} <= set(existing)]
     needed = {p.name for p in paths} | {p.name+".sig" for p in paths}
@@ -154,9 +188,10 @@ def publish(arch, paths, key, scratch):
     for pkg in paths:
         for asset in (pkg, Path(str(pkg)+".sig")):
             if asset.name not in existing:
-                upload(tag, asset)
+                upload(tag, asset, release)
     for attempt in range(6):
-        listed = list_assets(REPO, release)
+        listed = {name: asset for name, asset in list_assets(REPO, release).items()
+                  if asset["state"] == "uploaded"}
         if needed <= set(listed):
             break
         if attempt == 5:
