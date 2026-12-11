@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "cmake",
+  "build_keys": [
+    "726a717b05c3b7117451851d41bc49edcd9efcd33132715d8c3d354773c3f026"
+  ]
+}
