@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libandroid-execinfo",
+  "build_keys": [
+    "5dbac6941318924e788f248422b6bad36d9a2ca0c5be7b72e629142ec86d2ce7"
+  ]
+}
