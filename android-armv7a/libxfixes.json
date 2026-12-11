@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libxfixes",
+  "build_keys": [
+    "14db4f82b0391ec64fba0e788b1fc44bf4db9ffc0feed66ba84051920bbd6ea2"
+  ]
+}
