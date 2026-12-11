@@ -20,18 +20,19 @@ jobs:
   plan:
     runs-on: ubuntu-24.04
     permissions:
-      contents: read
+      contents: write
       actions: read
     outputs:
       selected: ${{ steps.plan.outputs.selected }}
       keys: ${{ steps.plan.outputs.keys }}
-      recovery: ${{ steps.plan.outputs.recovery }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Verify publication planning
         run: python3 -m unittest discover -s tests -p 'test_plan.py'
+      - name: Initialize build state
+        run: python3 scripts/build_state.py init
       - name: Plan selected packages
         id: plan
         env:
@@ -50,7 +51,6 @@ jobs:
       recipe: alsa-lib
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['alsa-lib'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['alsa-lib'] }}
     secrets: inherit
   recipe_android_sysroot:
     name: android-sysroot
@@ -63,7 +63,6 @@ jobs:
       recipe: android-sysroot
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['android-sysroot'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['android-sysroot'] }}
     secrets: inherit
   recipe_bzip2:
     name: bzip2
@@ -76,7 +75,6 @@ jobs:
       recipe: bzip2
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['bzip2'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['bzip2'] }}
     secrets: inherit
   recipe_cmake:
     name: cmake
@@ -89,7 +87,6 @@ jobs:
       recipe: cmake
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['cmake'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['cmake'] }}
     secrets: inherit
   recipe_composer:
     name: composer
@@ -102,7 +99,6 @@ jobs:
       recipe: composer
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['composer'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['composer'] }}
     secrets: inherit
   recipe_cups:
     name: cups
@@ -115,7 +111,6 @@ jobs:
       recipe: cups
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['cups'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['cups'] }}
     secrets: inherit
   recipe_esp_idf:
     name: esp-idf
@@ -128,7 +123,6 @@ jobs:
       recipe: esp-idf
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['esp-idf'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['esp-idf'] }}
     secrets: inherit
   recipe_esp_idf_python:
     name: esp-idf-python
@@ -141,7 +135,6 @@ jobs:
       recipe: esp-idf-python
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['esp-idf-python'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['esp-idf-python'] }}
     secrets: inherit
   recipe_fontconfig:
     name: fontconfig
@@ -154,7 +147,6 @@ jobs:
       recipe: fontconfig
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['fontconfig'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['fontconfig'] }}
     secrets: inherit
   recipe_freetype:
     name: freetype
@@ -167,7 +159,6 @@ jobs:
       recipe: freetype
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['freetype'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['freetype'] }}
     secrets: inherit
   recipe_git:
     name: git
@@ -180,7 +171,6 @@ jobs:
       recipe: git
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['git'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['git'] }}
     secrets: inherit
   recipe_gmp:
     name: gmp
@@ -193,7 +183,6 @@ jobs:
       recipe: gmp
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['gmp'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['gmp'] }}
     secrets: inherit
   recipe_libandroid_execinfo:
     name: libandroid-execinfo
@@ -206,7 +195,6 @@ jobs:
       recipe: libandroid-execinfo
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libandroid-execinfo'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libandroid-execinfo'] }}
     secrets: inherit
   recipe_libandroid_glob:
     name: libandroid-glob
@@ -219,7 +207,6 @@ jobs:
       recipe: libandroid-glob
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libandroid-glob'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libandroid-glob'] }}
     secrets: inherit
   recipe_libandroid_shmem:
     name: libandroid-shmem
@@ -232,7 +219,6 @@ jobs:
       recipe: libandroid-shmem
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libandroid-shmem'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libandroid-shmem'] }}
     secrets: inherit
   recipe_libandroid_spawn:
     name: libandroid-spawn
@@ -245,7 +231,6 @@ jobs:
       recipe: libandroid-spawn
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libandroid-spawn'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libandroid-spawn'] }}
     secrets: inherit
   recipe_libandroid_sysv_semaphore:
     name: libandroid-sysv-semaphore
@@ -258,7 +243,6 @@ jobs:
       recipe: libandroid-sysv-semaphore
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libandroid-sysv-semaphore'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libandroid-sysv-semaphore'] }}
     secrets: inherit
   recipe_libcrypt:
     name: libcrypt
@@ -271,7 +255,6 @@ jobs:
       recipe: libcrypt
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libcrypt'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libcrypt'] }}
     secrets: inherit
   recipe_libexpat:
     name: libexpat
@@ -284,7 +267,6 @@ jobs:
       recipe: libexpat
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libexpat'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libexpat'] }}
     secrets: inherit
   recipe_libffi:
     name: libffi
@@ -297,7 +279,6 @@ jobs:
       recipe: libffi
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libffi'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libffi'] }}
     secrets: inherit
   recipe_libice:
     name: libice
@@ -310,7 +291,6 @@ jobs:
       recipe: libice
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libice'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libice'] }}
     secrets: inherit
   recipe_libiconv:
     name: libiconv
@@ -323,7 +303,6 @@ jobs:
       recipe: libiconv
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libiconv'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libiconv'] }}
     secrets: inherit
   recipe_libpng:
     name: libpng
@@ -336,7 +315,6 @@ jobs:
       recipe: libpng
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libpng'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libpng'] }}
     secrets: inherit
   recipe_libsm:
     name: libsm
@@ -349,7 +327,6 @@ jobs:
       recipe: libsm
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libsm'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libsm'] }}
     secrets: inherit
   recipe_libusb:
     name: libusb
@@ -362,7 +339,6 @@ jobs:
       recipe: libusb
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libusb'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libusb'] }}
     secrets: inherit
   recipe_libusbserial:
     name: libusbserial
@@ -375,7 +351,6 @@ jobs:
       recipe: libusbserial
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libusbserial'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libusbserial'] }}
     secrets: inherit
   recipe_libuuid:
     name: libuuid
@@ -388,7 +363,6 @@ jobs:
       recipe: libuuid
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libuuid'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libuuid'] }}
     secrets: inherit
   recipe_libx11:
     name: libx11
@@ -401,7 +375,6 @@ jobs:
       recipe: libx11
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libx11'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libx11'] }}
     secrets: inherit
   recipe_libxau:
     name: libxau
@@ -414,7 +387,6 @@ jobs:
       recipe: libxau
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxau'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libxau'] }}
     secrets: inherit
   recipe_libxcb:
     name: libxcb
@@ -427,7 +399,6 @@ jobs:
       recipe: libxcb
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxcb'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libxcb'] }}
     secrets: inherit
   recipe_libxdmcp:
     name: libxdmcp
@@ -440,7 +411,6 @@ jobs:
       recipe: libxdmcp
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxdmcp'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libxdmcp'] }}
     secrets: inherit
   recipe_libxext:
     name: libxext
@@ -453,7 +423,6 @@ jobs:
       recipe: libxext
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxext'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libxext'] }}
     secrets: inherit
   recipe_libxfixes:
     name: libxfixes
@@ -466,7 +435,6 @@ jobs:
       recipe: libxfixes
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxfixes'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libxfixes'] }}
     secrets: inherit
   recipe_libxi:
     name: libxi
@@ -479,7 +447,6 @@ jobs:
       recipe: libxi
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxi'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libxi'] }}
     secrets: inherit
   recipe_libxml2:
     name: libxml2
@@ -492,7 +459,6 @@ jobs:
       recipe: libxml2
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxml2'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libxml2'] }}
     secrets: inherit
   recipe_libxrandr:
     name: libxrandr
@@ -505,7 +471,6 @@ jobs:
       recipe: libxrandr
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxrandr'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libxrandr'] }}
     secrets: inherit
   recipe_libxrender:
     name: libxrender
@@ -518,7 +483,6 @@ jobs:
       recipe: libxrender
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxrender'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libxrender'] }}
     secrets: inherit
   recipe_libxt:
     name: libxt
@@ -531,7 +495,6 @@ jobs:
       recipe: libxt
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxt'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libxt'] }}
     secrets: inherit
   recipe_libxtst:
     name: libxtst
@@ -544,7 +507,6 @@ jobs:
       recipe: libxtst
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libxtst'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libxtst'] }}
     secrets: inherit
   recipe_libzip:
     name: libzip
@@ -557,7 +519,6 @@ jobs:
       recipe: libzip
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['libzip'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['libzip'] }}
     secrets: inherit
   recipe_llvm:
     name: llvm
@@ -570,7 +531,6 @@ jobs:
       recipe: llvm
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['llvm'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['llvm'] }}
     secrets: inherit
   recipe_make:
     name: make
@@ -583,7 +543,6 @@ jobs:
       recipe: make
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['make'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['make'] }}
     secrets: inherit
   recipe_mariadb:
     name: mariadb
@@ -596,7 +555,6 @@ jobs:
       recipe: mariadb
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['mariadb'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['mariadb'] }}
     secrets: inherit
   recipe_mpc:
     name: mpc
@@ -609,7 +567,6 @@ jobs:
       recipe: mpc
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['mpc'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['mpc'] }}
     secrets: inherit
   recipe_mpfr:
     name: mpfr
@@ -622,7 +579,6 @@ jobs:
       recipe: mpfr
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['mpfr'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['mpfr'] }}
     secrets: inherit
   recipe_ncurses:
     name: ncurses
@@ -635,7 +591,6 @@ jobs:
       recipe: ncurses
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['ncurses'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['ncurses'] }}
     secrets: inherit
   recipe_nginx:
     name: nginx
@@ -648,7 +603,6 @@ jobs:
       recipe: nginx
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['nginx'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['nginx'] }}
     secrets: inherit
   recipe_ninja:
     name: ninja
@@ -661,7 +615,6 @@ jobs:
       recipe: ninja
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['ninja'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['ninja'] }}
     secrets: inherit
   recipe_nodejs:
     name: nodejs
@@ -674,7 +627,6 @@ jobs:
       recipe: nodejs
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['nodejs'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['nodejs'] }}
     secrets: inherit
   recipe_oniguruma:
     name: oniguruma
@@ -687,7 +639,6 @@ jobs:
       recipe: oniguruma
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['oniguruma'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['oniguruma'] }}
     secrets: inherit
   recipe_openjdk_25:
     name: openjdk-25
@@ -700,7 +651,6 @@ jobs:
       recipe: openjdk-25
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['openjdk-25'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['openjdk-25'] }}
     secrets: inherit
   recipe_pacman:
     name: pacman
@@ -713,7 +663,6 @@ jobs:
       recipe: pacman
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['pacman'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['pacman'] }}
     secrets: inherit
   recipe_pcre2:
     name: pcre2
@@ -726,7 +675,6 @@ jobs:
       recipe: pcre2
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['pcre2'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['pcre2'] }}
     secrets: inherit
   recipe_php:
     name: php
@@ -739,7 +687,6 @@ jobs:
       recipe: php
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['php'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['php'] }}
     secrets: inherit
   recipe_pkgconf:
     name: pkgconf
@@ -752,7 +699,6 @@ jobs:
       recipe: pkgconf
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['pkgconf'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['pkgconf'] }}
     secrets: inherit
   recipe_postgresql:
     name: postgresql
@@ -765,7 +711,6 @@ jobs:
       recipe: postgresql
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['postgresql'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['postgresql'] }}
     secrets: inherit
   recipe_pyserial_usbfd:
     name: pyserial-usbfd
@@ -778,7 +723,6 @@ jobs:
       recipe: pyserial-usbfd
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['pyserial-usbfd'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['pyserial-usbfd'] }}
     secrets: inherit
   recipe_python:
     name: python
@@ -791,7 +735,6 @@ jobs:
       recipe: python
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['python'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['python'] }}
     secrets: inherit
   recipe_python_pip:
     name: python-pip
@@ -804,7 +747,6 @@ jobs:
       recipe: python-pip
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['python-pip'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['python-pip'] }}
     secrets: inherit
   recipe_redis:
     name: redis
@@ -817,7 +759,6 @@ jobs:
       recipe: redis
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['redis'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['redis'] }}
     secrets: inherit
   recipe_riscv32_esp_elf:
     name: riscv32-esp-elf
@@ -830,7 +771,6 @@ jobs:
       recipe: riscv32-esp-elf
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['riscv32-esp-elf'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['riscv32-esp-elf'] }}
     secrets: inherit
   recipe_sqlite:
     name: sqlite
@@ -843,7 +783,6 @@ jobs:
       recipe: sqlite
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['sqlite'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['sqlite'] }}
     secrets: inherit
   recipe_xcb_proto:
     name: xcb-proto
@@ -856,7 +795,6 @@ jobs:
       recipe: xcb-proto
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['xcb-proto'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['xcb-proto'] }}
     secrets: inherit
   recipe_xorg_util_macros:
     name: xorg-util-macros
@@ -869,7 +807,6 @@ jobs:
       recipe: xorg-util-macros
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['xorg-util-macros'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['xorg-util-macros'] }}
     secrets: inherit
   recipe_xorgproto:
     name: xorgproto
@@ -882,7 +819,6 @@ jobs:
       recipe: xorgproto
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['xorgproto'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['xorgproto'] }}
     secrets: inherit
   recipe_xtensa_esp_elf:
     name: xtensa-esp-elf
@@ -895,7 +831,6 @@ jobs:
       recipe: xtensa-esp-elf
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['xtensa-esp-elf'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['xtensa-esp-elf'] }}
     secrets: inherit
   recipe_xtrans:
     name: xtrans
@@ -908,7 +843,6 @@ jobs:
       recipe: xtrans
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['xtrans'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['xtrans'] }}
     secrets: inherit
   recipe_xz:
     name: xz
@@ -921,5 +855,4 @@ jobs:
       recipe: xz
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan.outputs.keys)['xz'] }}
-      recovery_only: ${{ fromJSON(needs.plan.outputs.recovery)['xz'] }}
     secrets: inherit

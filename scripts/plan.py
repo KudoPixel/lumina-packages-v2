@@ -9,6 +9,7 @@ import subprocess
 import tarfile
 import tempfile
 from recipes import outputs, closure, filename
+from build_state import successful_builds
 from urllib.parse import urlencode
 from release_io import api_get, download_asset, list_assets, release_by_tag
 
@@ -198,10 +199,14 @@ def main():
         recoverable = {base for base in remaining if signed[base]}
         unresolved = remaining - recoverable
         if unresolved:
-            caches = package_caches(args.profile)
+            receipts = successful_builds(args.profile)
+            caches = None
             for base in sorted(unresolved):
                 key = key_for(base, args.profile, graph)
-                if cache_key(args.profile, base, key) in caches:
+                recorded = key in receipts.get(base, set())
+                if not recorded and caches is None:
+                    caches = package_caches(args.profile)
+                if recorded or cache_key(args.profile, base, key) in caches:
                     recoverable.add(base)
                     keys[base] = key
         recovery = recovery_selection(pending, graph, selected, recoverable)
@@ -218,8 +223,6 @@ def main():
     with open(os.environ["GITHUB_OUTPUT"], "a") as f:
         f.write("selected=" + json.dumps({b: b in selected for b in recipes}, separators=(",", ":")) + "\n")
         f.write("keys=" + json.dumps(keys, separators=(",", ":")) + "\n")
-        f.write("recovery=" + json.dumps({b: b in recovery for b in recipes},
-                                         separators=(",", ":")) + "\n")
 
 if __name__ == "__main__":
     main()

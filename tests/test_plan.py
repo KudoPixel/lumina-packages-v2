@@ -1,11 +1,15 @@
 """Publication planning invariants."""
 import sys
+import json
+import subprocess
+import tempfile
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from plan import build_selection, recovery_selection, publication_state, package_caches, cache_key
+import build_state
 
 
 class PlanningTests(unittest.TestCase):
@@ -62,6 +66,42 @@ class PlanningTests(unittest.TestCase):
                          {item["key"] for item in first} | {key})
         self.assertEqual(get.call_count, 2)
         self.assertIn("page=2", get.call_args.args[0])
+
+
+class ReceiptTests(unittest.TestCase):
+    def test_orphan_state_and_receipt_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            remote = root / "remote.git"
+            repo = root / "repo"
+            subprocess.run(["git", "init", "--bare", str(remote)], check=True, capture_output=True)
+            subprocess.run(["git", "init", str(repo)], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "remote", "add", "origin", str(remote)],
+                           check=True)
+            with patch.object(build_state, "ROOT", repo):
+                head = build_state.ensure_state()
+                self.assertEqual(build_state.git("rev-list", "--parents", "-n", "1", head), head)
+                self.assertEqual(build_state.successful_builds("android-aarch64"), {})
+                build_state.record_success("android-aarch64", "ready", "a" * 64)
+                build_state.record_success("android-aarch64", "other", "b" * 64)
+                build_state.record_success("android-aarch64", "ready", "c" * 64)
+                latest = build_state.fetch_state()
+                build_state.record_success("android-aarch64", "ready", "a" * 64)
+                self.assertEqual(build_state.fetch_state(), latest)
+                self.assertEqual(build_state.successful_builds("android-aarch64"),
+                                 {"ready": {"a" * 64, "c" * 64}, "other": {"b" * 64}})
+                self.assertEqual(build_state.successful_builds("android-x86_64"), {})
+                self.assertEqual(build_state.git("ls-tree", "-r", "--name-only", latest).splitlines(),
+                                 ["android-aarch64/other.json", "android-aarch64/ready.json"])
+
+    def test_receipt_identity(self):
+        raw = json.dumps({"schema": 1, "profile": "android-aarch64",
+                          "recipe": "ready", "build_keys": ["a" * 64]})
+        self.assertEqual(build_state.decode_receipt(raw, "android-aarch64", "ready"), {"a" * 64})
+        with self.assertRaises(ValueError):
+            build_state.decode_receipt(raw, "android-aarch64", "other")
+        with self.assertRaises(ValueError):
+            build_state.receipt_path("../other", "ready")
 
 
 if __name__ == "__main__":

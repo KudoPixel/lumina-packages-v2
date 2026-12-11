@@ -11,10 +11,6 @@ on:
       build_key:
         required: true
         type: string
-      recovery_only:
-        required: false
-        type: boolean
-        default: false
     secrets:
       GPG_PRIVATE_KEY:
         required: true
@@ -29,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     permissions:
-      contents: read
+      contents: write
     env:
       PROFILE: ${{ inputs.profile }}
       RECIPE: ${{ inputs.recipe }}
@@ -64,7 +60,6 @@ jobs:
         id: pending
         env:
           CACHE_HIT: ${{ steps.packages.outputs.cache-hit }}
-          RECOVERY_ONLY: ${{ inputs.recovery_only }}
         run: |
           python3 - <<'PY'
           import json, os, sys
@@ -77,15 +72,12 @@ jobs:
           missing = {f for f in (filename(m, profile) for m in outputs(recipe).values())
                      if not {f, f+".sig"} <= assets}
           cached = os.environ["CACHE_HIT"] == "true"
-          recovery = os.environ["RECOVERY_ONLY"] == "true"
           if cached and missing:
               manifest = Path("dist/SHA256SUMS")
               names = {line.split(None, 1)[1] for line in manifest.read_text().splitlines()} if manifest.is_file() else set()
               absent = {name for name in missing if name not in names or not (Path("dist") / name).is_file()}
               if absent:
                   raise SystemExit("Cached candidate is incomplete: " + ", ".join(sorted(absent)))
-          if recovery and missing and not cached:
-              raise SystemExit("Publication candidate is unavailable; explicitly dispatch the recipe to rebuild.")
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write("build=" + str(bool(missing) and not cached).lower() + "\n")
           PY
@@ -172,8 +164,11 @@ jobs:
         with:
           path: .cache/llvm-host-tools
           key: llvm-host-v1-ubuntu24-x64-${{ hashFiles('packages/llvm/recipe.json', 'packages/llvm/build.py') }}
+      - name: Record successful build
+        if: success() && (steps.compile.outcome == 'success' || steps.packages.outputs.cache-hit == 'true')
+        run: python3 scripts/build_state.py record --profile "$PROFILE" --recipe "$RECIPE" --build-key "$LUMINA_BUILD_KEY" --candidate dist --published published.json
       - name: Save successful packages
-        if: steps.compile.outcome == 'success'
+        if: '!cancelled() && steps.compile.outcome == ''success'''
         uses: actions/cache/save@v4
         with:
           path: dist
