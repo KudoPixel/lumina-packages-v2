@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "nginx",
+  "build_keys": [
+    "0f2a9303adcad0856b06a97538ab0c99e08aee4066947cf9add6f18346e71abb"
+  ]
+}
