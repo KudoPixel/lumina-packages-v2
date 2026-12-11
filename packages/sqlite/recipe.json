@@ -3,7 +3,7 @@
   "name": "sqlite",
   "version": "3.55.0",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64","android-x86_64","android-armv7a"],
   "adapter": "custom",
   "description": "SQLite SQL database library and CLI",
   "url": "https://sqlite.org/",

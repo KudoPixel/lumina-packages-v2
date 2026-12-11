@@ -3,7 +3,7 @@
   "name": "libexpat",
   "version": "2.11.0",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64", "android-x86_64", "android-armv7a"],
   "adapter": "custom",
   "description": "Expat streaming XML parser",
   "url": "https://libexpat.github.io/",

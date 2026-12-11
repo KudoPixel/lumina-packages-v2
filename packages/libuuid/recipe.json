@@ -3,7 +3,7 @@
   "name": "libuuid",
   "version": "2.42.4",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64", "android-x86_64", "android-armv7a"],
   "adapter": "custom",
   "description": "Universally unique identifier library",
   "url": "https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz",

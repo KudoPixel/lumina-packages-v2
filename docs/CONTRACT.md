@@ -4,11 +4,11 @@ Lumina distributes native Android tools and libraries for application-owned inst
 
 ## Target profiles
 
-Profiles in `profiles/` define the architecture, Android ABI, target triple, minimum API level, libc, pinned NDK and permitted system libraries. The current profile is `android-aarch64` (arm64-v8a, Android API 28, Bionic, NDK r27d).
+Profiles in `profiles/` define the package architecture, Android ABI, compiler and sysroot triples, ELF identity, minimum API level, libc, pinned NDK and permitted system libraries. Toolchain-specific target identifiers are also defined by the profile. The Android profiles target API 28 with Bionic and NDK r27d.
 
 ## Recipes and build inputs
 
-Each package base has a directory under `packages/` with a `recipe.json` manifest. The manifest defines its version, package revision, target profile, metadata, licenses, source inputs, dependencies and outputs. A recipe may produce multiple independently installable packages. Output-specific metadata overrides the base manifest. Dependencies identify packages; build scheduling resolves their owning recipes and transitive dependency closure.
+Each package base has a directory under `packages/` with a `recipe.json` manifest. The manifest defines its version, package revision, supported target profiles (`profiles`), metadata, licenses, source inputs, dependencies and outputs. A recipe may produce multiple independently installable packages. Output-specific metadata overrides the base manifest. Dependencies identify packages; build scheduling resolves their owning recipes and transitive dependency closure.
 
 Upstream archives use pinned versions and cryptographic checksums. Imported port files use a pinned upstream revision and Git blob hashes. Recipe-local source files, patches and custom build adapters form part of the build input. Shared adapters and packaging utilities reside in `scripts/`; additional shared inputs are declared through `build_inputs`.
 
@@ -33,15 +33,15 @@ Server = https://github.com/KudoPixel/lumina-packages-v2/releases/download/$arch
 
 Release assets include package archives, detached signatures, `lumina.db`, `lumina.files`, their signatures, the signing public key and the signed bootstrap archive. The indexes contain the newest available signed version of each package.
 
-Publication validates candidate checksums, package identity, architecture and build key. Packages and signatures are uploaded before indexes are regenerated with `repo-add`. The publisher verifies signed assets and replaces the repository indexes and bootstrap artifacts. Publication jobs serialize writes through the `lumina-main` concurrency group.
+Publication validates candidate checksums, package identity, architecture and build key. Packages and signatures are uploaded before indexes are regenerated with `repo-add`. The publisher verifies signed assets and replaces the repository indexes and bootstrap artifacts. Publication jobs serialize writes through a separate concurrency group for each target profile.
 
 Signing uses the configured GPG private key, passphrase and expected fingerprint. The bootstrap client requires repository package signatures; database and local package signatures are optional under its default policy. Establish the signing fingerprint through a trusted distribution channel.
 
 ## Build planning and publication recovery
 
-The planner resolves the current recipe catalog against uploaded package archives, detached signatures and repository index entries. A recipe is pending if any current output is missing its archive, signature or index entry.
+For each target profile, the planner resolves its supported recipe catalog against uploaded package archives, detached signatures and repository index entries. A recipe is pending if any current output is missing its archive, signature or index entry.
 
-Pushes select pending changed recipes, their pending dependencies and affected pending dependents. Changes to shared scripts, profiles or package build workflows (`build.yml` and `recipe.yml`) select all pending recipes. Manual dispatch accepts comma- or space-separated recipe or package names; an empty selection processes all pending recipes.
+Pushes select pending changed recipes, their pending dependencies and affected pending dependents. Changes to shared scripts, profiles or package build workflows (`build.yml` and `recipe.yml`) select all pending recipes. Manual dispatch selects all target profiles or a single profile and accepts comma- or space-separated recipe or package names; an empty package selection processes all pending recipes.
 
 On automatic runs, additional pending recipes with complete signed assets, a matching successful build receipt or an exact successful package cache are eligible for publication recovery. A recovery recipe is selected only when its pending dependencies are selected for build or recovery. Named manual dispatches retain their explicit scope.
 
@@ -51,11 +51,11 @@ Every selected recipe has a build job and a publication job. The build job resto
 
 Package cache keys follow `packages-v1-{profile}-{recipe}-{build_key}`. The build key covers the recipe, transitive dependency recipes, target profile and shared build inputs. Successful candidates are cached before publication and transferred to the publisher as workflow artifacts. Source archives, NDK archives and compiler objects use separate caches. Compiler caches may retain objects from unsuccessful builds; only successful package candidates qualify for publication recovery.
 
-Dependencies must complete publication before selected dependents proceed. Independent recipes can build and publish despite failures elsewhere in the graph. Regenerate the workflow DAG with `python3 scripts/generate-workflow.py` after adding recipes, modifying dependency relationships or changing its generator.
+Dependencies must complete publication before selected dependents proceed. The Pacman recipe establishes the signed bootstrap closure before other recipes publish to a new architecture repository. Independent recipes can build and publish despite failures elsewhere in the graph. Regenerate the workflow DAG with `python3 scripts/generate-workflow.py` after adding recipes, modifying dependency relationships or changing its generator.
 
 ## Public catalog
 
-The website is generated from the signed Pacman indexes in each architecture release. Package metadata and file listings represent the published repository snapshot, independently of recipe versions and build state. The generator verifies the index signatures against the configured signing fingerprint, checks index consistency and confirms the referenced release assets before generating HTML and JSON.
+The website is generated from the signed Pacman indexes in each published architecture release. Package metadata and file listings represent the published repository snapshot, independently of recipe versions and build state. The generator verifies the index signatures against the configured signing fingerprint, checks index consistency and confirms the referenced release assets before generating HTML and JSON.
 
 Website source resides in `website/`. Its independent workflow runs after completion of the package build workflow, on website changes, on manual dispatch and daily reconciliation. The site is regenerated in full and deployed as a GitHub Pages artifact. Package build and publication jobs have no dependency on the catalog.
 

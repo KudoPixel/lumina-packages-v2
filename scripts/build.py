@@ -10,7 +10,7 @@ import sys
 import tarfile
 import argparse
 import runpy
-from recipes import outputs, filename, closure, depname
+from recipes import outputs, filename, closure, depname, supports_profile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JOBS = str(min(os.cpu_count() or 2, 8))
@@ -73,8 +73,9 @@ def build(recipe_path, profile_path, catalog, existing, dependency_files):
     PREFIX = WORK / "prefix"
     TOOL = pathlib.Path(os.environ["ANDROID_NDK_HOME"]) / "toolchains/llvm/prebuilt/linux-x86_64"
     TRIPLE = PROFILE["triple"]
-    CC = TOOL / "bin" / (TRIPLE + str(PROFILE["api"]) + "-clang")
-    CXX = TOOL / "bin" / (TRIPLE + str(PROFILE["api"]) + "-clang++")
+    compiler_triple = PROFILE.get("compiler_triple", TRIPLE)
+    CC = TOOL / "bin" / (compiler_triple + str(PROFILE["api"]) + "-clang")
+    CXX = TOOL / "bin" / (compiler_triple + str(PROFILE["api"]) + "-clang++")
     if WORK.exists():
         shutil.rmtree(WORK)
     PREFIX.mkdir(parents=True)
@@ -176,7 +177,7 @@ def main():
         recipe = json.loads(path.read_text())
         if path.parent.name != recipe["name"]:
             raise ValueError("recipe directory does not match package base")
-        if recipe["profile"] != args.profile:
+        if not supports_profile(recipe, args.profile):
             continue
         recipes[recipe["name"]] = path
         for name, meta in outputs(recipe).items():

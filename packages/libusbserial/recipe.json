@@ -3,7 +3,7 @@
   "name": "libusbserial",
   "version": "0.1.0",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64", "android-x86_64", "android-armv7a"],
   "adapter": "custom",
   "description": "Native USB serial transport over an open device descriptor",
   "url": "https://github.com/KudoPixel/lumina-packages-v2",

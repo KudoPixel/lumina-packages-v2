@@ -3,7 +3,7 @@
   "name": "riscv32-esp-elf",
   "version": "15.2.0_20251204",
   "pkgrel": 2,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64","android-x86_64","android-armv7a"],
   "adapter": "custom",
   "description": "Complete Espressif GNU cross toolchain for riscv32-esp-elf",
   "url": "https://github.com/espressif/crosstool-NG",

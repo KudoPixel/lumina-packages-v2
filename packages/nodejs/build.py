@@ -55,7 +55,7 @@ if shutil.which("ccache") and env.get("CCACHE_DIR"):
 for key in ("CPPFLAGS", "LDFLAGS", "CFLAGS", "CXXFLAGS"):
     env.pop(key, None)
 env["LDFLAGS"] = "-Wl,--no-undefined"
-run(sys.executable, "configure", "--prefix=" + str(PREFIX), "--dest-cpu=arm64",
+run(sys.executable, "configure", "--prefix=" + str(PREFIX), "--dest-cpu=" + PROFILE["node_cpu"],
     "--dest-os=android", "--cross-compiling", "--without-npm", "--with-intl=small-icu",
     "--openssl-use-def-ca-store", "--ninja", cwd=src, env=env)
 run("ninja", "-C", "out/Release", "-j", JOBS, "node", cwd=src, env=env)

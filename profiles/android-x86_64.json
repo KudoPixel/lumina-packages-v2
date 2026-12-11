@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "arch": "x86_64",
+  "abi": "x86_64",
+  "triple": "x86_64-linux-android",
+  "api": 28,
+  "ndk": "27.3.13750724",
+  "libc": "bionic",
+  "elf_machine": "Advanced Micro Devices X86-64",
+  "ndk_url": "https://dl.google.com/android/repository/android-ndk-r27d-linux.zip",
+  "ndk_sha1": "22105e410cf29afcf163760cc95522b9fb981121",
+  "system_libraries": [
+    "libc.so",
+    "libm.so",
+    "libdl.so",
+    "liblog.so",
+    "libz.so",
+    "libandroid.so"
+  ],
+  "compiler_triple": "x86_64-linux-android",
+  "elf_class": "ELF64",
+  "ndk_arch": "x86_64",
+  "llvm_backend": "X86",
+  "llvm_triple": "x86_64-unknown-linux-android",
+  "rust_target": "x86_64-linux-android",
+  "openssl_target": "android-x86_64",
+  "meson_cpu": "x86_64",
+  "node_cpu": "x64"
+}

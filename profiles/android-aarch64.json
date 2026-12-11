@@ -16,5 +16,14 @@
     "liblog.so",
     "libz.so",
     "libandroid.so"
-  ]
+  ],
+  "compiler_triple": "aarch64-linux-android",
+  "elf_class": "ELF64",
+  "ndk_arch": "aarch64",
+  "llvm_backend": "AArch64",
+  "llvm_triple": "aarch64-unknown-linux-android",
+  "rust_target": "aarch64-linux-android",
+  "openssl_target": "android-arm64",
+  "meson_cpu": "aarch64",
+  "node_cpu": "arm64"
 }

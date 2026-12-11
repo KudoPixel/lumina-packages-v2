@@ -3,7 +3,7 @@
   "name": "mpfr",
   "version": "4.2.2",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64", "android-x86_64", "android-armv7a"],
   "adapter": "custom",
   "description": "GNU multiple precision floating-point library",
   "url": "https://www.mpfr.org/",

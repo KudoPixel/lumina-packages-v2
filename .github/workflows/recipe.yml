@@ -146,7 +146,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .cache/llvm-host-tools
-          key: llvm-host-v1-ubuntu24-x64-${{ hashFiles('packages/llvm/recipe.json', 'packages/llvm/build.py') }}
+          key: llvm-host-v1-ubuntu24-x64-${{ inputs.profile }}-${{ hashFiles('packages/llvm/recipe.json', 'packages/llvm/build.py') }}
       - name: Set up matching host Python
         if: steps.pending.outputs.build == 'true' && (inputs.recipe == 'python' || inputs.recipe == 'esp-idf-python')
         uses: actions/setup-python@v5
@@ -163,7 +163,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .cache/llvm-host-tools
-          key: llvm-host-v1-ubuntu24-x64-${{ hashFiles('packages/llvm/recipe.json', 'packages/llvm/build.py') }}
+          key: llvm-host-v1-ubuntu24-x64-${{ inputs.profile }}-${{ hashFiles('packages/llvm/recipe.json', 'packages/llvm/build.py') }}
       - name: Record successful build
         if: success() && (steps.compile.outcome == 'success' || steps.packages.outputs.cache-hit == 'true')
         run: python3 scripts/build_state.py record --profile "$PROFILE" --recipe "$RECIPE" --build-key "$LUMINA_BUILD_KEY" --candidate dist --published published.json
@@ -205,7 +205,7 @@ jobs:
       contents: write
     concurrency:
       # Serialize all writes to the package release and repository indexes.
-      group: lumina-main
+      group: lumina-${{ inputs.profile }}
       queue: max
       cancel-in-progress: false
     steps:

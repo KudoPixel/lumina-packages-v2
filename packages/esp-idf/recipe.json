@@ -3,7 +3,7 @@
   "name": "esp-idf",
   "version": "6.1.1",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64","android-x86_64"],
   "adapter": "custom",
   "description": "Espressif IoT Development Framework and firmware build tools",
   "url": "https://github.com/espressif/esp-idf",

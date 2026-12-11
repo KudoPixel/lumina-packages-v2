@@ -25,7 +25,9 @@ report = WORK / "resolve.json"
 run(*pip, "install", "--dry-run", "--ignore-installed", "--report", report,
     "-r", RECIPE_DIR / "requirements.txt", "-c", RECIPE_DIR / "constraints.txt", env=host_env)
 resolved = json.loads(report.read_text())["install"]
-platforms = [f"android_{api}_arm64_v8a" for api in range(PROFILE["api"], 20, -1)]
+wheel_arch = PROFILE["abi"].replace("-", "_")
+rust_target = PROFILE["rust_target"]
+platforms = [f"android_{api}_{wheel_arch}" for api in range(PROFILE["api"], 20, -1)]
 target_options = [option for tag in platforms for option in ("--platform", tag)]
 target_options += ["--implementation", "cp", "--python-version", "3.14", "--abi", "cp314", "--abi", "abi3"]
 
@@ -131,17 +133,17 @@ for item in sorted(resolved, key=lambda x: canonical(x["metadata"]["name"])):
         if pure:
             wheel = pure[0]
         else:
-            run("rustup", "target", "add", "aarch64-linux-android", env=host_env)
+            run("rustup", "target", "add", rust_target, env=host_env)
             cross = host_env.copy()
             cross.update(ANDROID_API_LEVEL=str(PROFILE["api"]),
                          CIBW_TEST_SKIP="*", CIBW_REPAIR_WHEEL_COMMAND_ANDROID="",
                          CIBW_ENVIRONMENT_ANDROID=(
                              f'OPENSSL_DIR="{DEPS}" OPENSSL_NO_VENDOR=1 '
                              f'PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG_PATH="{pc_dirs}" '
-                             f'CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="{CC}"'))
+                             f'CARGO_TARGET_{rust_target.upper().replace("-", "_")}_LINKER="{CC}"'))
             output = dest / "android"
             output.mkdir()
-            run(python, "-m", "cibuildwheel", "--only", "cp314-android_arm64_v8a",
+            run(python, "-m", "cibuildwheel", "--only", "cp314-android_" + wheel_arch,
                 "--output-dir", output, source.name, cwd=source.parent, env=cross)
             built = list(output.glob("*.whl"))
             if len(built) != 1:

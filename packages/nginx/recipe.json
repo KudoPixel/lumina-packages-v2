@@ -3,7 +3,7 @@
   "name": "nginx",
   "version": "1.31.11",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64", "android-x86_64", "android-armv7a"],
   "adapter": "custom",
   "description": "HTTP, FastCGI, reverse proxy and TCP server",
   "url": "https://nginx.org/",
@@ -39,6 +39,7 @@
     "revision": "0fa8f6d02d7ee8a0fb33a1669dcc69518b15d3d6",
     "directory": "packages/nginx",
     "files": {
+      "Android-crossfile.patch32": "e59da4f356c7144c0aa5716c37975940a18fcf16",
       "Android-crossfile.patch64": "a46a57f30c462e98f94e23afc47ab624de7b60f1",
       "cross-compile-nginx.patch": "d431d150c6697e941feffb376940380489fda885",
       "nginx.c.patch": "f98f9ea3942311e987f2884077a3110c42607211",

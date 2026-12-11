@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "arch": "armv7h",
+  "abi": "armeabi-v7a",
+  "triple": "arm-linux-androideabi",
+  "api": 28,
+  "ndk": "27.3.13750724",
+  "libc": "bionic",
+  "elf_machine": "ARM",
+  "ndk_url": "https://dl.google.com/android/repository/android-ndk-r27d-linux.zip",
+  "ndk_sha1": "22105e410cf29afcf163760cc95522b9fb981121",
+  "system_libraries": [
+    "libc.so",
+    "libm.so",
+    "libdl.so",
+    "liblog.so",
+    "libz.so",
+    "libandroid.so"
+  ],
+  "compiler_triple": "armv7a-linux-androideabi",
+  "elf_class": "ELF32",
+  "ndk_arch": "arm",
+  "llvm_backend": "ARM",
+  "llvm_triple": "armv7-unknown-linux-androideabi",
+  "rust_target": "armv7-linux-androideabi",
+  "openssl_target": "android-arm",
+  "meson_cpu": "arm",
+  "node_cpu": "arm"
+}

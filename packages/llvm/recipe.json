@@ -3,7 +3,7 @@
   "name": "llvm",
   "version": "21.1.8",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64", "android-x86_64", "android-armv7a"],
   "adapter": "custom",
   "description": "LLVM native Android compiler infrastructure and binary tools",
   "url": "https://llvm.org/",

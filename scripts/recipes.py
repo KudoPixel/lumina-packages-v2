@@ -1,6 +1,9 @@
 """Shared recipe/output identities and dependency graph."""
 import re
 
+def supports_profile(recipe, profile):
+    return profile in recipe.get("profiles", [recipe.get("profile")])
+
 def outputs(recipe):
     result = {}
     for item in recipe.get("outputs", [recipe["name"]]):

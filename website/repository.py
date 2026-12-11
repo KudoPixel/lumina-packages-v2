@@ -141,10 +141,14 @@ def read_repository(repo, arch, fingerprint):
         raise ValueError("A trusted repository signing fingerprint is required")
     for attempt in range(5):
         try:
-            release = release_by_tag(repo, arch, required=True)
+            release = release_by_tag(repo, arch)
+            if release is None:
+                return []
             assets = {name: asset for name, asset in list_assets(repo, release).items()
                       if asset["state"] == "uploaded"}
             if not set(INDEX) <= assets.keys():
+                if not set(INDEX) & assets.keys():
+                    return []
                 raise ValueError("Incomplete repository snapshot")
             with tempfile.TemporaryDirectory(prefix="lumina-website-") as tmp:
                 directory = Path(tmp)

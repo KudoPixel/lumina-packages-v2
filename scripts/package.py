@@ -71,7 +71,7 @@ for p in sorted(payload.rglob("*")):
         if stream.read(4) != b"\x7fELF":
             continue
     info = subprocess.check_output([str(tool), "-h", "-l", "-d", str(p)], text=True)
-    if not re.search(r"Machine:\s+" + re.escape(profile["elf_machine"]), info):
+    if not re.search(r"Machine:\s+" + re.escape(profile["elf_machine"]) + r"\s*$", info, re.MULTILINE):
         # Embedded target objects are data for a cross compiler, not host executables.
         relative = p.relative_to(payload).as_posix()
         targets = recipe.get("target_artifacts", {})
@@ -87,6 +87,8 @@ for p in sorted(payload.rglob("*")):
                 re.search(r"Shared library:|\bINTERP\b", info)):
             raise RuntimeError("wrong target ELF: " + relative)
         continue
+    if not re.search(r"Class:\s+" + profile["elf_class"] + r"\s*$", info, re.MULTILINE):
+        raise RuntimeError("wrong target ELF class: " + str(p))
     for name in re.findall(r"Shared library: \[([^\]]+)\]", info):
         if name not in libs | system:
             raise RuntimeError("unresolved ELF dependency: " + name + " in " + str(p))

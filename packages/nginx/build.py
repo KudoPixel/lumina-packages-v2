@@ -4,6 +4,10 @@ src = fetch(RECIPE["sources"][0])
 from native import port_files, finish, target_env, host_env
 ports = port_files(globals())
 for name, path in sorted(ports.items()):
+    if name == "Android-crossfile.patch32" and PROFILE["elf_class"] != "ELF32":
+        continue
+    if name == "Android-crossfile.patch64" and PROFILE["elf_class"] != "ELF64":
+        continue
     patch = WORK / name
     data = path.read_text().replace("@TERMUX_PREFIX@/bin/sh", "/system/bin/sh").replace("@TERMUX_PREFIX@/tmp", "/data/local/tmp").replace("@TERMUX_PREFIX@", "/system")
     patch.write_text(data)
@@ -41,7 +45,7 @@ try:
     run("./configure", "--prefix=.", "--sbin-path=bin/nginx", "--conf-path=etc/nginx/nginx.conf",
     "--pid-path=var/run/nginx.pid", "--lock-path=var/run/nginx.lock",
     "--error-log-path=var/log/nginx/error.log", "--http-log-path=var/log/nginx/access.log",
-    "--crossbuild=Linux:5.4.0:aarch64", "--crossfile=" + str(src / "auto/cross/Android"),
+    "--crossbuild=Linux:5.4.0:" + ("armv7l" if PROFILE["abi"] == "armeabi-v7a" else PROFILE["arch"]), "--crossfile=" + str(src / "auto/cross/Android"),
     "--with-cc=" + str(CC), "--with-cpp=" + str(CC) + " -E",
     "--with-cc-opt=" + env["CPPFLAGS"] + " " + env["CFLAGS"] + " -DIOV_MAX=1024 -D__USE_GNU=1",
     "--with-ld-opt=" + env["LDFLAGS"] + " -landroid-glob -lcrypt",

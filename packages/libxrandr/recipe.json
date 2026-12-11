@@ -3,7 +3,7 @@
   "name": "libxrandr",
   "version": "1.5.5",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64", "android-x86_64", "android-armv7a"],
   "adapter": "custom",
   "description": "libxrandr native library and development files",
   "url": "https://xorg.freedesktop.org/",

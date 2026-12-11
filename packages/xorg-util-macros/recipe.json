@@ -3,7 +3,7 @@
   "name": "xorg-util-macros",
   "version": "1.20.2",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64","android-x86_64","android-armv7a"],
   "adapter": "custom",
   "description": "X.Org Autotools macros",
   "url": "https://xorg.freedesktop.org/releases/individual/util/util-macros-1.20.2.tar.xz",

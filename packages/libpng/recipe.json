@@ -3,7 +3,7 @@
   "name": "libpng",
   "version": "1.6.59",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64", "android-x86_64", "android-armv7a"],
   "adapter": "custom",
   "description": "libpng native library and development files",
   "url": "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.59.tar.gz",

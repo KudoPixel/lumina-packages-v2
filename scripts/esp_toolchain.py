@@ -89,10 +89,10 @@ dependencies = ["lazy_static", "libc"]
 """ % (name, version)
     (source / "Cargo.lock").write_text(lock)
     rust = "1.86.0"
-    target = "aarch64-linux-android"
+    target = g["PROFILE"]["rust_target"]
     run("rustup", "toolchain", "install", rust, "--profile", "minimal", "--target", target)
     env = os.environ.copy()
-    env["CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER"] = str(g["CC"])
+    env["CARGO_TARGET_" + target.upper().replace("-", "_") + "_LINKER"] = str(g["CC"])
     env["CARGO_TARGET_DIR"] = str(g["WORK"] / "cargo")
     run("cargo", "+" + rust, "build", "--locked", "--release", "--target", target,
         cwd=source, env=env)
@@ -232,7 +232,7 @@ def build(g):
         "objcopy": llvm_bin / "llvm-objcopy", "ld": llvm_bin / "ld.lld",
         "as": g["CC"],
     }.items():
-        for triple in (g["TRIPLE"], "aarch64-unknown-linux-android"):
+        for triple in (g["TRIPLE"], g["PROFILE"]["llvm_triple"]):
             path = host_tools / (triple + "-" + name)
             if name == "as":
                 path.write_text('#!/bin/sh\nexec "' + str(executable) + '" -c -x assembler "$@"\n')

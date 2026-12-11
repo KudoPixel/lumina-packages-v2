@@ -1,4 +1,4 @@
-"""Build native AArch64 LLVM, Clang and LLD from a single upstream release."""
+"""Build native Android LLVM, Clang and LLD from a single upstream release."""
 import os
 import shutil
 src = fetch(RECIPE["sources"][0])
@@ -6,7 +6,7 @@ host = WORK / "host"
 target = WORK / "target"
 common = [
     "-DCMAKE_BUILD_TYPE=Release", "-DLLVM_ENABLE_PROJECTS=clang;lld",
-    "-DLLVM_TARGETS_TO_BUILD=AArch64", "-DLLVM_INCLUDE_TESTS=OFF",
+    "-DLLVM_TARGETS_TO_BUILD=" + PROFILE["llvm_backend"], "-DLLVM_INCLUDE_TESTS=OFF",
     "-DLLVM_INCLUDE_EXAMPLES=OFF", "-DLLVM_INCLUDE_BENCHMARKS=OFF",
     "-DLLVM_ENABLE_TERMINFO=OFF", "-DLLVM_ENABLE_LIBEDIT=OFF",
     "-DLLVM_ENABLE_LIBXML2=OFF", "-DLLVM_ENABLE_ZLIB=OFF", "-DLLVM_ENABLE_ZSTD=OFF",
@@ -42,8 +42,8 @@ run("cmake", "-S", src / "llvm", "-B", target, "-G", "Ninja", *common,
     "-DCMAKE_TOOLCHAIN_FILE=" + str(TOOL.parents[3] / "build/cmake/android.toolchain.cmake"),
     "-DANDROID_ABI=" + PROFILE["abi"], "-DANDROID_PLATFORM=android-" + str(PROFILE["api"]),
     "-DANDROID_STL=c++_shared", "-DCMAKE_INSTALL_PREFIX=" + str(PREFIX),
-    "-DCMAKE_INSTALL_LIBDIR=lib", "-DLLVM_HOST_TRIPLE=aarch64-unknown-linux-android",
-    "-DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-unknown-linux-android28",
+    "-DCMAKE_INSTALL_LIBDIR=lib", "-DLLVM_HOST_TRIPLE=" + PROFILE["llvm_triple"],
+    "-DLLVM_DEFAULT_TARGET_TRIPLE=" + PROFILE["llvm_triple"] + str(PROFILE["api"]),
     "-DLLVM_NATIVE_TOOL_DIR=" + str(native),
     "-DLLVM_HEADERS_TABLEGEN=" + str(native / "llvm-min-tblgen"),
     "-DLLVM_TABLEGEN=" + str(native / "llvm-tblgen"),
@@ -102,9 +102,10 @@ for item in PREFIX.rglob("*"):
                 run("patchelf", "--set-rpath", "$ORIGIN/../lib" if dest.parent.name == "bin" else "$ORIGIN", dest)
 # Clang supports configuration files with executable-relative paths.
 bin_dir = roots["clang"] / "bin"
-for name in ("clang", "clang++", "aarch64-unknown-linux-android28-clang",
-             "aarch64-unknown-linux-android28-clang++"):
-    (bin_dir / (name + ".cfg")).write_text("--target=aarch64-linux-android28\n--sysroot=<CFGDIR>/../sysroot\n-fuse-ld=lld\n")
+default_triple = PROFILE["llvm_triple"] + str(PROFILE["api"])
+compiler_triple = PROFILE["compiler_triple"] + str(PROFILE["api"])
+for name in ("clang", "clang++", default_triple + "-clang", default_triple + "-clang++"):
+    (bin_dir / (name + ".cfg")).write_text("--target=" + compiler_triple + "\n--sysroot=<CFGDIR>/../sysroot\n-fuse-ld=lld\n")
 for name, target in (("cc", "clang"), ("c++", "clang++")):
     p = bin_dir / name
     if not p.exists():

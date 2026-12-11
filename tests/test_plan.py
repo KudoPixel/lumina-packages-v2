@@ -11,6 +11,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from plan import build_selection, recovery_selection, publication_state, package_caches, cache_key
 import build_state
+from recipes import supports_profile
+from plan import publication_graph
 
 
 class PlanningTests(unittest.TestCase):
@@ -18,6 +20,20 @@ class PlanningTests(unittest.TestCase):
         self.graph = {"base": [], "failed": [], "ready": [],
                       "dependent": ["base"], "blocked": ["failed"]}
         self.pending = dict.fromkeys(self.graph, True)
+
+    def test_supported_profiles(self):
+        recipe = {"profiles": ["android-aarch64", "android-x86_64"]}
+        self.assertTrue(supports_profile(recipe, "android-x86_64"))
+        self.assertFalse(supports_profile(recipe, "android-armv7a"))
+        self.assertTrue(supports_profile({"profile": "android-aarch64"}, "android-aarch64"))
+
+    def test_initial_publication_requires_bootstrap(self):
+        graph = publication_graph({"pacman": [], "base": [], "dependent": ["base"]})
+        pending = dict.fromkeys(graph, True)
+        self.assertEqual(build_selection(pending, graph, {"dependent"}, False),
+                         {"pacman", "base", "dependent"})
+        pending["pacman"] = False
+        self.assertEqual(build_selection(pending, graph, {"base"}, False), {"base"})
 
     def test_normal_build_scope(self):
         self.assertEqual(build_selection(self.pending, self.graph, {"base"}, True),

@@ -25,7 +25,7 @@ env = target_env(globals())
 env["CFLAGS"] += " " + env["CPPFLAGS"] + " -DHAVE_BACKTRACE"
 env["LDFLAGS"] += " -landroid-execinfo -landroid-glob"
 args = ["CC=" + str(CC), "AR=" + ENV["AR"], "RANLIB=" + ENV["RANLIB"],
-        "PREFIX=" + str(PREFIX), "uname_M=aarch64", "MALLOC=libc", "USE_JEMALLOC=no", "BUILD_TLS=yes",
+        "PREFIX=" + str(PREFIX), "uname_M=" + ("armv7l" if PROFILE["abi"] == "armeabi-v7a" else PROFILE["arch"]), "MALLOC=libc", "USE_JEMALLOC=no", "BUILD_TLS=yes",
         "REDIS_CFLAGS=" + env["CFLAGS"], "REDIS_LDFLAGS=" + env["LDFLAGS"]]
 run("make", "-C", src / "src", "-j" + JOBS, *args, env=env)
 run("make", "-C", src / "src", *args, "install", env=env)

@@ -21,12 +21,12 @@ shutil.copy2(source / "libc++_shared.so", runtime / "libc++_shared.so")
 resource = root / "compiler-rt" / "lib/clang/21/lib/linux"
 resource.mkdir(parents=True)
 ndk_resource = next((TOOL / "lib/clang").iterdir()) / "lib/linux"
-for item in ndk_resource.glob("libclang_rt.builtins-aarch64-android.a"):
+for item in ndk_resource.glob("libclang_rt.builtins-" + PROFILE["ndk_arch"] + "-android.a"):
     shutil.copy2(item, resource / item.name)
 if not list(resource.glob("libclang_rt.builtins-*.a")):
     raise RuntimeError("NDK builtins not found")
 for name in ("libunwind.a", "libatomic.a"):
-    candidates = [ndk_resource / "aarch64" / name, source / name]
+    candidates = [ndk_resource / PROFILE["ndk_arch"] / name, source / name]
     for candidate in candidates:
         if candidate.is_file():
             shutil.copy2(candidate, lib / name)

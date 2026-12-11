@@ -3,7 +3,7 @@
   "name": "openjdk-25",
   "version": "25.0.5.1",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64","android-x86_64"],
   "adapter": "custom",
   "description": "OpenJDK 25 development kit with HotSpot, AWT, Swing and Java Sound",
   "url": "https://openjdk.org/",

@@ -3,7 +3,7 @@
   "name": "libandroid-shmem",
   "version": "0.7",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64", "android-x86_64", "android-armv7a"],
   "adapter": "custom",
   "description": "Android System V shared memory compatibility library",
   "url": "https://github.com/termux/libandroid-shmem/archive/refs/tags/v0.7.tar.gz",

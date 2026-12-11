@@ -3,7 +3,7 @@
   "name": "cmake",
   "version": "4.5.1",
   "pkgrel": 1,
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64","android-x86_64","android-armv7a"],
   "adapter": "custom",
   "description": "CMake native project configuration and build tools",
   "url": "https://cmake.org/",

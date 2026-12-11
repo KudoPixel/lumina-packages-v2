@@ -4,7 +4,7 @@
   "version": "7.1.0",
   "pkgrel": 8,
   "adapter": "custom",
-  "profile": "android-aarch64",
+  "profiles": ["android-aarch64","android-x86_64","android-armv7a"],
   "dependencies": [
     "libalpm",
     "gnupg",

@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import tarfile
 import tempfile
-from recipes import outputs, closure, filename
+from recipes import outputs, closure, filename, supports_profile
 from build_state import successful_builds
 from urllib.parse import urlencode
 from release_io import api_get, download_asset, list_assets, release_by_tag
@@ -22,7 +22,7 @@ def catalog_for(profile_name):
     recipes, catalog, owners = {}, {}, {}
     for path in sorted((ROOT / "packages").glob("*/recipe.json")):
         recipe = json.loads(path.read_text())
-        if recipe["profile"] != profile_name:
+        if not supports_profile(recipe, profile_name):
             continue
         base = recipe["name"]
         recipes[base] = recipe
@@ -37,6 +37,11 @@ def catalog_for(profile_name):
             deps.extend(meta.get("dependencies", []))
         graph[base] = sorted({owners[n] for n in closure(deps, catalog) if owners[n] != base})
     return recipes, catalog, owners, graph
+
+def publication_graph(graph):
+    # A new repository must publish Pacman's bootstrap closure first.
+    return {base: sorted(set(deps) | ({"pacman"} if base != "pacman" and "pacman" in graph else set()))
+            for base, deps in graph.items()}
 
 def snapshot(arch, include_index=True):
     repo = os.environ["GITHUB_REPOSITORY"]
@@ -159,6 +164,7 @@ def main():
     ap.add_argument("--package", default="")
     ap.add_argument("--before", default="")
     ap.add_argument("--snapshot-only", action="store_true")
+    ap.add_argument("--allow-unsupported", action="store_true")
     args = ap.parse_args()
     profile = json.loads((ROOT / "profiles" / (args.profile + ".json")).read_text())
     assets, indexed = snapshot(profile["arch"], include_index=not args.snapshot_only)
@@ -166,6 +172,7 @@ def main():
     if args.snapshot_only:
         return
     recipes, catalog, owners, graph = catalog_for(args.profile)
+    schedule_graph = publication_graph(graph)
     pending, signed = {}, {}
     for base, recipe in recipes.items():
         files = [filename(m, profile) for m in outputs(recipe).values()]
@@ -175,6 +182,10 @@ def main():
         for name in args.package.replace(",", " ").split():
             base = owners.get(name, name)
             if base not in recipes:
+                if args.allow_unsupported:
+                    known = [json.loads(p.read_text()) for p in (ROOT / "packages").glob("*/recipe.json")]
+                    if any(name == r["name"] or name in outputs(r) for r in known):
+                        continue
                 raise ValueError("unknown recipe/package: " + name)
             requested.add(base)
     elif args.before and args.before.strip("0"):
@@ -189,7 +200,7 @@ def main():
                              if p.startswith("packages/") and p.split("/")[1] in recipes)
     else:
         requested.update(recipes)
-    selected = build_selection(pending, graph, requested,
+    selected = build_selection(pending, schedule_graph, requested,
                                not args.package and bool(args.before))
     keys = {base: key_for(base, args.profile, graph) for base in selected}
     recovery = set()
@@ -209,7 +220,7 @@ def main():
                 if recorded or cache_key(args.profile, base, key) in caches:
                     recoverable.add(base)
                     keys[base] = key
-        recovery = recovery_selection(pending, graph, selected, recoverable)
+        recovery = recovery_selection(pending, schedule_graph, selected, recoverable)
         for base in recovery:
             if base not in keys:
                 keys[base] = key_for(base, args.profile, graph)

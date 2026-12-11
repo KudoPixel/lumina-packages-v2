@@ -20,7 +20,7 @@ def build_one(spec, src):
         env["PATH"] = str(TOOL / "bin") + os.pathsep + env["PATH"]
         for key in ("CC","CXX","AR","RANLIB","STRIP","CFLAGS","CPPFLAGS","LDFLAGS"):
             env.pop(key, None)
-        run("./Configure", "android-arm64", "-D__ANDROID_API__=" + str(PROFILE["api"]),
+        run("./Configure", PROFILE["openssl_target"], "-D__ANDROID_API__=" + str(PROFILE["api"]),
             "--prefix=" + str(PREFIX), "--openssldir=/system/etc/security",
             "--libdir=lib", "shared", "no-tests", "no-module", cwd=src, env=env)
         run("make", "-j" + JOBS, cwd=src, env=env)
@@ -37,9 +37,12 @@ def build_one(spec, src):
               "-DCURL_BROTLI=OFF", "-DCURL_ZSTD=OFF", "-DUSE_NGHTTP2=OFF",
               "-DCURL_CA_BUNDLE=none", "-DCURL_CA_PATH=none")
     elif name == "libgpg-error":
-        # AArch64 Android lock layout is supplied by the upstream-compatible port reference.
-        shutil.copy2(RECIPE_DIR / "compat/lock-obj-pub.aarch64-unknown-linux-android.h",
-                     src / "src/syscfg/lock-obj-pub.aarch64-unknown-linux-android.h")
+        lock = RECIPE_DIR / "compat/lock-obj-pub.aarch64-unknown-linux-android.h"
+        syscfg = src / "src/syscfg"
+        if PROFILE["arch"] == "aarch64":
+            shutil.copy2(lock, syscfg / lock.name)
+        elif PROFILE["arch"] == "x86_64":
+            shutil.copy2(lock, syscfg / "lock-obj-pub.linux-android.h")
         autotools(src, "--disable-doc", "--disable-tests", "--enable-install-gpg-error-config")
     elif name == "libassuan":
         autotools(src, "--with-libgpg-error-prefix=" + str(PREFIX))
@@ -91,8 +94,8 @@ def build_one(spec, src):
                          "ar = " + repr(str(TOOL / "bin/llvm-ar")) + "\n" +
                          "strip = " + repr(str(TOOL / "bin/llvm-strip")) + "\n" +
                          "pkg-config = '/usr/bin/pkg-config'\n" +
-                         "[host_machine]\nsystem = 'android'\ncpu_family = 'aarch64'\n"
-                         "cpu = 'aarch64'\nendian = 'little'\n"
+                         "[host_machine]\nsystem = 'android'\ncpu_family = " + repr(PROFILE["meson_cpu"]) + "\n" +
+                         "cpu = " + repr(PROFILE["meson_cpu"]) + "\nendian = 'little'\n"
                          "[properties]\nneeds_exe_wrapper = true\n"
                          "pkg_config_libdir = " + repr(str(PREFIX / "lib/pkgconfig")) + "\n")
         build = src.parent / "build"
@@ -129,7 +132,10 @@ def build_one(spec, src):
                 run(TOOL / "bin/llvm-strip", "--strip-unneeded", p)
                 run("patchelf", "--set-rpath", rpath, p)
         (payload / "etc").mkdir()
-        shutil.copy2(RECIPE_DIR / "pacman.conf", payload / "etc/pacman.conf")
+        conf = (RECIPE_DIR / "pacman.conf").read_text()
+        if PROFILE["arch"] == "armv7h":
+            conf = conf.replace("Architecture = auto", "Architecture = " + PROFILE["arch"])
+        (payload / "etc/pacman.conf").write_text(conf)
         # Use the maintained distribution CA bundle, independently of Android's
         # certificate directory layout and OpenSSL subject-hash naming.
         ca_dir = payload / "etc/ssl/certs"
@@ -142,8 +148,8 @@ def build_one(spec, src):
         keydir.mkdir(parents=True)
         key = keydir / "lumina.asc"
         run("curl", "--fail", "--location", "--retry", "3", "--output", key,
-            "https://github.com/KudoPixel/lumina-packages-v2/releases/download/"
-            + PROFILE["arch"] + "/lumina-signing.asc")
+            "https://github.com/" + os.environ["GITHUB_REPOSITORY"]
+            + "/releases/download/aarch64/lumina-signing.asc")
         expected = os.environ["GPG_FINGERPRINT"].strip().upper()
         listing = subprocess.check_output(["gpg", "--batch", "--with-colons",
             "--show-keys", str(key)], text=True)
