@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libxau",
+  "build_keys": [
+    "34455582a7b6fa65ca91f196ca5fe409bcabe450ec62e48b85c43456f1ed11ce"
+  ]
+}
