@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "oniguruma",
+  "build_keys": [
+    "477ed69e935d95d5c61039e8aba4896f925bdf55a06eeb84ab85b82d94b15065"
+  ]
+}
