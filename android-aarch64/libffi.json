@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "libffi",
+  "build_keys": [
+    "ac79553b651cf8a561b8fcdd1644213b4c036a97d271be75ce0f84a0ca362e52"
+  ]
+}
