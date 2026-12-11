@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libandroid-sysv-semaphore",
+  "build_keys": [
+    "11089e5fa2026a32a8346903f1141d55a458ba6b156bc8d16d0e47da633020cd"
+  ]
+}
