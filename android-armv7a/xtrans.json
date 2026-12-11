@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "xtrans",
+  "build_keys": [
+    "2da2731975ac36426bdb7a04f306a10ad29c76fc43f8fe9e846ab73d185f3ac7"
+  ]
+}
