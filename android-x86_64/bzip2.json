@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "bzip2",
+  "build_keys": [
+    "e411c7316106dbc646fb93b54e5ffd00b1969b83968f1f7545f1830cd86f43fb"
+  ]
+}
