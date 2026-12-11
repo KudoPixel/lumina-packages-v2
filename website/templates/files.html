@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url('packages/') }}">Packages</a> / <a href="{{ url(package.path) }}">{{ package.name }}</a> / Files</nav>
+<h1>{{ package.name }} — Files</h1>
+<p class="package-version">{{ package.version }} · {{ package.repository_architecture }}</p>
+<div hidden data-js><label class="visually-hidden" for="file-search">Filter file paths</label><input id="file-search" type="search" placeholder="Filter file paths" autocomplete="off"></div>
+<p class="file-summary"><span id="file-count" role="status">{{ package.files|length }} paths</span><a href="{{ url(package.file_list_path) }}" download>Download list ↓</a></p>
+<ul class="file-list" id="file-list">
+  {% for path in package.files %}<li>{{ path }}</li>{% endfor %}
+</ul>
+<p id="no-files" hidden>No matching paths.</p>
+{% endblock %}

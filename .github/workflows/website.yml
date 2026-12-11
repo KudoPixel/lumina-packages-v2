@@ -1,0 +1,60 @@
+name: Publish Website
+on:
+  workflow_run:
+    workflows: ["Build and publish Lumina"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - '.github/workflows/website.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: lumina-website
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Install site dependencies
+        run: python3 -m pip install -r website/requirements.txt
+      - name: Test catalog generator
+        run: PYTHONPATH=website python3 -m unittest discover -s website/tests
+      - name: Generate catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: python3 website/generate.py --output "${RUNNER_TEMP}/lumina-site" --base-url "$PAGES_URL"
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/lumina-site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

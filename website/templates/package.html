@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% macro dependency_list(values) %}
+<ul class="dependency-list">
+  {% for dependency in values %}
+  {% set path = dependency_path(package, dependency) %}
+  <li>{% if path %}<a href="{{ url(path) }}">{{ dependency }}</a>{% else %}{{ dependency }}{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url('packages/') }}">Packages</a> / {{ package.name }}</nav>
+<h1 class="package-name">{{ package.name }}</h1>
+<p class="package-version">{{ package.version }} · {{ package.repository_architecture }}</p>
+<p>{{ package.description }}</p>
+<div class="command"><code>pacman -S {{ package.name }}</code><button type="button" data-copy hidden>Copy</button></div>
+<div class="download-links"><a href="{{ package.download_url }}">Download package ↓</a><a href="{{ package.signature_url }}">Signature</a></div>
+<section class="detail-section">
+  <h2>Details</h2>
+  <dl class="metadata">
+    <dt>Architecture</dt><dd>{{ package.architecture }}</dd>
+    {% if package.base != package.name %}<dt>Package base</dt><dd>{{ package.base }}</dd>{% endif %}
+    <dt>License</dt><dd>{{ package.licenses|join(', ') or '—' }}</dd>
+    {% if package.upstream|safe_url %}<dt>Upstream</dt><dd><a href="{{ package.upstream|safe_url }}">{{ package.upstream }}</a></dd>{% endif %}
+    <dt>Download size</dt><dd>{{ package.download_size|size }}</dd>
+    <dt>Installed size</dt><dd>{{ package.installed_size|size }}</dd>
+    <dt>Build date (UTC)</dt><dd>{{ package.build_date|date }}</dd>
+    <dt>SHA-256</dt><dd class="checksum"><code>{{ package.sha256 }}</code></dd>
+  </dl>
+</section>
+<section class="detail-section">
+  <h2>Dependencies</h2>
+  {% if package.dependencies %}{{ dependency_list(package.dependencies) }}{% else %}<p class="muted">None</p>{% endif %}
+  {% if package.optional_dependencies %}<h3>Optional dependencies</h3>{{ dependency_list(package.optional_dependencies) }}{% endif %}
+  <h3>Required by</h3>
+  {% if package.required_by %}{{ dependency_list(package.required_by|sort) }}{% else %}<p class="muted">None</p>{% endif %}
+  {% for label, values in [('Provides', package.provides), ('Conflicts', package.conflicts), ('Replaces', package.replaces)] %}
+  {% if values %}<h3>{{ label }}</h3>{{ dependency_list(values) }}{% endif %}
+  {% endfor %}
+</section>
+<div class="detail-links">
+  <a href="{{ url(package.files_path) }}">View files →</a>
+  <a href="{{ url(package.api_path) }}">JSON</a>
+</div>
+{% endblock %}

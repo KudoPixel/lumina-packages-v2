@@ -52,3 +52,11 @@ Every selected recipe has a build job and a publication job. The build job resto
 Package cache keys follow `packages-v1-{profile}-{recipe}-{build_key}`. The build key covers the recipe, transitive dependency recipes, target profile and shared build inputs. Successful candidates are cached before publication and transferred to the publisher as workflow artifacts. Source archives, NDK archives and compiler objects use separate caches. Compiler caches may retain objects from unsuccessful builds; only successful package candidates qualify for publication recovery.
 
 Dependencies must complete publication before selected dependents proceed. Independent recipes can build and publish despite failures elsewhere in the graph. Regenerate the workflow DAG with `python3 scripts/generate-workflow.py` after adding recipes, modifying dependency relationships or changing its generator.
+
+## Public catalog
+
+The website is generated from the signed Pacman indexes in each architecture release. Package metadata and file listings represent the published repository snapshot, independently of recipe versions and build state. The generator verifies the index signatures against the configured signing fingerprint, checks index consistency and confirms the referenced release assets before generating HTML and JSON.
+
+Website source resides in `website/`. Its independent workflow runs after completion of the package build workflow, on website changes, on manual dispatch and daily reconciliation. The site is regenerated in full and deployed as a GitHub Pages artifact. Package build and publication jobs have no dependency on the catalog.
+
+The public read-only API uses `api/v1/search-index.json` for discovery and `api/v1/packages/{architecture}/{name}.json` for exact package lookup. Returned paths are relative to the site root. Package metadata, HTML pages and file lists are generated from the same snapshot. The API reference defines the public response fields.

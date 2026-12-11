@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="home">
+  <h1>Lumina Packages</h1>
+  <p class="intro">Native software packages for Android.</p>
+  <form action="{{ url('packages/') }}" method="get" role="search" class="search-form">
+    <label class="visually-hidden" for="home-search">Search packages</label>
+    <input id="home-search" name="q" type="search" placeholder="Search packages" required>
+    <button type="submit">Search</button>
+  </form>
+  <p><a href="{{ url('packages/') }}">Browse all packages →</a></p>
+  <section class="home-section">
+    <h2>Repository</h2>
+    <p>Pacman-compatible packages for application-owned Android installations.</p>
+    {% for arch in architectures %}
+    <p class="resource-line"><span>{{ arch }}</span>
+      <a href="{{ repository_url }}/releases/download/{{ arch }}/lumina.db">Database</a>
+      <a href="{{ repository_url }}/releases/download/{{ arch }}/lumina-signing.asc">Signing key</a>
+      <a href="{{ repository_url }}/releases/tag/{{ arch }}">Downloads</a>
+    </p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

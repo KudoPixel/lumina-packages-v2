@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Packages</h1>
+<div class="catalog-controls" hidden data-js>
+  <label class="visually-hidden" for="package-search">Search name or description</label>
+  <input id="package-search" type="search" placeholder="Search name or description" autocomplete="off">
+  <div class="catalog-options">
+    {% if architectures|length > 1 %}
+    <label>Architecture <select id="architecture"><option value="">All</option>{% for arch in architectures %}<option>{{ arch }}</option>{% endfor %}</select></label>
+    {% else %}<span class="muted">{{ architectures|join(', ') }}</span>{% endif %}
+    <label class="sort-label"><span class="visually-hidden">Sort packages</span><select id="package-sort"><option value="asc">Name (A–Z)</option><option value="desc">Name (Z–A)</option></select></label>
+  </div>
+  <p id="package-count" class="muted" role="status"></p>
+</div>
+<noscript><p class="muted">Browse the package list or use your browser’s find feature.</p></noscript>
+<table class="package-table">
+  <thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Description</th></tr></thead>
+  <tbody id="package-list">
+    {% for p in packages %}
+    <tr data-name="{{ p.name }}" data-description="{{ p.description }}" data-arch="{{ p.repository_architecture }}">
+      <td><a href="{{ url(p.path) }}">{{ p.name }}</a>{% if architectures|length > 1 %}<small>{{ p.repository_architecture }}</small>{% endif %}</td>
+      <td class="version">{{ p.version }}</td>
+      <td class="description">{{ p.description }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p id="no-packages" hidden>No packages match your search.</p>
+{% endblock %}

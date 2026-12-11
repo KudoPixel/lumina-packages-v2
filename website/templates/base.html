@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  {% if index %}<link rel="canonical" href="{{ canonical }}">{% else %}<meta name="robots" content="noindex">{% endif %}
+  <link rel="stylesheet" href="{{ url('assets/site.css') }}">
+  <script src="{{ url('assets/site.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{{ url() }}">Lumina</a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url('packages/') }}"{% if section == 'packages' %} aria-current="true"{% endif %}>Packages</a>
+        <a href="{{ url('docs/api/') }}"{% if section == 'docs' %} aria-current="true"{% endif %}>Docs</a>
+        <a href="{{ repository_url }}">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell" id="content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="shell site-footer">
+    <a href="{{ repository_url }}">Source repository</a>
+    <a href="{{ url('docs/api/') }}">API reference</a>
+  </footer>
+</body>
+</html>

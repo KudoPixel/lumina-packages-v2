@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="docs">
+  <h1>API reference</h1>
+  <p class="muted">Version 1</p>
+  <p>The Lumina catalog exposes a read-only JSON API. Paths below are relative to the site root.</p>
+  <h2>Package lookup</h2>
+  <pre><code>GET /api/v1/packages/{architecture}/{name}.json</code></pre>
+  <p>Retrieve metadata for an exact package name in a repository architecture, such as <code>aarch64</code>. A missing resource returns HTTP 404.</p>
+  <h3>Response fields</h3>
+  <dl class="api-fields">
+    <dt><code>name, base, version</code></dt><dd>Package name, source recipe base and Pacman version including package revision.</dd>
+    <dt><code>architecture, repository_architecture</code></dt><dd>Package architecture and architecture of the repository index.</dd>
+    <dt><code>description, upstream, licenses</code></dt><dd>Package description, upstream URL and license identifiers.</dd>
+    <dt><code>dependencies, optional_dependencies, required_by</code></dt><dd>Declared dependency strings and direct reverse dependency names.</dd>
+    <dt><code>provides, conflicts, replaces</code></dt><dd>Package relationship declarations.</dd>
+    <dt><code>download_size, installed_size, build_date</code></dt><dd>Sizes in bytes and build timestamp in Unix seconds.</dd>
+    <dt><code>filename, sha256, download_url, signature_url</code></dt><dd>Published archive identity, checksum and download links.</dd>
+    <dt><code>path, api_path, files_path, file_list_path</code></dt><dd>Paths relative to the catalog root. File lists are UTF-8 text, one path per line.</dd>
+  </dl>
+  <h2>Search index</h2>
+  <pre><code>GET /api/v1/search-index.json</code></pre>
+  <p>Returns an array containing each package's name, version, description, architecture, repository architecture, page path and lookup path. Filter or sort the array locally.</p>
+  <p><a href="{{ url('api/v1/search-index.json') }}">Open search index →</a></p>
+  <h2>Responses</h2>
+  <dl class="api-fields"><dt>200 OK</dt><dd>Published JSON resource.</dd><dt>404 Not Found</dt><dd>The requested resource does not exist. Check the status before decoding JSON.</dd></dl>
+  <p>All resources represent the catalog snapshot from its last successful publication.</p>
+</article>
+{% endblock %}
