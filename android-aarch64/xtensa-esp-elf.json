@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "xtensa-esp-elf",
+  "build_keys": [
+    "c901ba1346d641630137d08cbbf7c4907c3230b6995b2d8fb1235750236a6517"
+  ]
+}
