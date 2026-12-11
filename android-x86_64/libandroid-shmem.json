@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libandroid-shmem",
+  "build_keys": [
+    "f65d8fc94b38447e214aec88f0b9a5d90718a910a40422fcb58d95e51265472b"
+  ]
+}
