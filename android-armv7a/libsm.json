@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libsm",
+  "build_keys": [
+    "c5ab6cfb9e111195c7aa3b66203277a566a68fdd4c206688438183dfe277f09c"
+  ]
+}
