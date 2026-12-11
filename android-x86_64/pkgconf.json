@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "pkgconf",
+  "build_keys": [
+    "d642e1a4ebbfc4b0c636f6a854d2017a01668d261840df8571daf77f77ec5d60"
+  ]
+}
