@@ -77,37 +77,34 @@ jobs:
       - name: Plan validation
         id: plan
         run: python3 validation/validate.py plan
-      - name: Create Android virtual device
+      - name: Restore Android virtual device
+        if: steps.plan.outputs.pending == 'true'
+        id: avd-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.ANDROID_AVD_HOME }}
+          key: android-avd-v1-ubuntu-24.04-x86_64-api28-google-apis-${{ env.IMAGE_REVISION }}-${{ env.EMULATOR_REVISION }}-${{ hashFiles('validation/emulator.sh') }}
+      - name: Prepare Android host
         if: steps.plan.outputs.pending == 'true'
         run: |
-          set -euo pipefail
-          echo no | avdmanager create avd --force --name lumina-validation --package "$IMAGE" --path "$ANDROID_AVD_HOME/lumina-validation.avd"
           sudo chmod a+rw /dev/kvm
           command -v zstd >/dev/null || sudo apt-get install -y zstd
+      - name: Create Android virtual device
+        if: steps.plan.outputs.pending == 'true' && steps.avd-cache.outputs.cache-hit != 'true'
+        run: echo no | avdmanager create avd --force --name lumina-validation --package "$IMAGE" --path "$ANDROID_AVD_HOME/lumina-validation.avd"
+      - name: Initialize clean Quick Boot snapshot
+        if: steps.plan.outputs.pending == 'true' && steps.avd-cache.outputs.cache-hit != 'true'
+        id: snapshot
+        run: bash validation/emulator.sh snapshot
+      - name: Save Android virtual device
+        if: steps.snapshot.outputs.ready == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.ANDROID_AVD_HOME }}
+          key: ${{ steps.avd-cache.outputs.cache-primary-key }}
       - name: Validate in Android
         if: steps.plan.outputs.pending == 'true'
-        run: |
-          set -euo pipefail
-          adb start-server
-          emulator -avd lumina-validation -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -partition-size 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          pid=$!
-          trap 'rc=$?; if [ "$rc" -ne 0 ]; then cat "$RUNNER_TEMP/emulator.log" || true; fi; timeout 10 adb emu kill >/dev/null 2>&1 || true; kill "$pid" 2>/dev/null || true; exit "$rc"' EXIT
-          deadline=$((SECONDS + 300))
-          while :; do
-            if ! kill -0 "$pid" 2>/dev/null; then
-              echo "Android Emulator exited before boot completed" >&2
-              exit 1
-            fi
-            if [[ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then
-              break
-            fi
-            if (( SECONDS >= deadline )); then
-              echo "Android boot timed out" >&2
-              exit 124
-            fi
-            sleep 2
-          done
-          python3 validation/validate.py run
+        run: bash validation/emulator.sh validate
       - name: Preserve emulator log
         if: failure() && steps.plan.outputs.pending == 'true'
         uses: actions/upload-artifact@v4

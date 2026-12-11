@@ -92,6 +92,7 @@ def plan(directory):
         "emulator_revision": os.environ["EMULATOR_REVISION"],
         "runner": sha256(Path(__file__)),
         "workflow": sha256(ROOT / ".github/workflows/validation.yml"),
+        "emulator_launcher": sha256(ROOT / "validation/emulator.sh"),
         "repository_reader": sha256(ROOT / "website/repository.py"),
         "release_reader": sha256(ROOT / "scripts/release_io.py"),
         "dependency_resolver": sha256(ROOT / "scripts/recipes.py"),
@@ -180,7 +181,7 @@ def validate(name, entry, baseline):
     prefix = case + "/prefix"
     quote = shlex.quote
     checked("mkdir -p " + quote(prefix) + " " + quote(case + "/home") + " " + quote(case + "/tmp"))
-    checked("tar -xf " + REMOTE + "/bootstrap.tar -C " + quote(prefix))
+    checked("tar --no-same-owner -xf " + REMOTE + "/bootstrap.tar -C " + quote(prefix))
     env = ("export PATH=" + quote(prefix + "/bin:/system/bin") +
            " HOME=" + quote(case + "/home") + " TMPDIR=" + quote(case + "/tmp") +
            " LUMINA_ROOT=" + quote(prefix) + "; cd " + quote(case + "/home") + " || exit 1; ")
