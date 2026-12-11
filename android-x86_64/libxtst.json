@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libxtst",
+  "build_keys": [
+    "fceb02ef8671d4b211f0cfdfa511252f406d34be56cec352ddf161c237066e82"
+  ]
+}
