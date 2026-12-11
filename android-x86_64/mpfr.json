@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "mpfr",
+  "build_keys": [
+    "087c3819bc85747d2a2b04e39e84b769ad30e88513f9a91136e194fec843c9fb"
+  ]
+}
