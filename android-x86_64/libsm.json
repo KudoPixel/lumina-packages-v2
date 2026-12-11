@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libsm",
+  "build_keys": [
+    "18e96daf5a4f86e3a18265b9df13bcd68922f831576b7fb3e17d26975a187f5d"
+  ]
+}
