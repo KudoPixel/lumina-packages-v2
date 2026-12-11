@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "fontconfig",
+  "build_keys": [
+    "3424c4745d756f9868e679a3fbd006aab12b0b2423a1fd4d15c72f64bf5ed22a"
+  ]
+}
