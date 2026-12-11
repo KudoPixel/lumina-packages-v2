@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "cups",
+  "build_keys": [
+    "690b9a08030ac13a6ebd388743191480b24b03e5511123bb180db42fafd89f3f"
+  ]
+}
