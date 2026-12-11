@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libandroid-execinfo",
+  "build_keys": [
+    "99d9a6041f791b1290c789609de13b365b7990170ee5876a1aef924452d613e6"
+  ]
+}
