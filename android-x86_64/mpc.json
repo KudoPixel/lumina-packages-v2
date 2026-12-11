@@ -3,6 +3,7 @@
   "profile": "android-x86_64",
   "recipe": "mpc",
   "build_keys": [
-    "a89ecf44b6615143d8baa37a8048523e1e77f56a48c3e1ecc34c53723d5baba2"
+    "a89ecf44b6615143d8baa37a8048523e1e77f56a48c3e1ecc34c53723d5baba2",
+    "e457f0f1affbdc8c5b270c03fca24fca49df707eb8fb6fad06e5e8c9d4eb3248"
   ]
 }
