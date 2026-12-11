@@ -5,6 +5,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -98,11 +99,17 @@ def plan(directory):
         "release_reader": sha256(ROOT / "scripts/release_io.py"),
         "dependency_resolver": sha256(ROOT / "scripts/recipes.py"),
     }
+    undefined = sorted(set(catalog) - set(definitions))
+    if undefined:
+        print("No smoke test defined:", ", ".join(undefined), flush=True)
     baseline = sorted(closure(["pacman"], catalog))
     head = state_head()
     pending = {}
     for name, definition in sorted(definitions.items()):
-        commands = definition["commands"]
+        commands = definition.get("commands", [])
+        probe = definition.get("probe")
+        if not commands and not probe:
+            raise ValueError("Empty smoke test: " + name)
         if not NAME.fullmatch(name):
             raise ValueError("Invalid test package name: " + name)
         if name not in catalog:
@@ -118,7 +125,16 @@ def plan(directory):
         if previous.get("key") == key and previous.get("status") == "passed":
             print("Already validated:", name)
             continue
+        check = None
+        if probe:
+            matches = [path for path in catalog[name]["files"]
+                       if re.fullmatch(probe["pattern"], path)]
+            if probe["kind"] == "library":
+                matches.sort(key=lambda path: (not path.endswith(".so"), path.endswith(".a"), path))
+            check = {"kind": probe["kind"], "path": matches[0] if matches else None,
+                     "pattern": probe["pattern"]}
         pending[name] = {"key": key, "version": catalog[name]["version"], "commands": commands,
+                         "probe": check, "fixtures": definition.get("fixtures", {}),
                          "installed": {p: catalog[p]["version"] for p in installed},
                          "files": [catalog[p]["filename"] for p in dependencies if p not in baseline]}
     if pending:

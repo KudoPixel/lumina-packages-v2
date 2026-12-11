@@ -136,7 +136,10 @@ public final class Runner extends Instrumentation {
 
     private Output command(List<String> args, int timeout) throws Exception {
         List<String> actual = new ArrayList<>(args);
-        actual.set(0, new File(prefix, "bin/" + actual.get(0)).getAbsolutePath());
+        String executable = actual.get(0);
+        actual.set(0, executable.startsWith("./")
+                ? new File(home, executable.substring(2)).getAbsolutePath()
+                : new File(prefix, "bin/" + executable).getAbsolutePath());
         File stdout = new File(tmp, "stdout"), stderr = new File(tmp, "stderr");
         ProcessBuilder builder = new ProcessBuilder(actual).directory(home)
                 .redirectOutput(stdout).redirectError(stderr);
@@ -194,6 +197,42 @@ public final class Runner extends Instrumentation {
         return true;
     }
 
+    private boolean probe(JSONObject check) throws Exception {
+        if (check.isNull("path")) {
+            log.append("No package-owned file matches ").append(check.getString("pattern")).append('\n');
+            return false;
+        }
+        String path = check.getString("path");
+        File file = new File(prefix, path);
+        if (!file.isFile() || file.length() == 0 ||
+                !file.getCanonicalPath().startsWith(prefix.getCanonicalPath() + "/")) {
+            log.append("Missing or invalid payload: ").append(path).append('\n');
+            return false;
+        }
+        String kind = check.getString("kind");
+        if ("library".equals(kind) && !path.endsWith(".a")) {
+            try {
+                System.load(file.getAbsolutePath());
+            } catch (UnsatisfiedLinkError failure) {
+                log.append("Library load failed: ").append(failure).append('\n');
+                return false;
+            }
+        } else if ("archive".equals(kind) || ("library".equals(kind) && path.endsWith(".a"))) {
+            byte[] magic = new byte[8];
+            try (DataInputStream in = new DataInputStream(new FileInputStream(file))) {
+                in.readFully(magic);
+            }
+            if (!Arrays.equals(magic, "!<arch>\n".getBytes(StandardCharsets.US_ASCII))) {
+                log.append("Invalid archive header: ").append(path).append('\n');
+                return false;
+            }
+        } else if (!"file".equals(kind)) {
+            throw new IllegalArgumentException("Unknown probe: " + kind);
+        }
+        log.append(kind).append(": ").append(path).append(" OK\n");
+        return true;
+    }
+
     private String validate(JSONObject request) throws Exception {
         if (!installed(request.getJSONObject("baseline"))) {
             log.append("Bootstrap package database check failed\n");
@@ -220,6 +259,16 @@ public final class Runner extends Instrumentation {
             return "failed";
         }
         if (!installed(request.getJSONObject("installed"))) return "failed";
+        if (!request.isNull("probe") && !probe(request.getJSONObject("probe"))) return "failed";
+        JSONObject fixtures = request.getJSONObject("fixtures");
+        for (Iterator<String> names = fixtures.keys(); names.hasNext();) {
+            String name = names.next();
+            if (!name.matches("[a-zA-Z0-9][a-zA-Z0-9._-]*"))
+                throw new IllegalArgumentException("Invalid fixture filename");
+            try (OutputStream out = new FileOutputStream(new File(home, name))) {
+                out.write(fixtures.getString(name).getBytes(StandardCharsets.UTF_8));
+            }
+        }
         JSONArray tests = request.getJSONArray("commands");
         for (int i = 0; i < tests.length(); i++) {
             JSONObject test = tests.getJSONObject(i);

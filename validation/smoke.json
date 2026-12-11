@@ -1,4 +1,561 @@
 {
+  "alsa-lib": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "android-sysroot": {
+    "probe": {
+      "kind": "file",
+      "pattern": "sysroot/usr/include/stdio\\.h"
+    }
+  },
+  "bzip2": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "ca-certificates": {
+    "probe": {
+      "kind": "file",
+      "pattern": "etc/ssl/certs/ca-certificates\\.crt"
+    }
+  },
+  "clang": {
+    "commands": [
+      {
+        "command": [
+          "clang",
+          "smoke.c",
+          "-o",
+          "smoke"
+        ]
+      },
+      {
+        "command": [
+          "./smoke"
+        ],
+        "stdout": ""
+      }
+    ],
+    "fixtures": {
+      "smoke.c": "int main(void) { return 0; }\n"
+    }
+  },
+  "cmake": {
+    "commands": [
+      {
+        "command": [
+          "cmake",
+          "-P",
+          "smoke.cmake"
+        ]
+      }
+    ],
+    "fixtures": {
+      "smoke.cmake": "math(EXPR result \"6 * 7\")\nif(NOT result EQUAL 42)\n  message(FATAL_ERROR \"Unexpected result\")\nendif()\n"
+    }
+  },
+  "compiler-rt": {
+    "probe": {
+      "kind": "archive",
+      "pattern": "lib/clang/[^/]+/lib/linux/libclang_rt\\.builtins-[^/]+-android\\.a"
+    }
+  },
+  "composer": {
+    "commands": [
+      {
+        "command": [
+          "composer",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "cups": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "esp-idf": {
+    "commands": [
+      {
+        "command": [
+          "idf.py",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "esp-idf-python": {
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "-c",
+          "import click, serial; print('ok')"
+        ],
+        "stdout": "ok"
+      }
+    ]
+  },
+  "esptool": {
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "-m",
+          "esptool",
+          "version"
+        ]
+      }
+    ]
+  },
+  "esptool-usbfd": {
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "-c",
+          "import esptool_usbfd; print('ok')"
+        ],
+        "stdout": "ok"
+      }
+    ]
+  },
+  "fontconfig": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "freetype": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "git": {
+    "commands": [
+      {
+        "command": [
+          "git",
+          "init",
+          "--quiet",
+          "."
+        ],
+        "stdout": ""
+      },
+      {
+        "command": [
+          "git",
+          "rev-parse",
+          "--is-inside-work-tree"
+        ],
+        "stdout": "true"
+      }
+    ]
+  },
+  "gmp": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "gnupg": {
+    "commands": [
+      {
+        "command": [
+          "gpg",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "gpgme": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libalpm": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libandroid-execinfo": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libandroid-glob": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libandroid-shmem": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libandroid-spawn": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libandroid-sysv-semaphore": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libarchive": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libassuan": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libc++": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libcrypt": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libcurl": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libexpat": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libffi": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libgcrypt": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libgpg-error": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libice": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libiconv": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libksba": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libnpth": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libpkgconf": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libpng": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libsm": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libusb": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libusbserial": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libuuid": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libx11": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libxau": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libxcb": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libxdmcp": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libxext": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libxfixes": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libxi": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libxml2": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libxrandr": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libxrender": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libxt": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libxtst": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libzip": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "lld": {
+    "commands": [
+      {
+        "command": [
+          "ld.lld",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "llvm": {
+    "commands": [
+      {
+        "command": [
+          "llvm-ar",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "make": {
+    "commands": [
+      {
+        "command": [
+          "make",
+          "-f",
+          "Makefile",
+          "SHELL=/system/bin/sh"
+        ],
+        "stdout": "42"
+      }
+    ],
+    "fixtures": {
+      "Makefile": "all:\n\t@echo 42\n"
+    }
+  },
+  "mariadb": {
+    "commands": [
+      {
+        "command": [
+          "mariadb",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "mpc": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "mpfr": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "ncurses": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "nginx": {
+    "commands": [
+      {
+        "command": [
+          "nginx",
+          "-v"
+        ]
+      }
+    ]
+  },
+  "ninja": {
+    "commands": [
+      {
+        "command": [
+          "ninja",
+          "-f",
+          "build.ninja",
+          "-t",
+          "targets"
+        ],
+        "stdout": "all: phony"
+      }
+    ],
+    "fixtures": {
+      "build.ninja": "build all: phony\n"
+    }
+  },
+  "nodejs": {
+    "commands": [
+      {
+        "command": [
+          "node",
+          "-e",
+          "const crypto = require('node:crypto'); console.log(crypto.createHash('sha256').update('abc').digest('hex'))"
+        ],
+        "stdout": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      }
+    ]
+  },
+  "npm": {
+    "commands": [
+      {
+        "command": [
+          "npm",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "oniguruma": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "openjdk-25": {
+    "commands": [
+      {
+        "command": [
+          "javac",
+          "Smoke.java"
+        ]
+      },
+      {
+        "command": [
+          "java",
+          "-cp",
+          ".",
+          "Smoke"
+        ],
+        "stdout": "42"
+      }
+    ],
+    "fixtures": {
+      "Smoke.java": "public class Smoke { public static void main(String[] args) { System.out.println(42); } }\n"
+    }
+  },
+  "openssl": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
   "pacman": {
     "packages": [
       "sqlite"
@@ -54,36 +611,63 @@
       }
     ]
   },
-  "git": {
+  "pcre2": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "php": {
     "commands": [
       {
         "command": [
-          "git",
-          "init",
-          "--quiet",
-          "."
+          "php",
+          "-r",
+          "echo 6*7;"
         ],
-        "stdout": ""
-      },
-      {
-        "command": [
-          "git",
-          "rev-parse",
-          "--is-inside-work-tree"
-        ],
-        "stdout": "true"
+        "stdout": "42"
       }
     ]
   },
-  "sqlite": {
+  "php-fpm": {
     "commands": [
       {
         "command": [
-          "sqlite3",
-          ":memory:",
-          "CREATE TABLE t(n INTEGER); INSERT INTO t VALUES (21); SELECT n*2 FROM t;"
+          "php-fpm",
+          "-v"
+        ]
+      }
+    ]
+  },
+  "pkgconf": {
+    "commands": [
+      {
+        "command": [
+          "pkgconf",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "postgresql": {
+    "commands": [
+      {
+        "command": [
+          "psql",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "pyserial-usbfd": {
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "-c",
+          "import usbfd_serial; print('ok')"
         ],
-        "stdout": "42"
+        "stdout": "ok"
       }
     ]
   },
@@ -99,16 +683,202 @@
       }
     ]
   },
-  "nodejs": {
+  "python-pip": {
     "commands": [
       {
         "command": [
-          "node",
-          "-e",
-          "const crypto = require('node:crypto'); console.log(crypto.createHash('sha256').update('abc').digest('hex'))"
-        ],
-        "stdout": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+          "python3",
+          "-m",
+          "pip",
+          "--version"
+        ]
       }
     ]
+  },
+  "redis": {
+    "commands": [
+      {
+        "command": [
+          "redis-server",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "riscv32-esp-elf": {
+    "commands": [
+      {
+        "command": [
+          "riscv32-esp-elf-gcc",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "riscv32-esp-elf-binutils": {
+    "commands": [
+      {
+        "command": [
+          "riscv32-esp-elf-ld",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "riscv32-esp-elf-gcc": {
+    "commands": [
+      {
+        "command": [
+          "riscv32-esp-elf-gcc",
+          "-ffreestanding",
+          "-c",
+          "smoke.c",
+          "-o",
+          "smoke.o"
+        ]
+      }
+    ],
+    "fixtures": {
+      "smoke.c": "int answer(void) { return 42; }\n"
+    }
+  },
+  "riscv32-esp-elf-libgcc": {
+    "probe": {
+      "kind": "archive",
+      "pattern": "libexec/esp/riscv32-esp-elf/(?:.*/)?libgcc\\.a"
+    }
+  },
+  "riscv32-esp-elf-libstdc++": {
+    "probe": {
+      "kind": "archive",
+      "pattern": "libexec/esp/riscv32-esp-elf/(?:.*/)?libstdc\\+\\+\\.a"
+    }
+  },
+  "riscv32-esp-elf-newlib": {
+    "probe": {
+      "kind": "archive",
+      "pattern": "libexec/esp/riscv32-esp-elf/(?:.*/)?libc\\.a"
+    }
+  },
+  "riscv32-esp-elf-picolibc": {
+    "probe": {
+      "kind": "archive",
+      "pattern": "libexec/esp/riscv32-esp-elf/(?:.*/)?libc\\.a"
+    }
+  },
+  "sqlite": {
+    "commands": [
+      {
+        "command": [
+          "sqlite3",
+          ":memory:",
+          "CREATE TABLE t(n INTEGER); INSERT INTO t VALUES (21); SELECT n*2 FROM t;"
+        ],
+        "stdout": "42"
+      }
+    ]
+  },
+  "xcb-proto": {
+    "probe": {
+      "kind": "file",
+      "pattern": "share/xcb/xproto\\.xml"
+    }
+  },
+  "xorg-util-macros": {
+    "probe": {
+      "kind": "file",
+      "pattern": "share/aclocal/xorg-macros\\.m4"
+    }
+  },
+  "xorgproto": {
+    "probe": {
+      "kind": "file",
+      "pattern": "include/X11/X\\.h"
+    }
+  },
+  "xtensa-esp-elf": {
+    "commands": [
+      {
+        "command": [
+          "xtensa-esp-elf-gcc",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "xtensa-esp-elf-binutils": {
+    "commands": [
+      {
+        "command": [
+          "xtensa-esp-elf-ld",
+          "--version"
+        ]
+      }
+    ]
+  },
+  "xtensa-esp-elf-gcc": {
+    "commands": [
+      {
+        "command": [
+          "xtensa-esp-elf-gcc",
+          "-ffreestanding",
+          "-c",
+          "smoke.c",
+          "-o",
+          "smoke.o"
+        ]
+      }
+    ],
+    "fixtures": {
+      "smoke.c": "int answer(void) { return 42; }\n"
+    }
+  },
+  "xtensa-esp-elf-libgcc": {
+    "probe": {
+      "kind": "archive",
+      "pattern": "libexec/esp/xtensa-esp-elf/(?:.*/)?libgcc\\.a"
+    }
+  },
+  "xtensa-esp-elf-libstdc++": {
+    "probe": {
+      "kind": "archive",
+      "pattern": "libexec/esp/xtensa-esp-elf/(?:.*/)?libstdc\\+\\+\\.a"
+    }
+  },
+  "xtensa-esp-elf-newlib": {
+    "probe": {
+      "kind": "archive",
+      "pattern": "libexec/esp/xtensa-esp-elf/(?:.*/)?libc\\.a"
+    }
+  },
+  "xtensa-esp-elf-picolibc": {
+    "probe": {
+      "kind": "archive",
+      "pattern": "libexec/esp/xtensa-esp-elf/(?:.*/)?libc\\.a"
+    }
+  },
+  "xtrans": {
+    "probe": {
+      "kind": "file",
+      "pattern": "include/X11/Xtrans/[^/]+\\.(?:h|c)"
+    }
+  },
+  "xz": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "zlib": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "zstd": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
   }
 }
