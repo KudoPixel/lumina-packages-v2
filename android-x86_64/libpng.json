@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libpng",
+  "build_keys": [
+    "86fceeed635fb522c98a10e8d104e082f760e64c217bac9e525796f2c0919b50"
+  ]
+}
