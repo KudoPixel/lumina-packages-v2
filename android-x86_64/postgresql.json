@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "postgresql",
+  "build_keys": [
+    "023d66990462a33a0a4ec5fcce220feac9422eb0aac78e646b9685c3ef377899"
+  ]
+}
