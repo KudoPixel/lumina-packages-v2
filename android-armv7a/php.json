@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "php",
+  "build_keys": [
+    "545b789479839c8a022d330d97c5d42a076b74ceae964e646e19a37a067f4f8e"
+  ]
+}
