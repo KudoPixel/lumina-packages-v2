@@ -18,6 +18,8 @@ run("patch", "-p1", "--batch", "--forward", "-i",
     RECIPE_DIR / "readline-standard-strchr.patch", cwd=src)
 run("patch", "-p1", "--batch", "--forward", "-i",
     RECIPE_DIR / "android-ushort.patch", cwd=src)
+run("patch", "-p1", "--batch", "--forward", "-i",
+    RECIPE_DIR / "get-password-ctype.patch", cwd=src)
 
 env = target_env(globals())
 env["PATH"] = str(host / "strings") + ":" + env["PATH"]
