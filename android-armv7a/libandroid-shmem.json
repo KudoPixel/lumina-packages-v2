@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libandroid-shmem",
+  "build_keys": [
+    "2329946ba061f26bdd62c0d79679efa1c189406f892d550e9c1ffee0109d70f6"
+  ]
+}
