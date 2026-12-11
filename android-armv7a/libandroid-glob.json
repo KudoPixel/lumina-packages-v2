@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libandroid-glob",
+  "build_keys": [
+    "4273bef63b348e036e1b3f5f302ffc6c6775d9cf37c1a6a3b124d11c6239d024"
+  ]
+}
