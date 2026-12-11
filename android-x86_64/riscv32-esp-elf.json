@@ -3,6 +3,7 @@
   "profile": "android-x86_64",
   "recipe": "riscv32-esp-elf",
   "build_keys": [
-    "3e1d9acabd9b0e394267e9ed522ca05fa516dc350c93adac90c90390241e79af"
+    "3e1d9acabd9b0e394267e9ed522ca05fa516dc350c93adac90c90390241e79af",
+    "6e0a3aea1da93bd4161b8a85ef541841f32e0e92ac225ab594c1fb84df582fcd"
   ]
 }
