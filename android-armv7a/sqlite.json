@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "sqlite",
+  "build_keys": [
+    "e91a4ca87ea14b003c64d94a11a59d5f8fa5bf441fa5f901fc1b6f9fba73890e"
+  ]
+}
