@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "alsa-lib",
+  "build_keys": [
+    "597feb657471c8b6754e5d882dede31df35c65e8dd2b25f03aef44cb4ada0937"
+  ]
+}
