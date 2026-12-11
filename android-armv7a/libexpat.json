@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libexpat",
+  "build_keys": [
+    "c59fdac7960377459a225acef7c335a98b676331ce681b69e859ed844657b742"
+  ]
+}
