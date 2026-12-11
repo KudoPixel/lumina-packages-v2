@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "fontconfig",
+  "build_keys": [
+    "065c3b17e3ba010930eb9c579a38b10ee715e3385ae2b1603d81f869384838fa"
+  ]
+}
