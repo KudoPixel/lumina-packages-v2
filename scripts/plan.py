@@ -182,7 +182,7 @@ def main():
             changed = command("git", "diff", "--name-only", args.before, "HEAD").splitlines()
         except subprocess.CalledProcessError:
             changed = ["scripts/build.py"]
-        if any(p.startswith(("scripts/", "profiles/", ".github/workflows/")) for p in changed):
+        if any(p.startswith(("scripts/", "profiles/")) or p in (".github/workflows/build.yml", ".github/workflows/recipe.yml") for p in changed):
             requested.update(recipes)
         else:
             requested.update(p.split("/")[1] for p in changed

@@ -41,7 +41,7 @@ Signing uses the configured GPG private key, passphrase and expected fingerprint
 
 The planner resolves the current recipe catalog against uploaded package archives, detached signatures and repository index entries. A recipe is pending if any current output is missing its archive, signature or index entry.
 
-Pushes select pending changed recipes, their pending dependencies and affected pending dependents. Changes to shared scripts, profiles or workflows select all pending recipes. Manual dispatch accepts comma- or space-separated recipe or package names; an empty selection processes all pending recipes.
+Pushes select pending changed recipes, their pending dependencies and affected pending dependents. Changes to shared scripts, profiles or package build workflows (`build.yml` and `recipe.yml`) select all pending recipes. Manual dispatch accepts comma- or space-separated recipe or package names; an empty selection processes all pending recipes.
 
 On automatic runs, additional pending recipes with complete signed assets, a matching successful build receipt or an exact successful package cache are eligible for publication recovery. A recovery recipe is selected only when its pending dependencies are selected for build or recovery. Named manual dispatches retain their explicit scope.
 
