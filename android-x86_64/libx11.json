@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libx11",
+  "build_keys": [
+    "789f6a1761215fadf488d15e55774827f8aa275f38ada76dd863b753391ddef5"
+  ]
+}
