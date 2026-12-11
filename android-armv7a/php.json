@@ -3,6 +3,7 @@
   "profile": "android-armv7a",
   "recipe": "php",
   "build_keys": [
-    "545b789479839c8a022d330d97c5d42a076b74ceae964e646e19a37a067f4f8e"
+    "545b789479839c8a022d330d97c5d42a076b74ceae964e646e19a37a067f4f8e",
+    "9c6785d82e4f0119db48ea833df481c02e71db44d4117e86d75d08440e1cde18"
   ]
 }
