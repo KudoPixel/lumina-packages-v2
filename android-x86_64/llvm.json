@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "llvm",
+  "build_keys": [
+    "a4a94f987a491094e98209d35297cb7ff66d32b6d086350a4efc1054cd5f3a0a"
+  ]
+}
