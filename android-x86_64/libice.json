@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libice",
+  "build_keys": [
+    "bebfbc28eb9e57190485c83cde6001819ea817886201fdcbb59c006178dea9eb"
+  ]
+}
