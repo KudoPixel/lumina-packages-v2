@@ -3,6 +3,7 @@
   "profile": "android-x86_64",
   "recipe": "esp-idf-python",
   "build_keys": [
+    "1214df8c527b0bc210eb90e27f24dc8ece3ace8490142bff4c975449f106ced4",
     "c10e433c65852b90536d97854f52ef38fd6a0d38d11878588bcb4fc6741866c3"
   ]
 }
