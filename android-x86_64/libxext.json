@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libxext",
+  "build_keys": [
+    "0ef1039d68e1799c9eaa32769a3ab2fc78877d6aa22f12976c0298e4a3707f8a"
+  ]
+}
