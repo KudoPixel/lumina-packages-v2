@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libxrender",
+  "build_keys": [
+    "530c9142cceab5b9fbc81efa7dcff4c76713b5a3ea71a4f33e5f4bb0e7544cad"
+  ]
+}
