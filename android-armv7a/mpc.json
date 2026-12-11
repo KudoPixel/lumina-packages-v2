@@ -3,6 +3,7 @@
   "profile": "android-armv7a",
   "recipe": "mpc",
   "build_keys": [
-    "009e96728fcf85e57bd62f91e8d920935b402739be554eced34259139488ebd0"
+    "009e96728fcf85e57bd62f91e8d920935b402739be554eced34259139488ebd0",
+    "57d5c6ee1b803098fff2283e9fc61f6b7cc402d32c2c9ac377d937ff0ff83434"
   ]
 }
