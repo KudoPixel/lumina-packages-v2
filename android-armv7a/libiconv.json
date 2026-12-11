@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libiconv",
+  "build_keys": [
+    "5c30e9618a048328738d39516f4aec0d7e044eb20ff588017fd98fdf1ef5f1f3"
+  ]
+}
