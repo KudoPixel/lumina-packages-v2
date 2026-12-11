@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libice",
+  "build_keys": [
+    "899f31ca9f0e0c96aa4d12cc39404fbfcd003de7e8fcbea9d3c59a45d47565a7"
+  ]
+}
