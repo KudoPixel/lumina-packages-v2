@@ -115,7 +115,7 @@ jobs:
           from pathlib import Path
           path = Path(os.environ["ANDROID_AVD_HOME"]) / "lumina-validation.avd/config.ini"
           settings = {"hw.cpu.ncore": "2", "hw.ramSize": "1536",
-                      "disk.dataPartition.size": "4G", "hw.gpu.enabled": "yes",
+                      "disk.dataPartition.size": "12G", "hw.gpu.enabled": "yes",
                       "hw.gpu.mode": "swiftshader_indirect"}
           lines = [line for line in path.read_text().splitlines()
                    if line.split("=", 1)[0].strip() not in settings]
