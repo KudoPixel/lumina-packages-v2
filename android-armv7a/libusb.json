@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libusb",
+  "build_keys": [
+    "5e7edc3820003ddd69b710ed34f3ae273e7a030f871bb640cae46d2adf2be3b3"
+  ]
+}
