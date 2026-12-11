@@ -21,6 +21,9 @@ run(host_python, "-m", "venv", venv, env=host_env)
 python = venv / "bin/python"
 pip = (python, "-m", "pip", "--isolated")
 run(*pip, "install", "pip==26.1.2", "cibuildwheel==4.3.1", env=host_env)
+if PROFILE["arch"] == "armv7h":
+    import runpy
+    runpy.run_path(str(RECIPE_DIR / "armv7_wheels.py"))["prepare"](globals(), python, host_env)
 report = WORK / "resolve.json"
 run(*pip, "install", "--dry-run", "--ignore-installed", "--report", report,
     "-r", RECIPE_DIR / "requirements.txt", "-c", RECIPE_DIR / "constraints.txt", env=host_env)

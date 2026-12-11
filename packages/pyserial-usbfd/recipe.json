@@ -3,7 +3,11 @@
   "name": "pyserial-usbfd",
   "version": "0.1.0",
   "pkgrel": 1,
-  "profiles": ["android-aarch64","android-x86_64"],
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
   "adapter": "custom",
   "description": "pySerial transport for open USB device descriptors",
   "url": "https://github.com/KudoPixel/lumina-packages-v2",

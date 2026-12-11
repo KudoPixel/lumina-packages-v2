@@ -3,7 +3,11 @@
   "name": "python",
   "version": "3.14.10",
   "pkgrel": 1,
-  "profiles": ["android-aarch64","android-x86_64"],
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
   "adapter": "custom",
   "description": "CPython interpreter, standard library and development headers",
   "url": "https://python.org/",

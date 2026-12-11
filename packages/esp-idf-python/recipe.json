@@ -3,7 +3,11 @@
   "name": "esp-idf-python",
   "version": "6.1.1",
   "pkgrel": 1,
-  "profiles": ["android-aarch64","android-x86_64"],
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
   "adapter": "custom",
   "description": "Python build environment for ESP-IDF",
   "url": "https://github.com/espressif/esp-idf",

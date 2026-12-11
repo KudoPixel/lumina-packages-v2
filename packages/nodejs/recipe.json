@@ -3,7 +3,11 @@
   "name": "nodejs",
   "version": "24.23.0",
   "pkgrel": 1,
-  "profiles": ["android-aarch64","android-x86_64"],
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
   "adapter": "custom",
   "description": "Node.js LTS JavaScript runtime and native addon headers",
   "url": "https://nodejs.org/",
@@ -67,6 +71,7 @@
   },
   "host_packages": [
     "clang",
-    "g++"
+    "g++",
+    "g++-multilib"
   ]
 }

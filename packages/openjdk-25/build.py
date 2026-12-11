@@ -5,7 +5,11 @@ from native import apply_patches, port_files, target_env, host_env
 
 src = fetch(RECIPE["sources"][0])
 boot = fetch(RECIPE["sources"][1])
-apply_patches(globals(), src, port_files(globals()))
+ports = port_files(globals())
+arm_patches = {"0012", "0013", "0017", "0018", "0021", "0027", "0030"}
+if PROFILE["arch"] != "armv7h":
+    ports = {name: path for name, path in ports.items() if name.split("-", 1)[0] not in arm_patches}
+apply_patches(globals(), src, ports)
 
 # Keep temporary files in the caller's environment instead of a distribution prefix.
 linux = src / "src/hotspot/os/linux/os_linux.cpp"
@@ -42,7 +46,9 @@ for key in ("JAVA_HOME", "CC", "CXX", "CFLAGS", "CXXFLAGS", "CPPFLAGS", "LDFLAGS
 env["PATH"] = str(TOOL / "bin") + os.pathsep + env["PATH"]
 target_cflags = "-I" + str(DEPS / "include") + " -DLE_STANDALONE"
 target_ldflags = "-L" + str(DEPS / "lib") + " -L" + str(compat) + " -Wl,--as-needed -Wl,--undefined-version -landroid-shmem -landroid-spawn"
-run("bash", "configure",
+arm_options = ["--with-abi-profile=arm-vfp-sflt",
+               "--with-jvm-features=-g1gc,-link-time-opt"] if PROFILE["arch"] == "armv7h" else []
+run("bash", "configure", *arm_options,
     "--with-boot-jdk=" + str(boot),
     "--openjdk-target=" + TRIPLE,
     "--with-sysroot=" + str(TOOL / "sysroot"),

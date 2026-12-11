@@ -3,7 +3,11 @@
   "name": "python-pip",
   "version": "26.1.2",
   "pkgrel": 1,
-  "profiles": ["android-aarch64","android-x86_64"],
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
   "adapter": "custom",
   "description": "Python package installer",
   "url": "https://pip.pypa.io/",
