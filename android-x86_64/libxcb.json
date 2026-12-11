@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libxcb",
+  "build_keys": [
+    "9555eb603fc364b46b8ab315ce589e8f2f5402bafa3923455d05839f43d4224d"
+  ]
+}
