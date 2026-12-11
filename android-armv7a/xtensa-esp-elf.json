@@ -3,6 +3,7 @@
   "profile": "android-armv7a",
   "recipe": "xtensa-esp-elf",
   "build_keys": [
+    "0176330631862d14a2e2711315418c33a227bdc34fdd7d1b92e8bf61b105cf37",
     "934907cf9ecb44e1312cec912dae80ee750b7c828d9262c08b1bac85e171e652"
   ]
 }
