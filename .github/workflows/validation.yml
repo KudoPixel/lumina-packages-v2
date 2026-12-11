@@ -23,41 +23,69 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
-      VALIDATION_DIR: ${{ runner.temp }}/lumina-validation
       IMAGE: system-images;android-28;google_apis;x86_64
       ANDROID_SERIAL: emulator-5554
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Configure Android SDK paths
+        run: |
+          echo "VALIDATION_DIR=$RUNNER_TEMP/lumina-validation" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$RUNNER_TEMP/lumina-android-sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$RUNNER_TEMP/lumina-android-sdk" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/lumina-android-sdk"
+      - name: Restore Android SDK
+        id: sdk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.ANDROID_HOME }}
+          key: android-sdk-v1-ubuntu-24.04-x86_64-api28-google-apis-12266719
+      - name: Set up Android SDK
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '12266719'
+          packages: ''
+          log-accepted-android-sdk-licenses: false
+      - name: Install Android runtime tools
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        run: sdkmanager --install platform-tools emulator "$IMAGE"
       - name: Resolve Android environment
         run: |
           set -euo pipefail
-          revision=$(sdkmanager --list --channel=0 | awk -F'|' -v image="$IMAGE" '{ p=$1; gsub(/^[ \t]+|[ \t\r]+$/, "", p); if (p==image) { v=$2; gsub(/^[ \t]+|[ \t\r]+$/, "", v); print v } }' | sort -V | tail -1)
-          test -n "$revision"
-          echo "IMAGE_REVISION=$revision" >> "$GITHUB_ENV"
+          tools=$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/avdmanager' -type f -print -quit)
+          test -n "$tools"
+          dirname "$tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          revision=$(sed -n 's/^Pkg.Revision *= *//p' "$ANDROID_HOME/system-images/android-28/google_apis/x86_64/source.properties")
           version=$(sed -n 's/^Pkg.Revision *= *//p' "$ANDROID_HOME/emulator/source.properties")
+          test -n "$revision"
           test -n "$version"
+          echo "IMAGE_REVISION=$revision" >> "$GITHUB_ENV"
           echo "EMULATOR_REVISION=$version" >> "$GITHUB_ENV"
+      - name: Save Android SDK
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.ANDROID_HOME }}
+          key: ${{ steps.sdk-cache.outputs.cache-primary-key }}
       - name: Plan validation
         id: plan
         run: python3 validation/validate.py plan
-      - name: Install Android system image
+      - name: Create Android virtual device
         if: steps.plan.outputs.pending == 'true'
         run: |
           set -euo pipefail
-          sdkmanager --install "$IMAGE"
-          revision=$(sed -n 's/^Pkg.Revision *= *//p' "$ANDROID_HOME/system-images/android-28/google_apis/x86_64/source.properties")
-          test "$revision" = "$IMAGE_REVISION"
           echo no | avdmanager create avd --force --name lumina-validation --package "$IMAGE"
           sudo chmod a+rw /dev/kvm
-          emulator -accel-check
           command -v zstd >/dev/null || sudo apt-get install -y zstd
       - name: Validate in Android
         if: steps.plan.outputs.pending == 'true'
         run: |
           set -euo pipefail
-          emulator -avd lumina-validation -port 5554 -accel on -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -partition-size 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator -avd lumina-validation -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -partition-size 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           pid=$!
           trap 'adb emu kill >/dev/null 2>&1 || true; kill "$pid" 2>/dev/null || true' EXIT
           timeout 300 adb wait-for-device
