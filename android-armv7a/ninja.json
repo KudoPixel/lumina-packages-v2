@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "ninja",
+  "build_keys": [
+    "6dcd3737be2fe1e8d0068aa4348574d4ff21a09e54e3ff7871754308375c9a95"
+  ]
+}
