@@ -30,6 +30,30 @@ AS_IF([test "$ac_cv_have_decl_res_nsearch" = yes &&
 if text.count(old) != 1:
     raise RuntimeError("Unexpected PHP DNS feature check")
 dns_config.write_text(text.replace(old, new))
+# Resolve OPcache's default lock directory through PHP's native temporary
+# directory API, preserving explicit opcache.lockfile_path configuration.
+module = src / "ext/opcache/zend_accelerator_module.c"
+text = module.read_text()
+old = 'STD_PHP_INI_ENTRY("opcache.lockfile_path"             , "/tmp"'
+if text.count(old) != 1:
+    raise RuntimeError("Unexpected OPcache lock directory default")
+module.write_text(text.replace(old, 'STD_PHP_INI_ENTRY("opcache.lockfile_path"             , ""'))
+allocator = src / "ext/opcache/zend_shared_alloc.c"
+text = allocator.read_text()
+old = '#include "zend_shared_alloc.h"'
+if text.count(old) != 1:
+    raise RuntimeError("Unexpected OPcache allocator headers")
+text = text.replace(old, old + '\n#include "main/php_open_temporary_file.h"')
+old = "void zend_shared_alloc_create_lock(char *lockfile_path)"
+if text.count(old) != 1:
+    raise RuntimeError("Unexpected OPcache lock declaration")
+text = text.replace(old, "void zend_shared_alloc_create_lock(const char *lockfile_path)")
+old = "zend_shared_alloc_create_lock(ZCG(accel_directives).lockfile_path);"
+if text.count(old) != 1:
+    raise RuntimeError("Unexpected OPcache lock initialization")
+allocator.write_text(text.replace(old,
+    "const char *lock_path = ZCG(accel_directives).lockfile_path;\n"
+    "\tzend_shared_alloc_create_lock(lock_path && *lock_path ? lock_path : php_get_temporary_directory());"))
 run("./buildconf", "--force", cwd=src, env=host_env())
 target = WORK / "target"
 target.mkdir()

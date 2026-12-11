@@ -326,6 +326,7 @@ def build(g):
             path.write_text('#!/system/bin/sh\nexec "$(dirname "$0")/../libexec/esp/'
                             + target + '/bin/' + tool.name + '" "$@"\n')
             path.chmod(0o755)
+    host_machine = {"aarch64": 183, "armv7h": 40, "x86_64": 62}[g["PROFILE"]["arch"]]
     for p in sorted(prefix.rglob("*")):
         if p.is_symlink():
             destination = os.readlink(p)
@@ -339,7 +340,7 @@ def build(g):
             p.unlink()
             continue
         header = elf_header(p)
-        if header and header[1] == 183:
+        if header and header[1] == host_machine:
             run(g["TOOL"] / "bin/llvm-strip", "--strip-unneeded", p)
             info = subprocess.check_output([str(g["TOOL"] / "bin/llvm-readelf"), "-d", str(p)], text=True)
             if "Dynamic section" in info:

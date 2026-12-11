@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "libffi",
   "version": "3.8.3",
-  "pkgrel": 1,
+  "pkgrel": 2,
   "profiles": ["android-aarch64", "android-x86_64", "android-armv7a"],
   "adapter": "custom",
   "description": "Foreign function interface library",

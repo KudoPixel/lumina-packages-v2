@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "riscv32-esp-elf",
   "version": "15.2.0_20251204",
-  "pkgrel": 2,
+  "pkgrel": 3,
   "profiles": ["android-aarch64","android-x86_64","android-armv7a"],
   "adapter": "custom",
   "description": "Complete Espressif GNU cross toolchain for riscv32-esp-elf",
@@ -13,12 +13,12 @@
     "BSD-3-Clause"
   ],
   "dependencies": [
-    "riscv32-esp-elf-gcc=15.2.0_20251204-2",
-    "riscv32-esp-elf-binutils=15.2.0_20251204-2",
-    "riscv32-esp-elf-newlib=15.2.0_20251204-2",
-    "riscv32-esp-elf-picolibc=15.2.0_20251204-2",
-    "riscv32-esp-elf-libgcc=15.2.0_20251204-2",
-    "riscv32-esp-elf-libstdc++=15.2.0_20251204-2"
+    "riscv32-esp-elf-gcc=15.2.0_20251204-3",
+    "riscv32-esp-elf-binutils=15.2.0_20251204-3",
+    "riscv32-esp-elf-newlib=15.2.0_20251204-3",
+    "riscv32-esp-elf-picolibc=15.2.0_20251204-3",
+    "riscv32-esp-elf-libgcc=15.2.0_20251204-3",
+    "riscv32-esp-elf-libstdc++=15.2.0_20251204-3"
   ],
   "build_dependencies": [
     "gmp",
@@ -38,10 +38,10 @@
         "mpc",
         "libc++",
         "zlib",
-        "riscv32-esp-elf-binutils=15.2.0_20251204-2",
-        "riscv32-esp-elf-newlib=15.2.0_20251204-2",
-        "riscv32-esp-elf-libgcc=15.2.0_20251204-2",
-        "riscv32-esp-elf-libstdc++=15.2.0_20251204-2"
+        "riscv32-esp-elf-binutils=15.2.0_20251204-3",
+        "riscv32-esp-elf-newlib=15.2.0_20251204-3",
+        "riscv32-esp-elf-libgcc=15.2.0_20251204-3",
+        "riscv32-esp-elf-libstdc++=15.2.0_20251204-3"
       ]
     },
     {
@@ -61,8 +61,8 @@
       "name": "riscv32-esp-elf-picolibc",
       "description": "Picolibc alternative target C library and startup files for riscv32-esp-elf",
       "dependencies": [
-        "riscv32-esp-elf-libgcc=15.2.0_20251204-2",
-        "riscv32-esp-elf-libstdc++=15.2.0_20251204-2"
+        "riscv32-esp-elf-libgcc=15.2.0_20251204-3",
+        "riscv32-esp-elf-libstdc++=15.2.0_20251204-3"
       ]
     },
     {
@@ -74,7 +74,7 @@
       "name": "riscv32-esp-elf-libstdc++",
       "description": "GNU C++ target standard library and headers for riscv32-esp-elf",
       "dependencies": [
-        "riscv32-esp-elf-libgcc=15.2.0_20251204-2"
+        "riscv32-esp-elf-libgcc=15.2.0_20251204-3"
       ]
     }
   ],

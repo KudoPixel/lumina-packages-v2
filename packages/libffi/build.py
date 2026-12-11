@@ -21,3 +21,6 @@ notice.mkdir(parents=True, exist_ok=True)
 for p in src.iterdir():
     if p.is_file() and p.name.upper().startswith(("LICENSE", "COPYING", "COPYRIGHT")):
         shutil.copy2(p, notice / p.name)
+
+# GNU Info directory indexes are generated for the installation, not owned by packages.
+(WORK / "payload/share/info/dir").unlink(missing_ok=True)

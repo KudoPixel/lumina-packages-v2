@@ -70,6 +70,8 @@ run(src / "configure", "--host=" + TRIPLE, "--prefix=" + str(PREFIX),
 args = [
     "PROFILE=",  # Never consume a host or target PGO profile in this cross-build.
     "prefix=" + str(PREFIX), "CC=" + ENV["CC"], "AR=" + ENV["AR"],
+    "template_dir=share/git-core/templates", "gitexecdir=libexec/git-core",
+    "ETC_GITCONFIG=etc/gitconfig", "ETC_GITATTRIBUTES=etc/gitattributes",
     "SHELL=/bin/sh", "SHELL_PATH=/system/bin/sh",
     "PROCFS_EXECUTABLE_PATH=/proc/self/exe", "NO_GETTEXT=1", "NO_ICONV=1", "NO_EXPAT=1",
     "NO_PERL=1", "NO_PYTHON=1", "NO_TCLTK=1", "NO_RUST=1", "NO_NSEC=1",

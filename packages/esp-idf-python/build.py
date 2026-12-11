@@ -92,11 +92,12 @@ for item in sorted(resolved, key=lambda x: canonical(x["metadata"]["name"])):
         records = {r["filename"]: r for r in json.load(response)["urls"]}
     dest = WORK / "wheel-download" / key
     dest.mkdir(parents=True)
-    try:
-        run(*pip, "download", "--no-deps", "--only-binary=:all:", *target_options,
-            "--dest", dest, name + "==" + version, env=host_env)
-    except subprocess.CalledProcessError:
-        pass
+    if key != "pyserial":
+        try:
+            run(*pip, "download", "--no-deps", "--only-binary=:all:", *target_options,
+                "--dest", dest, name + "==" + version, env=host_env)
+        except subprocess.CalledProcessError:
+            pass
     found = list(dest.glob("*.whl"))
     if found:
         if len(found) != 1 or found[0].name not in records:
@@ -113,6 +114,14 @@ for item in sorted(resolved, key=lambda x: canonical(x["metadata"]["name"])):
         if key == "esptool" and record["digests"]["sha256"] != RECIPE["sources"][0]["sha256"]:
             raise RuntimeError("esptool source checksum differs from recipe")
         source = extract_source(download(record), WORK / "python-sources" / key)
+        if key == "pyserial":
+            for relative in ("serial/tools/list_ports_posix.py", "serial/serialposix.py"):
+                module = source / relative
+                text = module.read_text()
+                old = "if plat[:5] == 'linux':"
+                if text.count(old) != 1:
+                    raise RuntimeError("Unexpected pySerial platform detection: " + relative)
+                module.write_text(text.replace(old, "if plat.startswith(('linux', 'android')):"))
         if key == "cffi":
             setup = source / "setup.py"
             text = setup.read_text()
@@ -127,7 +136,7 @@ for item in sorted(resolved, key=lambda x: canonical(x["metadata"]["name"])):
             if text.count(old) != 1:
                 raise RuntimeError("Unexpected psutil platform detection")
             common.write_text(text.replace(old, 'LINUX = sys.platform.startswith(("linux", "android"))'))
-        if item["download_info"]["url"].endswith((".tar.gz", ".zip", ".tar.bz2", ".tar.xz")):
+        if key == "pyserial" or item["download_info"]["url"].endswith((".tar.gz", ".zip", ".tar.bz2", ".tar.xz")):
             try:
                 run(*pip, "wheel", "--no-deps", "--wheel-dir", dest, source, env=host_env)
             except subprocess.CalledProcessError:
