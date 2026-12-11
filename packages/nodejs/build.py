@@ -44,15 +44,20 @@ for config in (src / "deps/openssl").glob("openssl*.gypi"):
     if text != original:
         config.write_text(text)
 if PROFILE["arch"] == "x86_64":
-    openssl = src / "deps/openssl"
-    for name in ("configuration_asm.h", "configuration_no-asm.h"):
-        config = openssl / "config" / name
+    # Keep generated public and internal OpenSSL headers on the same ABI.
+    old = "#if defined(__linux) && !defined(__ANDROID__)"
+    new = "#if defined(__linux) && (!defined(__ANDROID__) || defined(__x86_64__))"
+    selectors = set()
+    for config in sorted((src / "deps/openssl/config").glob("*.h")):
         text = config.read_text()
-        old = "#if defined(__linux) && !defined(__ANDROID__)"
-        new = "#if defined(__linux) && (!defined(__ANDROID__) || defined(__x86_64__))"
-        if text.count(old) != 1:
-            raise RuntimeError("Unexpected OpenSSL configuration selector: " + name)
-        config.write_text(text.replace(old, new))
+        if old in text:
+            config.write_text(text.replace(old, new))
+            selectors.add(config.name)
+    required = {"configuration_asm.h", "configuration_no-asm.h",
+                "bn_conf_asm.h", "bn_conf_no-asm.h"}
+    if not required <= selectors:
+        raise RuntimeError("Missing OpenSSL architecture selectors: " +
+                           ", ".join(sorted(required - selectors)))
 for name in ("openssl_asm.gypi", "openssl_asm_avx2.gypi"):
     if '"android"' not in (src / "deps/openssl" / name).read_text():
         raise RuntimeError("Missing Android OpenSSL architecture mapping: " + name)
