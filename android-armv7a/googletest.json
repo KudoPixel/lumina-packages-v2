@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "googletest",
+  "build_keys": [
+    "50c35bd0ae4f314ea94174e58d1ce14fcb66eb36fd72372a4694f6ad879c0494"
+  ]
+}
