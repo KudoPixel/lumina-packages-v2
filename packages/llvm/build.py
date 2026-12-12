@@ -110,10 +110,14 @@ for item in PREFIX.rglob("*"):
     # Static development archives are not required for the native toolchain.
     if item.suffix in (".a", ".la") or relative.parts[:2] == ("lib", "cmake"):
         continue
-    name = owner(relative)
+    link_target = item.resolve(strict=True).relative_to(PREFIX.resolve()) if item.is_symlink() else None
+    name = owner(link_target if link_target is not None else relative)
     dest = roots[name] / relative
     dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(item, dest, follow_symlinks=False)
+    if link_target is not None:
+        dest.symlink_to(os.path.relpath(roots[name] / link_target, dest.parent))
+    else:
+        shutil.copy2(item, dest)
     if not dest.is_symlink():
         with dest.open("rb") as f:
             elf = f.read(4) == b"\x7fELF"
