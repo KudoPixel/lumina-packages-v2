@@ -365,6 +365,41 @@
       "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
     }
   },
+  "gradle": {
+    "commands": [
+      {
+        "command": [
+          "gradle",
+          "--version"
+        ],
+        "timeout": 120
+      },
+      {
+        "command": [
+          "gradle",
+          "--offline",
+          "--no-daemon",
+          "--console=plain",
+          "classes"
+        ],
+        "timeout": 240
+      },
+      {
+        "command": [
+          "java",
+          "-cp",
+          "build/classes/java/main",
+          "Smoke"
+        ],
+        "stdout": "42"
+      }
+    ],
+    "fixtures": {
+      "settings.gradle": "rootProject.name = 'smoke'\n",
+      "build.gradle": "plugins { id 'java' }\n",
+      "src/main/java/Smoke.java": "public class Smoke { public static void main(String[] args) { System.out.println(42); } }\n"
+    }
+  },
   "jdtls": {
     "commands": [
       {
