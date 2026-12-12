@@ -38,6 +38,7 @@
       {
         "command": [
           "aidl",
+          "--include=.",
           "-o.",
           "IExample.aidl"
         ]
