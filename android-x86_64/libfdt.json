@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libfdt",
+  "build_keys": [
+    "d6131bce8e262e0f50f9c8f6175dbd2aa4b704a90b10c1ada43d8414b17307aa"
+  ]
+}
