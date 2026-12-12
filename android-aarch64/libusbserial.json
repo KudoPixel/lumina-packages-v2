@@ -3,6 +3,7 @@
   "profile": "android-aarch64",
   "recipe": "libusbserial",
   "build_keys": [
-    "71252987c0801e7e04d81a5ee70f0808d72e8da91695dd7da44375a5691eed98"
+    "71252987c0801e7e04d81a5ee70f0808d72e8da91695dd7da44375a5691eed98",
+    "e2a08b2448dcd669ace8807b843eecdfe97300041567856113ab5f7c06f4e8cc"
   ]
 }
