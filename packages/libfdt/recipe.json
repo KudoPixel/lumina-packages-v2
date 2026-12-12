@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "name": "libfdt",
+  "version": "1.8.1",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64"
+  ],
+  "adapter": "custom",
+  "description": "Flattened device tree library",
+  "url": "https://git.kernel.org/pub/scm/utils/dtc/dtc.git/",
+  "license": [
+    "BSD-2-Clause",
+    "GPL-2.0-or-later"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "libfdt"
+  ],
+  "sources": [
+    {
+      "name": "dtc",
+      "url": "https://git.kernel.org/pub/scm/utils/dtc/dtc.git/snapshot/dtc-1.8.1.tar.gz",
+      "sha256": "74b50bb19134f6562490afea53e59953dd6c4afb17e5ccb60be32221262d3390"
+    }
+  ],
+  "build_inputs": [
+    "scripts/meson_android.py"
+  ]
+}

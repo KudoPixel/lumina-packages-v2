@@ -248,6 +248,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['git'] }}
     secrets: inherit
+  recipe_android_aarch64_glib:
+    name: glib (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_libffi, recipe_android_aarch64_libiconv, recipe_android_aarch64_pacman, recipe_android_aarch64_pcre2]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['glib'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libffi'] || needs.recipe_android_aarch64_libffi.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libiconv'] || needs.recipe_android_aarch64_libiconv.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pcre2'] || needs.recipe_android_aarch64_pcre2.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: glib
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['glib'] }}
+    secrets: inherit
   recipe_android_aarch64_gmp:
     name: gmp (android-aarch64)
     needs: [plan_android_aarch64, recipe_android_aarch64_pacman]
@@ -380,6 +392,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['libexpat'] }}
     secrets: inherit
+  recipe_android_aarch64_libfdt:
+    name: libfdt (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['libfdt'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libfdt
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['libfdt'] }}
+    secrets: inherit
   recipe_android_aarch64_libffi:
     name: libffi (android-aarch64)
     needs: [plan_android_aarch64, recipe_android_aarch64_pacman]
@@ -416,6 +440,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['libiconv'] }}
     secrets: inherit
+  recipe_android_aarch64_libpixman:
+    name: libpixman (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['libpixman'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libpixman
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['libpixman'] }}
+    secrets: inherit
   recipe_android_aarch64_libpng:
     name: libpng (android-aarch64)
     needs: [plan_android_aarch64, recipe_android_aarch64_pacman]
@@ -439,6 +475,18 @@ jobs:
       recipe: libprotobuf
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['libprotobuf'] }}
+    secrets: inherit
+  recipe_android_aarch64_libslirp:
+    name: libslirp (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_glib, recipe_android_aarch64_libffi, recipe_android_aarch64_libiconv, recipe_android_aarch64_pacman, recipe_android_aarch64_pcre2]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['libslirp'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['glib'] || needs.recipe_android_aarch64_glib.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libffi'] || needs.recipe_android_aarch64_libffi.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libiconv'] || needs.recipe_android_aarch64_libiconv.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pcre2'] || needs.recipe_android_aarch64_pcre2.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libslirp
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['libslirp'] }}
     secrets: inherit
   recipe_android_aarch64_libsm:
     name: libsm (android-aarch64)
@@ -895,6 +943,18 @@ jobs:
       recipe: python-pip
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['python-pip'] }}
+    secrets: inherit
+  recipe_android_aarch64_qemu:
+    name: qemu (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_bzip2, recipe_android_aarch64_glib, recipe_android_aarch64_libandroid_shmem, recipe_android_aarch64_libfdt, recipe_android_aarch64_libffi, recipe_android_aarch64_libiconv, recipe_android_aarch64_libpixman, recipe_android_aarch64_libpng, recipe_android_aarch64_libslirp, recipe_android_aarch64_ncurses, recipe_android_aarch64_pacman, recipe_android_aarch64_pcre2]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['qemu'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['bzip2'] || needs.recipe_android_aarch64_bzip2.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['glib'] || needs.recipe_android_aarch64_glib.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libandroid-shmem'] || needs.recipe_android_aarch64_libandroid_shmem.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libfdt'] || needs.recipe_android_aarch64_libfdt.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libffi'] || needs.recipe_android_aarch64_libffi.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libiconv'] || needs.recipe_android_aarch64_libiconv.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libpixman'] || needs.recipe_android_aarch64_libpixman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libpng'] || needs.recipe_android_aarch64_libpng.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libslirp'] || needs.recipe_android_aarch64_libslirp.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['ncurses'] || needs.recipe_android_aarch64_ncurses.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pcre2'] || needs.recipe_android_aarch64_pcre2.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: qemu
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['qemu'] }}
     secrets: inherit
   recipe_android_aarch64_redis:
     name: redis (android-aarch64)
@@ -2298,6 +2358,18 @@ jobs:
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['git'] }}
     secrets: inherit
+  recipe_android_x86_64_glib:
+    name: glib (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_libffi, recipe_android_x86_64_libiconv, recipe_android_x86_64_pacman, recipe_android_x86_64_pcre2]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['glib'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libffi'] || needs.recipe_android_x86_64_libffi.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libiconv'] || needs.recipe_android_x86_64_libiconv.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pcre2'] || needs.recipe_android_x86_64_pcre2.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: glib
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['glib'] }}
+    secrets: inherit
   recipe_android_x86_64_gmp:
     name: gmp (android-x86_64)
     needs: [plan_android_x86_64, recipe_android_x86_64_pacman]
@@ -2430,6 +2502,18 @@ jobs:
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['libexpat'] }}
     secrets: inherit
+  recipe_android_x86_64_libfdt:
+    name: libfdt (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['libfdt'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libfdt
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['libfdt'] }}
+    secrets: inherit
   recipe_android_x86_64_libffi:
     name: libffi (android-x86_64)
     needs: [plan_android_x86_64, recipe_android_x86_64_pacman]
@@ -2466,6 +2550,18 @@ jobs:
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['libiconv'] }}
     secrets: inherit
+  recipe_android_x86_64_libpixman:
+    name: libpixman (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['libpixman'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libpixman
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['libpixman'] }}
+    secrets: inherit
   recipe_android_x86_64_libpng:
     name: libpng (android-x86_64)
     needs: [plan_android_x86_64, recipe_android_x86_64_pacman]
@@ -2489,6 +2585,18 @@ jobs:
       recipe: libprotobuf
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['libprotobuf'] }}
+    secrets: inherit
+  recipe_android_x86_64_libslirp:
+    name: libslirp (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_glib, recipe_android_x86_64_libffi, recipe_android_x86_64_libiconv, recipe_android_x86_64_pacman, recipe_android_x86_64_pcre2]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['libslirp'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['glib'] || needs.recipe_android_x86_64_glib.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libffi'] || needs.recipe_android_x86_64_libffi.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libiconv'] || needs.recipe_android_x86_64_libiconv.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pcre2'] || needs.recipe_android_x86_64_pcre2.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libslirp
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['libslirp'] }}
     secrets: inherit
   recipe_android_x86_64_libsm:
     name: libsm (android-x86_64)
@@ -2945,6 +3053,18 @@ jobs:
       recipe: python-pip
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['python-pip'] }}
+    secrets: inherit
+  recipe_android_x86_64_qemu:
+    name: qemu (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_bzip2, recipe_android_x86_64_glib, recipe_android_x86_64_libandroid_shmem, recipe_android_x86_64_libfdt, recipe_android_x86_64_libffi, recipe_android_x86_64_libiconv, recipe_android_x86_64_libpixman, recipe_android_x86_64_libpng, recipe_android_x86_64_libslirp, recipe_android_x86_64_ncurses, recipe_android_x86_64_pacman, recipe_android_x86_64_pcre2]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['qemu'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['bzip2'] || needs.recipe_android_x86_64_bzip2.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['glib'] || needs.recipe_android_x86_64_glib.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libandroid-shmem'] || needs.recipe_android_x86_64_libandroid_shmem.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libfdt'] || needs.recipe_android_x86_64_libfdt.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libffi'] || needs.recipe_android_x86_64_libffi.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libiconv'] || needs.recipe_android_x86_64_libiconv.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libpixman'] || needs.recipe_android_x86_64_libpixman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libpng'] || needs.recipe_android_x86_64_libpng.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libslirp'] || needs.recipe_android_x86_64_libslirp.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['ncurses'] || needs.recipe_android_x86_64_ncurses.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pcre2'] || needs.recipe_android_x86_64_pcre2.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: qemu
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['qemu'] }}
     secrets: inherit
   recipe_android_x86_64_redis:
     name: redis (android-x86_64)

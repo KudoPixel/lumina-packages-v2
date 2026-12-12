@@ -331,6 +331,12 @@
       }
     ]
   },
+  "glib": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
   "gmp": {
     "probe": {
       "kind": "library",
@@ -468,6 +474,12 @@
       "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
     }
   },
+  "libfdt": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
   "libffi": {
     "probe": {
       "kind": "library",
@@ -510,6 +522,12 @@
       "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
     }
   },
+  "libpixman": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
   "libpkgconf": {
     "probe": {
       "kind": "library",
@@ -544,6 +562,12 @@
     "probe": {
       "kind": "library",
       "pattern": "lib/libprotobuf\\.so(?:\\.[^/]*)?"
+    }
+  },
+  "libslirp": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
     }
   },
   "libsm": {
@@ -967,6 +991,441 @@
           "-m",
           "pip",
           "--version"
+        ]
+      }
+    ]
+  },
+  "qemu-common": {
+    "probe": {
+      "kind": "resource",
+      "pattern": "share/qemu/bios-256k\\.bin"
+    }
+  },
+  "qemu-system-aarch64": {
+    "packages": [
+      "python"
+    ],
+    "fixtures": {
+      "machine.py": "import json, subprocess, sys\nfrom pathlib import Path\narch = sys.argv[1]\nmachine = \"pc\" if arch in (\"i386\", \"x86_64\") else \"virt\"\nargs = [\"qemu-system-\" + arch, \"-machine\", machine, \"-accel\", \"tcg\",\n        \"-m\", \"64M\", \"-S\", \"-nodefaults\", \"-display\", \"none\", \"-serial\", \"none\",\n        \"-monitor\", \"none\", \"-qmp\", \"stdio\"]\nif arch == \"aarch64\":\n    args += [\"-cpu\", \"cortex-a57\"]\ncommands = [{\"execute\": \"qmp_capabilities\", \"id\": \"cap\"},\n            {\"execute\": \"query-status\", \"id\": \"status\"},\n            {\"execute\": \"quit\", \"id\": \"quit\"}]\nresult = subprocess.run(args, input=\"\".join(json.dumps(c)+\"\\n\" for c in commands),\n                        text=True, capture_output=True, timeout=40)\nif result.returncode:\n    raise RuntimeError(result.stderr + result.stdout)\nreplies = [json.loads(line) for line in result.stdout.splitlines() if line.startswith(\"{\")]\nassert any(\"QMP\" in reply for reply in replies), replies\nassert any(reply.get(\"id\") == \"status\" and reply.get(\"return\", {}).get(\"running\") is False\n           for reply in replies), replies\nassert any(reply.get(\"id\") == \"quit\" and \"return\" in reply for reply in replies), replies\nprint(\"ok\")\n"
+    },
+    "commands": [
+      {
+        "command": [
+          "qemu-system-aarch64",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "qemu-system-aarch64",
+          "-machine",
+          "help"
+        ]
+      },
+      {
+        "command": [
+          "python3",
+          "machine.py",
+          "aarch64"
+        ],
+        "stdout": "ok",
+        "timeout": 60
+      }
+    ]
+  },
+  "qemu-system-arm": {
+    "packages": [
+      "python"
+    ],
+    "fixtures": {
+      "machine.py": "import json, subprocess, sys\nfrom pathlib import Path\narch = sys.argv[1]\nmachine = \"pc\" if arch in (\"i386\", \"x86_64\") else \"virt\"\nargs = [\"qemu-system-\" + arch, \"-machine\", machine, \"-accel\", \"tcg\",\n        \"-m\", \"64M\", \"-S\", \"-nodefaults\", \"-display\", \"none\", \"-serial\", \"none\",\n        \"-monitor\", \"none\", \"-qmp\", \"stdio\"]\nif arch == \"aarch64\":\n    args += [\"-cpu\", \"cortex-a57\"]\ncommands = [{\"execute\": \"qmp_capabilities\", \"id\": \"cap\"},\n            {\"execute\": \"query-status\", \"id\": \"status\"},\n            {\"execute\": \"quit\", \"id\": \"quit\"}]\nresult = subprocess.run(args, input=\"\".join(json.dumps(c)+\"\\n\" for c in commands),\n                        text=True, capture_output=True, timeout=40)\nif result.returncode:\n    raise RuntimeError(result.stderr + result.stdout)\nreplies = [json.loads(line) for line in result.stdout.splitlines() if line.startswith(\"{\")]\nassert any(\"QMP\" in reply for reply in replies), replies\nassert any(reply.get(\"id\") == \"status\" and reply.get(\"return\", {}).get(\"running\") is False\n           for reply in replies), replies\nassert any(reply.get(\"id\") == \"quit\" and \"return\" in reply for reply in replies), replies\nprint(\"ok\")\n"
+    },
+    "commands": [
+      {
+        "command": [
+          "qemu-system-arm",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "qemu-system-arm",
+          "-machine",
+          "help"
+        ]
+      },
+      {
+        "command": [
+          "python3",
+          "machine.py",
+          "arm"
+        ],
+        "stdout": "ok",
+        "timeout": 60
+      }
+    ]
+  },
+  "qemu-system-i386": {
+    "packages": [
+      "python"
+    ],
+    "fixtures": {
+      "machine.py": "import json, subprocess, sys\nfrom pathlib import Path\narch = sys.argv[1]\nmachine = \"pc\" if arch in (\"i386\", \"x86_64\") else \"virt\"\nargs = [\"qemu-system-\" + arch, \"-machine\", machine, \"-accel\", \"tcg\",\n        \"-m\", \"64M\", \"-S\", \"-nodefaults\", \"-display\", \"none\", \"-serial\", \"none\",\n        \"-monitor\", \"none\", \"-qmp\", \"stdio\"]\nif arch == \"aarch64\":\n    args += [\"-cpu\", \"cortex-a57\"]\ncommands = [{\"execute\": \"qmp_capabilities\", \"id\": \"cap\"},\n            {\"execute\": \"query-status\", \"id\": \"status\"},\n            {\"execute\": \"quit\", \"id\": \"quit\"}]\nresult = subprocess.run(args, input=\"\".join(json.dumps(c)+\"\\n\" for c in commands),\n                        text=True, capture_output=True, timeout=40)\nif result.returncode:\n    raise RuntimeError(result.stderr + result.stdout)\nreplies = [json.loads(line) for line in result.stdout.splitlines() if line.startswith(\"{\")]\nassert any(\"QMP\" in reply for reply in replies), replies\nassert any(reply.get(\"id\") == \"status\" and reply.get(\"return\", {}).get(\"running\") is False\n           for reply in replies), replies\nassert any(reply.get(\"id\") == \"quit\" and \"return\" in reply for reply in replies), replies\nprint(\"ok\")\n"
+    },
+    "commands": [
+      {
+        "command": [
+          "qemu-system-i386",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "qemu-system-i386",
+          "-machine",
+          "help"
+        ]
+      },
+      {
+        "command": [
+          "python3",
+          "machine.py",
+          "i386"
+        ],
+        "stdout": "ok",
+        "timeout": 60
+      }
+    ]
+  },
+  "qemu-system-riscv32": {
+    "packages": [
+      "python"
+    ],
+    "fixtures": {
+      "machine.py": "import json, subprocess, sys\nfrom pathlib import Path\narch = sys.argv[1]\nmachine = \"pc\" if arch in (\"i386\", \"x86_64\") else \"virt\"\nargs = [\"qemu-system-\" + arch, \"-machine\", machine, \"-accel\", \"tcg\",\n        \"-m\", \"64M\", \"-S\", \"-nodefaults\", \"-display\", \"none\", \"-serial\", \"none\",\n        \"-monitor\", \"none\", \"-qmp\", \"stdio\"]\nif arch == \"aarch64\":\n    args += [\"-cpu\", \"cortex-a57\"]\ncommands = [{\"execute\": \"qmp_capabilities\", \"id\": \"cap\"},\n            {\"execute\": \"query-status\", \"id\": \"status\"},\n            {\"execute\": \"quit\", \"id\": \"quit\"}]\nresult = subprocess.run(args, input=\"\".join(json.dumps(c)+\"\\n\" for c in commands),\n                        text=True, capture_output=True, timeout=40)\nif result.returncode:\n    raise RuntimeError(result.stderr + result.stdout)\nreplies = [json.loads(line) for line in result.stdout.splitlines() if line.startswith(\"{\")]\nassert any(\"QMP\" in reply for reply in replies), replies\nassert any(reply.get(\"id\") == \"status\" and reply.get(\"return\", {}).get(\"running\") is False\n           for reply in replies), replies\nassert any(reply.get(\"id\") == \"quit\" and \"return\" in reply for reply in replies), replies\nprint(\"ok\")\n"
+    },
+    "commands": [
+      {
+        "command": [
+          "qemu-system-riscv32",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "qemu-system-riscv32",
+          "-machine",
+          "help"
+        ]
+      },
+      {
+        "command": [
+          "python3",
+          "machine.py",
+          "riscv32"
+        ],
+        "stdout": "ok",
+        "timeout": 60
+      }
+    ]
+  },
+  "qemu-system-riscv64": {
+    "packages": [
+      "python"
+    ],
+    "fixtures": {
+      "machine.py": "import json, subprocess, sys\nfrom pathlib import Path\narch = sys.argv[1]\nmachine = \"pc\" if arch in (\"i386\", \"x86_64\") else \"virt\"\nargs = [\"qemu-system-\" + arch, \"-machine\", machine, \"-accel\", \"tcg\",\n        \"-m\", \"64M\", \"-S\", \"-nodefaults\", \"-display\", \"none\", \"-serial\", \"none\",\n        \"-monitor\", \"none\", \"-qmp\", \"stdio\"]\nif arch == \"aarch64\":\n    args += [\"-cpu\", \"cortex-a57\"]\ncommands = [{\"execute\": \"qmp_capabilities\", \"id\": \"cap\"},\n            {\"execute\": \"query-status\", \"id\": \"status\"},\n            {\"execute\": \"quit\", \"id\": \"quit\"}]\nresult = subprocess.run(args, input=\"\".join(json.dumps(c)+\"\\n\" for c in commands),\n                        text=True, capture_output=True, timeout=40)\nif result.returncode:\n    raise RuntimeError(result.stderr + result.stdout)\nreplies = [json.loads(line) for line in result.stdout.splitlines() if line.startswith(\"{\")]\nassert any(\"QMP\" in reply for reply in replies), replies\nassert any(reply.get(\"id\") == \"status\" and reply.get(\"return\", {}).get(\"running\") is False\n           for reply in replies), replies\nassert any(reply.get(\"id\") == \"quit\" and \"return\" in reply for reply in replies), replies\nprint(\"ok\")\n"
+    },
+    "commands": [
+      {
+        "command": [
+          "qemu-system-riscv64",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "qemu-system-riscv64",
+          "-machine",
+          "help"
+        ]
+      },
+      {
+        "command": [
+          "python3",
+          "machine.py",
+          "riscv64"
+        ],
+        "stdout": "ok",
+        "timeout": 60
+      }
+    ]
+  },
+  "qemu-system-x86_64": {
+    "packages": [
+      "python"
+    ],
+    "fixtures": {
+      "machine.py": "import json, subprocess, sys\nfrom pathlib import Path\narch = sys.argv[1]\nmachine = \"pc\" if arch in (\"i386\", \"x86_64\") else \"virt\"\nargs = [\"qemu-system-\" + arch, \"-machine\", machine, \"-accel\", \"tcg\",\n        \"-m\", \"64M\", \"-S\", \"-nodefaults\", \"-display\", \"none\", \"-serial\", \"none\",\n        \"-monitor\", \"none\", \"-qmp\", \"stdio\"]\nif arch == \"aarch64\":\n    args += [\"-cpu\", \"cortex-a57\"]\ncommands = [{\"execute\": \"qmp_capabilities\", \"id\": \"cap\"},\n            {\"execute\": \"query-status\", \"id\": \"status\"},\n            {\"execute\": \"quit\", \"id\": \"quit\"}]\nresult = subprocess.run(args, input=\"\".join(json.dumps(c)+\"\\n\" for c in commands),\n                        text=True, capture_output=True, timeout=40)\nif result.returncode:\n    raise RuntimeError(result.stderr + result.stdout)\nreplies = [json.loads(line) for line in result.stdout.splitlines() if line.startswith(\"{\")]\nassert any(\"QMP\" in reply for reply in replies), replies\nassert any(reply.get(\"id\") == \"status\" and reply.get(\"return\", {}).get(\"running\") is False\n           for reply in replies), replies\nassert any(reply.get(\"id\") == \"quit\" and \"return\" in reply for reply in replies), replies\nprint(\"ok\")\n"
+    },
+    "commands": [
+      {
+        "command": [
+          "qemu-system-x86_64",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "qemu-system-x86_64",
+          "-machine",
+          "help"
+        ]
+      },
+      {
+        "command": [
+          "python3",
+          "machine.py",
+          "x86_64"
+        ],
+        "stdout": "ok",
+        "timeout": 60
+      }
+    ]
+  },
+  "qemu-user-aarch64": {
+    "packages": [
+      "python"
+    ],
+    "fixtures": {
+      "guest.py": "import struct, sys, pathlib\nmachine, bits, flags, code = {\n    \"x86_64\": (62, 64, 0, \"b83c000000bf2a0000000f05\"),\n    \"i386\": (3, 32, 0, \"b801000000bb2a000000cd80\"),\n    \"aarch64\": (183, 64, 0, \"400580d2a80b80d2010000d4\"),\n    \"arm\": (40, 32, 0x05000000, \"2a00a0e30170a0e3000000ef\"),\n    \"riscv32\": (243, 32, 0, \"1305a0029308d00573000000\"),\n    \"riscv64\": (243, 64, 0, \"1305a0029308d00573000000\"),\n}[sys.argv[1]]\ncode = bytes.fromhex(code)\nident = b\"\\x7fELF\" + bytes([2 if bits == 64 else 1, 1, 1]) + bytes(9)\n# A single read/execute PT_LOAD contains the ELF header and entry point.\nbase = 0x10000\nif bits == 64:\n    offset = 64 + 56\n    header = struct.pack(\"<16sHHIQQQIHHHHHH\", ident, 2, machine, 1,\n                         base + offset, 64, 0, flags, 64, 56, 1, 0, 0, 0)\n    phdr = struct.pack(\"<IIQQQQQQ\", 1, 5, 0, base, base,\n                       offset + len(code), offset + len(code), 0x1000)\nelse:\n    offset = 52 + 32\n    header = struct.pack(\"<16sHHIIIIIHHHHHH\", ident, 2, machine, 1,\n                         base + offset, 52, 0, flags, 52, 32, 1, 0, 0, 0)\n    phdr = struct.pack(\"<IIIIIIII\", 1, 0, base, base,\n                       offset + len(code), offset + len(code), 5, 0x1000)\npath = pathlib.Path(\"guest\")\npath.write_bytes(header + phdr + code)\npath.chmod(0o700)\n"
+    },
+    "commands": [
+      {
+        "command": [
+          "qemu-aarch64",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "python3",
+          "guest.py",
+          "aarch64"
+        ]
+      },
+      {
+        "command": [
+          "qemu-aarch64",
+          "guest"
+        ],
+        "exit_code": 42
+      }
+    ]
+  },
+  "qemu-user-arm": {
+    "packages": [
+      "python"
+    ],
+    "fixtures": {
+      "guest.py": "import struct, sys, pathlib\nmachine, bits, flags, code = {\n    \"x86_64\": (62, 64, 0, \"b83c000000bf2a0000000f05\"),\n    \"i386\": (3, 32, 0, \"b801000000bb2a000000cd80\"),\n    \"aarch64\": (183, 64, 0, \"400580d2a80b80d2010000d4\"),\n    \"arm\": (40, 32, 0x05000000, \"2a00a0e30170a0e3000000ef\"),\n    \"riscv32\": (243, 32, 0, \"1305a0029308d00573000000\"),\n    \"riscv64\": (243, 64, 0, \"1305a0029308d00573000000\"),\n}[sys.argv[1]]\ncode = bytes.fromhex(code)\nident = b\"\\x7fELF\" + bytes([2 if bits == 64 else 1, 1, 1]) + bytes(9)\n# A single read/execute PT_LOAD contains the ELF header and entry point.\nbase = 0x10000\nif bits == 64:\n    offset = 64 + 56\n    header = struct.pack(\"<16sHHIQQQIHHHHHH\", ident, 2, machine, 1,\n                         base + offset, 64, 0, flags, 64, 56, 1, 0, 0, 0)\n    phdr = struct.pack(\"<IIQQQQQQ\", 1, 5, 0, base, base,\n                       offset + len(code), offset + len(code), 0x1000)\nelse:\n    offset = 52 + 32\n    header = struct.pack(\"<16sHHIIIIIHHHHHH\", ident, 2, machine, 1,\n                         base + offset, 52, 0, flags, 52, 32, 1, 0, 0, 0)\n    phdr = struct.pack(\"<IIIIIIII\", 1, 0, base, base,\n                       offset + len(code), offset + len(code), 5, 0x1000)\npath = pathlib.Path(\"guest\")\npath.write_bytes(header + phdr + code)\npath.chmod(0o700)\n"
+    },
+    "commands": [
+      {
+        "command": [
+          "qemu-arm",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "python3",
+          "guest.py",
+          "arm"
+        ]
+      },
+      {
+        "command": [
+          "qemu-arm",
+          "guest"
+        ],
+        "exit_code": 42
+      }
+    ]
+  },
+  "qemu-user-i386": {
+    "packages": [
+      "python"
+    ],
+    "fixtures": {
+      "guest.py": "import struct, sys, pathlib\nmachine, bits, flags, code = {\n    \"x86_64\": (62, 64, 0, \"b83c000000bf2a0000000f05\"),\n    \"i386\": (3, 32, 0, \"b801000000bb2a000000cd80\"),\n    \"aarch64\": (183, 64, 0, \"400580d2a80b80d2010000d4\"),\n    \"arm\": (40, 32, 0x05000000, \"2a00a0e30170a0e3000000ef\"),\n    \"riscv32\": (243, 32, 0, \"1305a0029308d00573000000\"),\n    \"riscv64\": (243, 64, 0, \"1305a0029308d00573000000\"),\n}[sys.argv[1]]\ncode = bytes.fromhex(code)\nident = b\"\\x7fELF\" + bytes([2 if bits == 64 else 1, 1, 1]) + bytes(9)\n# A single read/execute PT_LOAD contains the ELF header and entry point.\nbase = 0x10000\nif bits == 64:\n    offset = 64 + 56\n    header = struct.pack(\"<16sHHIQQQIHHHHHH\", ident, 2, machine, 1,\n                         base + offset, 64, 0, flags, 64, 56, 1, 0, 0, 0)\n    phdr = struct.pack(\"<IIQQQQQQ\", 1, 5, 0, base, base,\n                       offset + len(code), offset + len(code), 0x1000)\nelse:\n    offset = 52 + 32\n    header = struct.pack(\"<16sHHIIIIIHHHHHH\", ident, 2, machine, 1,\n                         base + offset, 52, 0, flags, 52, 32, 1, 0, 0, 0)\n    phdr = struct.pack(\"<IIIIIIII\", 1, 0, base, base,\n                       offset + len(code), offset + len(code), 5, 0x1000)\npath = pathlib.Path(\"guest\")\npath.write_bytes(header + phdr + code)\npath.chmod(0o700)\n"
+    },
+    "commands": [
+      {
+        "command": [
+          "qemu-i386",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "python3",
+          "guest.py",
+          "i386"
+        ]
+      },
+      {
+        "command": [
+          "qemu-i386",
+          "guest"
+        ],
+        "exit_code": 42
+      }
+    ]
+  },
+  "qemu-user-riscv32": {
+    "packages": [
+      "python"
+    ],
+    "fixtures": {
+      "guest.py": "import struct, sys, pathlib\nmachine, bits, flags, code = {\n    \"x86_64\": (62, 64, 0, \"b83c000000bf2a0000000f05\"),\n    \"i386\": (3, 32, 0, \"b801000000bb2a000000cd80\"),\n    \"aarch64\": (183, 64, 0, \"400580d2a80b80d2010000d4\"),\n    \"arm\": (40, 32, 0x05000000, \"2a00a0e30170a0e3000000ef\"),\n    \"riscv32\": (243, 32, 0, \"1305a0029308d00573000000\"),\n    \"riscv64\": (243, 64, 0, \"1305a0029308d00573000000\"),\n}[sys.argv[1]]\ncode = bytes.fromhex(code)\nident = b\"\\x7fELF\" + bytes([2 if bits == 64 else 1, 1, 1]) + bytes(9)\n# A single read/execute PT_LOAD contains the ELF header and entry point.\nbase = 0x10000\nif bits == 64:\n    offset = 64 + 56\n    header = struct.pack(\"<16sHHIQQQIHHHHHH\", ident, 2, machine, 1,\n                         base + offset, 64, 0, flags, 64, 56, 1, 0, 0, 0)\n    phdr = struct.pack(\"<IIQQQQQQ\", 1, 5, 0, base, base,\n                       offset + len(code), offset + len(code), 0x1000)\nelse:\n    offset = 52 + 32\n    header = struct.pack(\"<16sHHIIIIIHHHHHH\", ident, 2, machine, 1,\n                         base + offset, 52, 0, flags, 52, 32, 1, 0, 0, 0)\n    phdr = struct.pack(\"<IIIIIIII\", 1, 0, base, base,\n                       offset + len(code), offset + len(code), 5, 0x1000)\npath = pathlib.Path(\"guest\")\npath.write_bytes(header + phdr + code)\npath.chmod(0o700)\n"
+    },
+    "commands": [
+      {
+        "command": [
+          "qemu-riscv32",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "python3",
+          "guest.py",
+          "riscv32"
+        ]
+      },
+      {
+        "command": [
+          "qemu-riscv32",
+          "guest"
+        ],
+        "exit_code": 42
+      }
+    ]
+  },
+  "qemu-user-riscv64": {
+    "packages": [
+      "python"
+    ],
+    "fixtures": {
+      "guest.py": "import struct, sys, pathlib\nmachine, bits, flags, code = {\n    \"x86_64\": (62, 64, 0, \"b83c000000bf2a0000000f05\"),\n    \"i386\": (3, 32, 0, \"b801000000bb2a000000cd80\"),\n    \"aarch64\": (183, 64, 0, \"400580d2a80b80d2010000d4\"),\n    \"arm\": (40, 32, 0x05000000, \"2a00a0e30170a0e3000000ef\"),\n    \"riscv32\": (243, 32, 0, \"1305a0029308d00573000000\"),\n    \"riscv64\": (243, 64, 0, \"1305a0029308d00573000000\"),\n}[sys.argv[1]]\ncode = bytes.fromhex(code)\nident = b\"\\x7fELF\" + bytes([2 if bits == 64 else 1, 1, 1]) + bytes(9)\n# A single read/execute PT_LOAD contains the ELF header and entry point.\nbase = 0x10000\nif bits == 64:\n    offset = 64 + 56\n    header = struct.pack(\"<16sHHIQQQIHHHHHH\", ident, 2, machine, 1,\n                         base + offset, 64, 0, flags, 64, 56, 1, 0, 0, 0)\n    phdr = struct.pack(\"<IIQQQQQQ\", 1, 5, 0, base, base,\n                       offset + len(code), offset + len(code), 0x1000)\nelse:\n    offset = 52 + 32\n    header = struct.pack(\"<16sHHIIIIIHHHHHH\", ident, 2, machine, 1,\n                         base + offset, 52, 0, flags, 52, 32, 1, 0, 0, 0)\n    phdr = struct.pack(\"<IIIIIIII\", 1, 0, base, base,\n                       offset + len(code), offset + len(code), 5, 0x1000)\npath = pathlib.Path(\"guest\")\npath.write_bytes(header + phdr + code)\npath.chmod(0o700)\n"
+    },
+    "commands": [
+      {
+        "command": [
+          "qemu-riscv64",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "python3",
+          "guest.py",
+          "riscv64"
+        ]
+      },
+      {
+        "command": [
+          "qemu-riscv64",
+          "guest"
+        ],
+        "exit_code": 42
+      }
+    ]
+  },
+  "qemu-user-x86_64": {
+    "packages": [
+      "python"
+    ],
+    "fixtures": {
+      "guest.py": "import struct, sys, pathlib\nmachine, bits, flags, code = {\n    \"x86_64\": (62, 64, 0, \"b83c000000bf2a0000000f05\"),\n    \"i386\": (3, 32, 0, \"b801000000bb2a000000cd80\"),\n    \"aarch64\": (183, 64, 0, \"400580d2a80b80d2010000d4\"),\n    \"arm\": (40, 32, 0x05000000, \"2a00a0e30170a0e3000000ef\"),\n    \"riscv32\": (243, 32, 0, \"1305a0029308d00573000000\"),\n    \"riscv64\": (243, 64, 0, \"1305a0029308d00573000000\"),\n}[sys.argv[1]]\ncode = bytes.fromhex(code)\nident = b\"\\x7fELF\" + bytes([2 if bits == 64 else 1, 1, 1]) + bytes(9)\n# A single read/execute PT_LOAD contains the ELF header and entry point.\nbase = 0x10000\nif bits == 64:\n    offset = 64 + 56\n    header = struct.pack(\"<16sHHIQQQIHHHHHH\", ident, 2, machine, 1,\n                         base + offset, 64, 0, flags, 64, 56, 1, 0, 0, 0)\n    phdr = struct.pack(\"<IIQQQQQQ\", 1, 5, 0, base, base,\n                       offset + len(code), offset + len(code), 0x1000)\nelse:\n    offset = 52 + 32\n    header = struct.pack(\"<16sHHIIIIIHHHHHH\", ident, 2, machine, 1,\n                         base + offset, 52, 0, flags, 52, 32, 1, 0, 0, 0)\n    phdr = struct.pack(\"<IIIIIIII\", 1, 0, base, base,\n                       offset + len(code), offset + len(code), 5, 0x1000)\npath = pathlib.Path(\"guest\")\npath.write_bytes(header + phdr + code)\npath.chmod(0o700)\n"
+    },
+    "commands": [
+      {
+        "command": [
+          "qemu-x86_64",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "python3",
+          "guest.py",
+          "x86_64"
+        ]
+      },
+      {
+        "command": [
+          "qemu-x86_64",
+          "guest"
+        ],
+        "exit_code": 42
+      }
+    ]
+  },
+  "qemu-utils": {
+    "commands": [
+      {
+        "command": [
+          "qemu-img",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "qemu-img",
+          "create",
+          "-f",
+          "qcow2",
+          "disk.qcow2",
+          "1M"
+        ]
+      },
+      {
+        "command": [
+          "qemu-img",
+          "check",
+          "disk.qcow2"
+        ]
+      },
+      {
+        "command": [
+          "qemu-img",
+          "convert",
+          "-O",
+          "raw",
+          "disk.qcow2",
+          "disk.raw"
+        ]
+      },
+      {
+        "command": [
+          "qemu-io",
+          "-f",
+          "raw",
+          "-c",
+          "write -P 0x42 0 512",
+          "disk.raw"
+        ]
+      },
+      {
+        "command": [
+          "qemu-io",
+          "-f",
+          "raw",
+          "-c",
+          "read -P 0x42 0 512",
+          "disk.raw"
         ]
       }
     ]

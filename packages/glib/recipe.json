@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "name": "glib",
+  "version": "2.90.2",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64"
+  ],
+  "adapter": "custom",
+  "description": "Core C utility, object and I/O libraries",
+  "url": "https://docs.gtk.org/glib/",
+  "license": [
+    "LGPL-2.1-or-later"
+  ],
+  "dependencies": [
+    "libffi",
+    "libiconv",
+    "pcre2",
+    "zlib"
+  ],
+  "build_dependencies": [
+    "libffi",
+    "libiconv",
+    "pcre2",
+    "zlib"
+  ],
+  "outputs": [
+    "glib"
+  ],
+  "sources": [
+    {
+      "name": "glib",
+      "url": "https://download.gnome.org/sources/glib/2.90/glib-2.90.2.tar.xz",
+      "sha256": "edf473b4f5ee70a31d2410622ee605dc4a2c8c46dbc0ec53c9abbaf3960232fd"
+    },
+    {
+      "name": "proxy-libintl",
+      "url": "https://github.com/frida/proxy-libintl/archive/refs/tags/0.5.tar.gz",
+      "sha256": "f7a1cbd7579baaf575c66f9d99fb6295e9b0684a28b095967cfda17857595303"
+    }
+  ],
+  "build_inputs": [
+    "scripts/meson_android.py"
+  ],
+  "host_packages": [
+    "python3-venv",
+    "python3-packaging"
+  ],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "066ad17b56f95f3472f27fadad49fa1326631b4b",
+    "directory": "packages/glib",
+    "files": {
+      "gio-gunixmounts.c.patch": "06256ec72fafea481c52e57f240d954088061c1d"
+    }
+  },
+  "host_meson": {
+    "version": "1.11.0",
+    "sha256": "9774eb62bbf2cb8043aa3feb771c09b510d112c0c382221e29aea7453ecce753"
+  }
+}

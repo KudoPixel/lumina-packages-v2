@@ -1,0 +1,353 @@
+{
+  "schema": 1,
+  "name": "qemu",
+  "version": "11.1.4",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64"
+  ],
+  "adapter": "custom",
+  "description": "QEMU machine and Linux user-mode emulators",
+  "url": "https://www.qemu.org/",
+  "license": [
+    "GPL-2.0-only"
+  ],
+  "dependencies": [
+    "glib",
+    "libandroid-shmem",
+    "libgcrypt",
+    "libcurl",
+    "zlib",
+    "zstd",
+    "bzip2",
+    "libpixman",
+    "libfdt",
+    "libslirp",
+    "libpng",
+    "ncurses",
+    "libiconv"
+  ],
+  "build_dependencies": [
+    "glib",
+    "libandroid-shmem",
+    "libgcrypt",
+    "libcurl",
+    "zlib",
+    "zstd",
+    "bzip2",
+    "libpixman",
+    "libfdt",
+    "libslirp",
+    "libpng",
+    "ncurses",
+    "libiconv"
+  ],
+  "outputs": [
+    {
+      "name": "qemu-common",
+      "description": "QEMU guest firmware and shared machine data",
+      "dependencies": []
+    },
+    {
+      "name": "qemu-utils",
+      "description": "QEMU disk image and storage utilities",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv"
+      ]
+    },
+    {
+      "name": "qemu-user-aarch64",
+      "description": "QEMU Linux user-mode emulator for aarch64",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv"
+      ]
+    },
+    {
+      "name": "qemu-system-aarch64",
+      "description": "QEMU full-system emulator for aarch64",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv",
+        "qemu-common"
+      ]
+    },
+    {
+      "name": "qemu-user-arm",
+      "description": "QEMU Linux user-mode emulator for arm",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv"
+      ]
+    },
+    {
+      "name": "qemu-system-arm",
+      "description": "QEMU full-system emulator for arm",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv",
+        "qemu-common"
+      ]
+    },
+    {
+      "name": "qemu-user-i386",
+      "description": "QEMU Linux user-mode emulator for i386",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv"
+      ]
+    },
+    {
+      "name": "qemu-system-i386",
+      "description": "QEMU full-system emulator for i386",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv",
+        "qemu-common"
+      ]
+    },
+    {
+      "name": "qemu-user-riscv32",
+      "description": "QEMU Linux user-mode emulator for riscv32",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv"
+      ]
+    },
+    {
+      "name": "qemu-system-riscv32",
+      "description": "QEMU full-system emulator for riscv32",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv",
+        "qemu-common"
+      ]
+    },
+    {
+      "name": "qemu-user-riscv64",
+      "description": "QEMU Linux user-mode emulator for riscv64",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv"
+      ]
+    },
+    {
+      "name": "qemu-system-riscv64",
+      "description": "QEMU full-system emulator for riscv64",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv",
+        "qemu-common"
+      ]
+    },
+    {
+      "name": "qemu-user-x86_64",
+      "description": "QEMU Linux user-mode emulator for x86_64",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv"
+      ]
+    },
+    {
+      "name": "qemu-system-x86_64",
+      "description": "QEMU full-system emulator for x86_64",
+      "dependencies": [
+        "glib",
+        "libandroid-shmem",
+        "libgcrypt",
+        "libcurl",
+        "zlib",
+        "zstd",
+        "bzip2",
+        "libpixman",
+        "libfdt",
+        "libslirp",
+        "libpng",
+        "ncurses",
+        "libiconv",
+        "qemu-common"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "name": "qemu",
+      "url": "https://download.qemu.org/qemu-11.1.4.tar.xz",
+      "sha256": "2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458"
+    }
+  ],
+  "host_packages": [
+    "python3-venv",
+    "python3-setuptools",
+    "python3-wheel",
+    "bzip2",
+    "flex",
+    "bison"
+  ],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "066ad17b56f95f3472f27fadad49fa1326631b4b",
+    "directory": "packages/qemu-system-x86-64-headless",
+    "files": {
+      "0000-android-config-support.patch": "32152b18bd968d7ac4d141e7dc033f9ff31ee21b",
+      "0005-add-missing-sigorset.patch": "ed4a9a5526d4c4ecf0c08bb1bda37e3006dc753a",
+      "0006-fix-sem.h-location.patch": "0eb971b2d5fe68aa0c09b68f8540341ad3995314",
+      "0007-fix-syscalls.patch": "e12571916a81c4e4988ed7d39df05e7df130da89",
+      "0008-fix-struct-member-conflicts.patch": "1aca197782cc19ca9e46da06c04c948a3954bcd0",
+      "0009-disable-glob.h-include.patch": "c057ae071c3547c7b1fc5a0238c83ccb4030a7f9",
+      "0010-add-missing-arch_prctl.patch": "50fb2b88959aaaa9cf5304690f14dc60e83a7c93",
+      "0011-mmap_min_addr-fallback.patch": "1d7df916740117f5ad989f070bda5a755818b55a",
+      "0012-force-ucs2-little-endian.patch": "8e364b42eac7ed1cac1aa4be99a91649609b5497",
+      "0014-disable-signalfd.patch": "c29c662eec431615c08e2c4231aeb4fca233322f",
+      "0020-mlock2-use-syscall.patch": "6cf9f163b5edb0384b33dfa3d6ba7ea7cbfcfc57",
+      "0021-no-statx-on-android.patch": "2d22951d2e7d9e9d2d60a7d223dc815d0f3b2026",
+      "0022-android-no-setid-syscalls.patch": "0056c73f3fd9d338f48bf85bfdbb001844aee09d",
+      "setjmp-aarch64/private-bionic_asm.h": "b97df5c9d8f277f6a8abcb1e538fce5dcedb46a1",
+      "setjmp-aarch64/private-bionic_asm_arm64.h": "ffc7181447a9019e4202de1741b8a24c6b9721d2",
+      "setjmp-aarch64/private-bionic_constants.h": "09294b64a7ff1a71aa2b75b5258394e4984c3345",
+      "setjmp-aarch64/setjmp.S": "f97bb254e603c804bf2be0a8eb30e3aa39a1c6f2"
+    }
+  },
+  "guest_targets": [
+    "aarch64",
+    "arm",
+    "i386",
+    "riscv32",
+    "riscv64",
+    "x86_64"
+  ]
+}

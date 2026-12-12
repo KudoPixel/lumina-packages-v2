@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "name": "libpixman",
+  "version": "0.46.4",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64"
+  ],
+  "adapter": "custom",
+  "description": "Pixel manipulation and compositing library",
+  "url": "https://pixman.org/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "libpixman"
+  ],
+  "sources": [
+    {
+      "name": "pixman",
+      "url": "https://cairographics.org/releases/pixman-0.46.4.tar.gz",
+      "sha256": "d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c"
+    }
+  ],
+  "build_inputs": [
+    "scripts/meson_android.py"
+  ]
+}

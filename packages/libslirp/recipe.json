@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "name": "libslirp",
+  "version": "4.9.7",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64"
+  ],
+  "adapter": "custom",
+  "description": "User-mode TCP/IP networking library",
+  "url": "https://gitlab.freedesktop.org/slirp/libslirp",
+  "license": [
+    "BSD-3-Clause",
+    "MIT"
+  ],
+  "dependencies": [
+    "glib"
+  ],
+  "build_dependencies": [
+    "glib"
+  ],
+  "outputs": [
+    "libslirp"
+  ],
+  "sources": [
+    {
+      "name": "libslirp",
+      "url": "https://gitlab.freedesktop.org/slirp/libslirp/-/archive/v4.9.7/libslirp-v4.9.7.tar.gz",
+      "sha256": "d2567fa06a6357c7755d61c67293b2c0bf069b3f2173bde6b76cf768529a1938"
+    }
+  ],
+  "build_inputs": [
+    "scripts/meson_android.py"
+  ],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "066ad17b56f95f3472f27fadad49fa1326631b4b",
+    "directory": "packages/libslirp",
+    "files": {
+      "resolvconf.patch": "8c1457dd3ec511aedd6db536d8c2c8467dbe9044"
+    }
+  }
+}
