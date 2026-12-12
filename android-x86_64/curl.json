@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "curl",
+  "build_keys": [
+    "3f3c99a497a141f803c5d033540abaa2f5ddb1d6e0dbccb27f3c9d5ef6704894"
+  ]
+}
