@@ -48,12 +48,14 @@ platform_file.write_text(text)
 bindir = payload / "bin"
 bindir.mkdir()
 launcher = bindir / "idf.py"
+idf_version = ".".join(RECIPE["version"].split(".")[:2])
 launcher.write_text("""#!/system/bin/sh
 set -eu
 prefix=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 export IDF_PATH="$prefix/share/esp-idf"
 export PATH="$prefix/bin:$PATH"
 export IDF_PYTHON_ENV_PATH="$prefix"
+export ESP_IDF_VERSION="__IDF_VERSION__"
 export IDF_TOOLS_PATH="${IDF_TOOLS_PATH:-$HOME/.lumina/esp-idf/6.1}"
 mkdir -p "$IDF_TOOLS_PATH"
 constraints="$IDF_TOOLS_PATH/espidf.constraints.v6.1.txt"
@@ -61,7 +63,7 @@ if [ ! -f "$constraints" ]; then
     cp "$prefix/share/esp-idf-tools/espidf.constraints.v6.1.txt" "$constraints"
 fi
 exec "$prefix/bin/python3" "$IDF_PATH/tools/idf.py" "$@"
-""")
+""".replace("__IDF_VERSION__", idf_version))
 launcher.chmod(0o755)
 notice = payload / "share/licenses/esp-idf"
 notice.mkdir(parents=True)

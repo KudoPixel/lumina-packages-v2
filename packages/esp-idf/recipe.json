@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "esp-idf",
   "version": "6.1.1",
-  "pkgrel": 2,
+  "pkgrel": 3,
   "profiles": [
     "android-aarch64",
     "android-x86_64",
