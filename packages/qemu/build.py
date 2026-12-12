@@ -33,7 +33,7 @@ edit("util/oslib-posix.c", 'fd = shm_open(shm_name->str, oflag, mode);', '''
     {
         g_autofree char *name = g_build_filename(g_get_tmp_dir(),
                                                 "qemu-shm-XXXXXX", NULL);
-        fd = g_mkstemp_full(name, oflag, mode);
+        fd = g_mkstemp_full(name, oflag | O_CLOEXEC, mode);
         if (fd >= 0 && unlink(name) < 0) {
             int saved = errno;
             close(fd);
@@ -42,6 +42,25 @@ edit("util/oslib-posix.c", 'fd = shm_open(shm_name->str, oflag, mode);', '''
         }
     }''')
 edit("util/oslib-posix.c", 'shm_unlink(shm_name->str);', '/* The backing file is already unlinked. */')
+
+# Realtime functions are part of Bionic; POSIX shared memory is handled above.
+edit("meson.build", '''rt = not_found
+if host_os != 'windows'
+  have_shm_open = cc.has_function('shm_open')
+  if not have_shm_open
+    rt = cc.find_library('rt', required: true)
+  endif
+endif''', '''rt = not_found
+if cc.get_define('__ANDROID__') != ''
+  # Bionic provides the realtime APIs in libc. Shared memory allocation
+  # uses QEMU's private temporary-file implementation on Android.
+  rt = declare_dependency()
+elif host_os != 'windows'
+  have_shm_open = cc.has_function('shm_open')
+  if not have_shm_open
+    rt = cc.find_library('rt', required: true)
+  endif
+endif''')
 
 # Resolve the resolver configuration relative to the same installation
 # root as the upstream firmware and data paths.
