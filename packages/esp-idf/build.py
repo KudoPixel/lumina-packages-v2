@@ -24,6 +24,27 @@ shutil.copytree(roots[0], sdk, symlinks=True, ignore=shutil.ignore_patterns(".gi
 for relative in ("tools/esp_app_trace/test", "tools/test_idf_tools"):
     shutil.rmtree(sdk / relative, ignore_errors=True)
 (sdk / "version.txt").write_text("v" + RECIPE["version"] + "\n")
+
+# Reuse upstream Linux tool-version metadata without installing glibc binaries.
+platform_file = sdk / "tools/idf_tools.py"
+text = platform_file.read_text()
+for old, new in (
+    ("        'Linux-x86_64': PLATFORM_LINUX64,\n",
+     "        'Linux-x86_64': PLATFORM_LINUX64,\n        'Android-x86_64': PLATFORM_LINUX64,\n"),
+    ("        'Linux-aarch64': PLATFORM_LINUX_ARM64,\n",
+     "        'Linux-aarch64': PLATFORM_LINUX_ARM64,\n        'Android-aarch64': PLATFORM_LINUX_ARM64,\n        'Android-arm64': PLATFORM_LINUX_ARM64,\n"),
+    ("        'Linux-armv7l': PLATFORM_LINUX_ARM32,\n",
+     "        'Linux-armv7l': PLATFORM_LINUX_ARM32,\n        'Android-armv7l': PLATFORM_LINUX_ARM32,\n        'Android-armv8l': PLATFORM_LINUX_ARM32,\n        'Android-arm': PLATFORM_LINUX_ARM32,\n"),
+    ("        url = download_obj.url\n        archive_name = download_obj.rename_dist",
+     "        if sys.platform == 'android' and download_obj.platform_name != 'any':\n            fatal(f'Tool {self.name} must be installed through the Lumina package manager on Android.')\n            raise SystemExit(1)\n\n        url = download_obj.url\n        archive_name = download_obj.rename_dist"),
+    ("        if tool_version in tool_obj.versions_installed:\n            info(f'Skipping {tool_spec} (already installed)')",
+     "        if sys.platform == 'android' and tool_obj.version_in_path == tool_version:\n            info(f'Skipping {tool_spec} (provided by PATH)')\n            continue\n        if tool_version in tool_obj.versions_installed:\n            info(f'Skipping {tool_spec} (already installed)')"),
+):
+    if text.count(old) != 1:
+        raise RuntimeError("Unexpected ESP-IDF platform or tool installer source: " + old)
+    text = text.replace(old, new, 1)
+compile(text, str(platform_file), "exec")
+platform_file.write_text(text)
 bindir = payload / "bin"
 bindir.mkdir()
 launcher = bindir / "idf.py"
