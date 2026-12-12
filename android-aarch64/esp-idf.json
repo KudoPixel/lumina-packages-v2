@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "esp-idf",
+  "build_keys": [
+    "3188318286fbfdff95f1fbdf949e3b0cec3e9101dbe5568b60651c58d0f1c8f3"
+  ]
+}
