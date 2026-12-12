@@ -63,6 +63,19 @@ public final class Runner extends Instrumentation {
         return dir;
     }
 
+    private static File fixtureFile(File home, String name) throws IOException {
+        if (!name.matches("[a-zA-Z0-9][a-zA-Z0-9._-]*(/[a-zA-Z0-9][a-zA-Z0-9._-]*)*"))
+            throw new IllegalArgumentException("Invalid fixture path: " + name);
+        File base = home.getCanonicalFile();
+        File file = new File(base, name);
+        if (!file.getCanonicalFile().equals(file))
+            throw new IllegalArgumentException("Invalid fixture path: " + name);
+        File parent = file.getParentFile();
+        if (!parent.isDirectory() && !parent.mkdirs())
+            throw new IOException("Cannot create fixture directory: " + parent);
+        return file;
+    }
+
     private static void copy(InputStream in, OutputStream out) throws IOException {
         byte[] buffer = new byte[65536];
         for (int n; (n = in.read(buffer)) != -1;) out.write(buffer, 0, n);
@@ -263,9 +276,8 @@ public final class Runner extends Instrumentation {
         JSONObject fixtures = request.getJSONObject("fixtures");
         for (Iterator<String> names = fixtures.keys(); names.hasNext();) {
             String name = names.next();
-            if (!name.matches("[a-zA-Z0-9][a-zA-Z0-9._-]*"))
-                throw new IllegalArgumentException("Invalid fixture filename");
-            try (OutputStream out = new FileOutputStream(new File(home, name))) {
+            File file = fixtureFile(home, name);
+            try (OutputStream out = new FileOutputStream(file)) {
                 out.write(fixtures.getString(name).getBytes(StandardCharsets.UTF_8));
             }
         }
