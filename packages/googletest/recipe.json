@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "name": "googletest",
+  "version": "1.18.0",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
+  "adapter": "custom",
+  "description": "Google C++ testing framework and development files",
+  "url": "https://github.com/google/googletest",
+  "license": [
+    "BSD-3-Clause"
+  ],
+  "dependencies": [
+    "libc++"
+  ],
+  "build_dependencies": [
+    "libc++"
+  ],
+  "outputs": [
+    "googletest"
+  ],
+  "sources": [
+    {
+      "name": "googletest",
+      "url": "https://github.com/google/googletest/archive/refs/tags/v1.18.0.tar.gz",
+      "sha256": "6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5"
+    }
+  ],
+  "native_mode": "cmake",
+  "options": [
+    "-DCMAKE_CXX_STANDARD=23",
+    "-DBUILD_GMOCK=ON",
+    "-DINSTALL_GTEST=ON",
+    "-Dgtest_build_tests=OFF",
+    "-Dgmock_build_tests=OFF"
+  ]
+}

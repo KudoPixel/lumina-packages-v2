@@ -56,6 +56,18 @@ jobs:
           extra=()
           if [[ "$PROFILE_SELECTION" == all ]]; then extra+=(--allow-unsupported); fi
           python3 scripts/plan.py --profile android-aarch64 --package "$PACKAGE" --before "$BEFORE" "${extra[@]}"
+  recipe_android_aarch64_abseil_cpp:
+    name: abseil-cpp (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['abseil-cpp'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: abseil-cpp
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['abseil-cpp'] }}
+    secrets: inherit
   recipe_android_aarch64_alsa_lib:
     name: alsa-lib (android-aarch64)
     needs: [plan_android_aarch64, recipe_android_aarch64_libandroid_shmem, recipe_android_aarch64_libandroid_sysv_semaphore, recipe_android_aarch64_pacman]
@@ -67,6 +79,18 @@ jobs:
       recipe: alsa-lib
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['alsa-lib'] }}
+    secrets: inherit
+  recipe_android_aarch64_android_build_tools:
+    name: android-build-tools (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_abseil_cpp, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_fmt, recipe_android_aarch64_googletest, recipe_android_aarch64_libexpat, recipe_android_aarch64_libpng, recipe_android_aarch64_libprotobuf, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['android-build-tools'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['abseil-cpp'] || needs.recipe_android_aarch64_abseil_cpp.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['fmt'] || needs.recipe_android_aarch64_fmt.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['googletest'] || needs.recipe_android_aarch64_googletest.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libexpat'] || needs.recipe_android_aarch64_libexpat.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libpng'] || needs.recipe_android_aarch64_libpng.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libprotobuf'] || needs.recipe_android_aarch64_libprotobuf.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: android-build-tools
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['android-build-tools'] }}
     secrets: inherit
   recipe_android_aarch64_android_sysroot:
     name: android-sysroot (android-aarch64)
@@ -164,6 +188,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['esp-idf-python'] }}
     secrets: inherit
+  recipe_android_aarch64_fmt:
+    name: fmt (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['fmt'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: fmt
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['fmt'] }}
+    secrets: inherit
   recipe_android_aarch64_fontconfig:
     name: fontconfig (android-aarch64)
     needs: [plan_android_aarch64, recipe_android_aarch64_bzip2, recipe_android_aarch64_freetype, recipe_android_aarch64_libexpat, recipe_android_aarch64_libpng, recipe_android_aarch64_pacman]
@@ -211,6 +247,18 @@ jobs:
       recipe: gmp
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['gmp'] }}
+    secrets: inherit
+  recipe_android_aarch64_googletest:
+    name: googletest (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['googletest'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: googletest
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['googletest'] }}
     secrets: inherit
   recipe_android_aarch64_jdtls:
     name: jdtls (android-aarch64)
@@ -367,6 +415,18 @@ jobs:
       recipe: libpng
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['libpng'] }}
+    secrets: inherit
+  recipe_android_aarch64_libprotobuf:
+    name: libprotobuf (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_abseil_cpp, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['libprotobuf'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['abseil-cpp'] || needs.recipe_android_aarch64_abseil_cpp.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libprotobuf
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['libprotobuf'] }}
     secrets: inherit
   recipe_android_aarch64_libsm:
     name: libsm (android-aarch64)
@@ -997,6 +1057,18 @@ jobs:
           extra=()
           if [[ "$PROFILE_SELECTION" == all ]]; then extra+=(--allow-unsupported); fi
           python3 scripts/plan.py --profile android-armv7a --package "$PACKAGE" --before "$BEFORE" "${extra[@]}"
+  recipe_android_armv7a_abseil_cpp:
+    name: abseil-cpp (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['abseil-cpp'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: abseil-cpp
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['abseil-cpp'] }}
+    secrets: inherit
   recipe_android_armv7a_alsa_lib:
     name: alsa-lib (android-armv7a)
     needs: [plan_android_armv7a, recipe_android_armv7a_libandroid_shmem, recipe_android_armv7a_libandroid_sysv_semaphore, recipe_android_armv7a_pacman]
@@ -1008,6 +1080,18 @@ jobs:
       recipe: alsa-lib
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['alsa-lib'] }}
+    secrets: inherit
+  recipe_android_armv7a_android_build_tools:
+    name: android-build-tools (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_abseil_cpp, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_fmt, recipe_android_armv7a_googletest, recipe_android_armv7a_libexpat, recipe_android_armv7a_libpng, recipe_android_armv7a_libprotobuf, recipe_android_armv7a_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['android-build-tools'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['abseil-cpp'] || needs.recipe_android_armv7a_abseil_cpp.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['fmt'] || needs.recipe_android_armv7a_fmt.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['googletest'] || needs.recipe_android_armv7a_googletest.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libexpat'] || needs.recipe_android_armv7a_libexpat.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libpng'] || needs.recipe_android_armv7a_libpng.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libprotobuf'] || needs.recipe_android_armv7a_libprotobuf.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: android-build-tools
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['android-build-tools'] }}
     secrets: inherit
   recipe_android_armv7a_android_sysroot:
     name: android-sysroot (android-armv7a)
@@ -1105,6 +1189,18 @@ jobs:
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['esp-idf-python'] }}
     secrets: inherit
+  recipe_android_armv7a_fmt:
+    name: fmt (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['fmt'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: fmt
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['fmt'] }}
+    secrets: inherit
   recipe_android_armv7a_fontconfig:
     name: fontconfig (android-armv7a)
     needs: [plan_android_armv7a, recipe_android_armv7a_bzip2, recipe_android_armv7a_freetype, recipe_android_armv7a_libexpat, recipe_android_armv7a_libpng, recipe_android_armv7a_pacman]
@@ -1152,6 +1248,18 @@ jobs:
       recipe: gmp
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['gmp'] }}
+    secrets: inherit
+  recipe_android_armv7a_googletest:
+    name: googletest (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['googletest'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: googletest
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['googletest'] }}
     secrets: inherit
   recipe_android_armv7a_jdtls:
     name: jdtls (android-armv7a)
@@ -1308,6 +1416,18 @@ jobs:
       recipe: libpng
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['libpng'] }}
+    secrets: inherit
+  recipe_android_armv7a_libprotobuf:
+    name: libprotobuf (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_abseil_cpp, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['libprotobuf'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['abseil-cpp'] || needs.recipe_android_armv7a_abseil_cpp.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libprotobuf
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['libprotobuf'] }}
     secrets: inherit
   recipe_android_armv7a_libsm:
     name: libsm (android-armv7a)
@@ -1938,6 +2058,18 @@ jobs:
           extra=()
           if [[ "$PROFILE_SELECTION" == all ]]; then extra+=(--allow-unsupported); fi
           python3 scripts/plan.py --profile android-x86_64 --package "$PACKAGE" --before "$BEFORE" "${extra[@]}"
+  recipe_android_x86_64_abseil_cpp:
+    name: abseil-cpp (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['abseil-cpp'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: abseil-cpp
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['abseil-cpp'] }}
+    secrets: inherit
   recipe_android_x86_64_alsa_lib:
     name: alsa-lib (android-x86_64)
     needs: [plan_android_x86_64, recipe_android_x86_64_libandroid_shmem, recipe_android_x86_64_libandroid_sysv_semaphore, recipe_android_x86_64_pacman]
@@ -1949,6 +2081,18 @@ jobs:
       recipe: alsa-lib
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['alsa-lib'] }}
+    secrets: inherit
+  recipe_android_x86_64_android_build_tools:
+    name: android-build-tools (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_abseil_cpp, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_fmt, recipe_android_x86_64_googletest, recipe_android_x86_64_libexpat, recipe_android_x86_64_libpng, recipe_android_x86_64_libprotobuf, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['android-build-tools'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['abseil-cpp'] || needs.recipe_android_x86_64_abseil_cpp.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['fmt'] || needs.recipe_android_x86_64_fmt.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['googletest'] || needs.recipe_android_x86_64_googletest.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libexpat'] || needs.recipe_android_x86_64_libexpat.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libpng'] || needs.recipe_android_x86_64_libpng.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libprotobuf'] || needs.recipe_android_x86_64_libprotobuf.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: android-build-tools
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['android-build-tools'] }}
     secrets: inherit
   recipe_android_x86_64_android_sysroot:
     name: android-sysroot (android-x86_64)
@@ -2046,6 +2190,18 @@ jobs:
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['esp-idf-python'] }}
     secrets: inherit
+  recipe_android_x86_64_fmt:
+    name: fmt (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['fmt'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: fmt
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['fmt'] }}
+    secrets: inherit
   recipe_android_x86_64_fontconfig:
     name: fontconfig (android-x86_64)
     needs: [plan_android_x86_64, recipe_android_x86_64_bzip2, recipe_android_x86_64_freetype, recipe_android_x86_64_libexpat, recipe_android_x86_64_libpng, recipe_android_x86_64_pacman]
@@ -2093,6 +2249,18 @@ jobs:
       recipe: gmp
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['gmp'] }}
+    secrets: inherit
+  recipe_android_x86_64_googletest:
+    name: googletest (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['googletest'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: googletest
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['googletest'] }}
     secrets: inherit
   recipe_android_x86_64_jdtls:
     name: jdtls (android-x86_64)
@@ -2249,6 +2417,18 @@ jobs:
       recipe: libpng
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['libpng'] }}
+    secrets: inherit
+  recipe_android_x86_64_libprotobuf:
+    name: libprotobuf (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_abseil_cpp, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['libprotobuf'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['abseil-cpp'] || needs.recipe_android_x86_64_abseil_cpp.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: libprotobuf
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['libprotobuf'] }}
     secrets: inherit
   recipe_android_x86_64_libsm:
     name: libsm (android-x86_64)

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "name": "fmt",
+  "version": "12.2.1",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
+  "adapter": "custom",
+  "description": "C++ formatting library",
+  "url": "https://fmt.dev/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "libc++"
+  ],
+  "build_dependencies": [
+    "libc++"
+  ],
+  "outputs": [
+    "fmt"
+  ],
+  "sources": [
+    {
+      "name": "fmt",
+      "url": "https://github.com/fmtlib/fmt/archive/refs/tags/12.2.1.tar.gz",
+      "sha256": "449374d74f31b67796dece454d59b93e6f1538efcce0e9ac78000c98142c139e"
+    }
+  ],
+  "native_mode": "cmake",
+  "options": [
+    "-DCMAKE_CXX_STANDARD=23",
+    "-DFMT_TEST=OFF",
+    "-DFMT_DOC=OFF"
+  ]
+}

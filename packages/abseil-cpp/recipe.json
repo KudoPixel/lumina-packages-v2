@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "name": "abseil-cpp",
+  "version": "20260817.0",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
+  "adapter": "custom",
+  "description": "Abseil C++ common libraries and development files",
+  "url": "https://abseil.io/",
+  "license": [
+    "Apache-2.0"
+  ],
+  "dependencies": [
+    "libc++"
+  ],
+  "build_dependencies": [
+    "libc++"
+  ],
+  "outputs": [
+    "abseil-cpp"
+  ],
+  "sources": [
+    {
+      "name": "abseil-cpp",
+      "url": "https://github.com/abseil/abseil-cpp/archive/refs/tags/20260817.0.tar.gz",
+      "sha256": "f7e05179df39c45434cad433f5783840bb3788ef322976f9138bc6b72b3a107d"
+    }
+  ],
+  "native_mode": "cmake",
+  "options": [
+    "-DCMAKE_CXX_STANDARD=23",
+    "-DABSL_PROPAGATE_CXX_STD=ON",
+    "-DABSL_ENABLE_INSTALL=ON",
+    "-DABSL_BUILD_TESTING=OFF"
+  ]
+}

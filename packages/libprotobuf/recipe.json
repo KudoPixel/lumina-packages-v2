@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "name": "libprotobuf",
+  "version": "36.2",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
+  "adapter": "custom",
+  "description": "Protocol Buffers C++ libraries and compiler",
+  "url": "https://github.com/protocolbuffers/protobuf",
+  "license": [
+    "BSD-3-Clause",
+    "MIT"
+  ],
+  "dependencies": [
+    "abseil-cpp",
+    "libc++",
+    "zlib"
+  ],
+  "build_dependencies": [
+    "abseil-cpp",
+    "libc++",
+    "zlib"
+  ],
+  "outputs": [
+    "libprotobuf"
+  ],
+  "sources": [
+    {
+      "name": "protobuf",
+      "url": "https://github.com/protocolbuffers/protobuf/archive/refs/tags/v36.2.tar.gz",
+      "sha256": "7e7eaf580ec77f1a392ff1ab1013c13d3b04a6716f002f697f67f3c1113f0530"
+    }
+  ]
+}

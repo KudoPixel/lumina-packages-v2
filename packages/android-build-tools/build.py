@@ -1,0 +1,88 @@
+import os
+import shutil
+import subprocess
+import zipfile
+from native import finish, port_files
+
+source = RECIPE["git_source"]
+src = WORK / "android-build-tools"
+run("git", "clone", "--depth", "1", "--branch", source["tag"], "--no-recurse-submodules",
+    source["url"], src)
+def revision(path):
+    return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
+
+if revision(src) != source["revision"]:
+    raise RuntimeError("Android build tools revision mismatch")
+run("git", "submodule", "update", "--init", "--depth", "1", "--jobs", "4", cwd=src)
+for path, expected in source["submodules"].items():
+    if revision(src / path) != expected:
+        raise RuntimeError("AOSP revision mismatch: " + path)
+
+def patch(directory, path):
+    run("patch", "-p1", "--batch", "--forward", "--dry-run", "-i", path, cwd=directory)
+    run("patch", "-p1", "--batch", "--forward", "-i", path, cwd=directory)
+
+for name, original in sorted(port_files(globals()).items()):
+    local = WORK / name
+    local.write_text(original.read_text().replace("__TERMUX__", "LUMINA_ANDROID_HOST_TOOLS"))
+    patch(src, local)
+
+for path in sorted(source["submodules"]):
+    for original in sorted((src / "patches" / path.split("/")[-1]).glob("*.patch")):
+        patch(src / path, original)
+
+spec = RECIPE["sources"][0]
+archive = WORK / "downloads" / spec["url"].rsplit("/", 1)[-1]
+if not archive.is_file() or digest(archive) != spec["sha256"]:
+    partial = archive.with_suffix(".part")
+    run("curl", "--fail", "--location", "--retry", "3", "-o", partial, spec["url"])
+    if digest(partial) != spec["sha256"]:
+        partial.unlink()
+        raise RuntimeError("Host protoc checksum mismatch")
+    partial.replace(archive)
+protoc = WORK / "protoc"
+with zipfile.ZipFile(archive) as zipped:
+    protoc.write_bytes(zipped.read("bin/protoc"))
+protoc.chmod(0o755)
+run(protoc, "--version")
+
+# Use the host compiler for schema generation and the target Protobuf runtime for linking.
+cmake_file = src / "CMakeLists.txt"
+content = cmake_file.read_text()
+marker = "find_package(Protobuf REQUIRED)"
+if content.count(marker) != 1:
+    raise RuntimeError("Unexpected Protobuf configuration")
+cmake_file.write_text(content.replace(marker, marker + '\n'
+    'set_property(TARGET protobuf::protoc PROPERTY IMPORTED_LOCATION "${LUMINA_HOST_PROTOC}")\n'
+    'set_property(TARGET protobuf::protoc PROPERTY IMPORTED_LOCATION_RELEASE "${LUMINA_HOST_PROTOC}")\n'
+    'set(Protobuf_PROTOC_EXECUTABLE "${LUMINA_HOST_PROTOC}")\n'))
+
+flags = "-fPIC -DNDEBUG -D__ANDROID_SDK_VERSION__=__ANDROID_API__ -D_FILE_OFFSET_BITS=64 -DLUMINA_ANDROID_HOST_TOOLS"
+cmake(src,
+    "-DBUILD_SHARED_LIBS=OFF",
+    "-DZOPFLI_BUILD_SHARED=OFF",
+    "-DANDROID_BUILD_TOOLS_PATCH_VENDOR=OFF",
+    "-DCMAKE_PREFIX_PATH=" + str(DEPS),
+    "-DCMAKE_FIND_ROOT_PATH=" + str(DEPS),
+    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
+    "-Dfmt_DIR=" + str(DEPS / "lib/cmake/fmt"),
+    "-DGTest_DIR=" + str(DEPS / "lib/cmake/GTest"),
+    "-DProtobuf_DIR=" + str(DEPS / "lib/cmake/protobuf"),
+    "-Dprotobuf_MODULE_COMPATIBLE=ON",
+    "-Dprotobuf_generate_PROTOC_EXE=" + str(protoc),
+    "-DLUMINA_HOST_PROTOC=" + str(protoc),
+    "-DEXPAT_LIBRARY=" + str(DEPS / "lib/libexpat.so"),
+    "-DEXPAT_INCLUDE_DIR=" + str(DEPS / "include"),
+    "-DCMAKE_C_FLAGS=" + flags,
+    "-DCMAKE_CXX_FLAGS=" + flags)
+for name in ("aapt", "aapt2", "aidl", "zipalign", "sysprop_cpp", "sysprop_java"):
+    if not (PREFIX / "bin" / name).is_file():
+        raise RuntimeError("Missing Android build tool: " + name)
+finish(globals(), src)
+notice = WORK / "payload/share/licenses/android-build-tools"
+for path in source["submodules"]:
+    destination = notice / path.split("/")[-1]
+    for item in (src / path).iterdir():
+        if item.is_file() and item.name.upper().startswith(("LICENSE", "COPYING", "NOTICE")):
+            destination.mkdir(exist_ok=True)
+            shutil.copy2(item, destination / item.name)

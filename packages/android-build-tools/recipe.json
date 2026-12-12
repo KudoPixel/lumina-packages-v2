@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "name": "android-build-tools",
+  "version": "16.0.0.4",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
+  "adapter": "custom",
+  "description": "Native Android asset packaging, AIDL compilation and ZIP alignment tools",
+  "url": "https://github.com/termux/android-build-tools",
+  "license": [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "MIT"
+  ],
+  "dependencies": [
+    "fmt",
+    "libc++",
+    "libexpat",
+    "libpng",
+    "libprotobuf",
+    "googletest",
+    "zlib"
+  ],
+  "build_dependencies": [
+    "fmt",
+    "libc++",
+    "libexpat",
+    "libpng",
+    "libprotobuf",
+    "googletest",
+    "zlib"
+  ],
+  "outputs": [
+    "android-build-tools"
+  ],
+  "sources": [
+    {
+      "name": "host-protoc",
+      "url": "https://github.com/protocolbuffers/protobuf/releases/download/v36.2/protoc-36.2-linux-x86_64.zip",
+      "sha256": "121f6c7afe1d4d0e3ea6aab9432038599250134cbf4474cb1167d2c7decd4278"
+    }
+  ],
+  "git_source": {
+    "url": "https://github.com/termux/android-build-tools.git",
+    "tag": "16.0.0.4",
+    "revision": "c4edf8539a34a8600538e6642c1ecb170452a79e",
+    "submodules": {
+      "vendor/aidl": "3747384b876442e7ea0c355fe5adc75b29362833",
+      "vendor/base": "45034f0663f960d9ee5fb0a101a4732b71f6e2f4",
+      "vendor/build": "b815dded1eafbf06191a6ae306956bb6ed6fb415",
+      "vendor/core": "e9d1fa3705d7fbd0ac1c942bc4c276161bfbfed1",
+      "vendor/incremental_delivery": "6d8b9b339e7cc9abfeba475fc4c89984c2824cd9",
+      "vendor/libbase": "bdf0f4db82fae78492c92a55d473aacc4e963e79",
+      "vendor/libziparchive": "94db64a81930e4cc8bacca4010bf935f664c97e1",
+      "vendor/logging": "58dac317ea08b8f275ebd01ce864acab2de30b93",
+      "vendor/native": "fcbde2bcff56ca1d7bec9cabf8bdca5e288bf103",
+      "vendor/sysprop": "bd6e32a74ee891ec03c5b27c7f3c63501f4a623f",
+      "vendor/zopfli": "610a2d4f13c64608d21b083177838368c9fcb1cc"
+    }
+  },
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "6204623c62367a5a8056e9b2584c2836f940d94e",
+    "directory": "packages/aapt",
+    "files": {
+      "aidl-aidl_language.cpp.patch": "910b6eafc4e69bfa4a0977bf0ca3a4f7be9334fe",
+      "aidl-aidl_language.h.patch": "289b9f9bd902d851968db5e5aa240ff611e659d3",
+      "androidfw-Asset.cpp.patch": "0536c8deb0e35a2493b1e2d740a6dbb1b14bc1be",
+      "androidfw-AssetManager.cpp.patch": "4beeebe4f70421cde9ec1551d648640c5450ac4b",
+      "androidfw-ResourceTypes.cpp.patch": "ef385ef694c076db0119ad7eb03b04c5833f667d",
+      "incfs-util-map_ptr.cpp.patch": "10e8486f6249d7d0d1f14b2ac4c1fad2145ebb80",
+      "include-android-base-unique_fd.h.patch": "d976d038fd4d639b874e85f24a259b825b1bdf9d",
+      "libbase-properties.cpp.patch": "ea04d0a23ce8575cfb28e7387a072bcaea5e249d",
+      "libcutils-native_handle.cpp.patch": "5c3b57beac36c6de2e5ddadd146a7b56116116fa",
+      "libcutils-properties.cpp.patch": "fbbcc6bba58e82af27e2878e755e6ca628e0834d",
+      "libcutils-sockets_unix.cpp.patch": "a0fd8748f5c28bec22e6918d378770aa19cae26e",
+      "liblog-android-log.h.patch": "a58ecffda9345c2473ca637285012a4e396d909c",
+      "liblog-logger_write.cpp.patch": "fcb28fd2943d3849953a53b2fd9551b99ed7bb37",
+      "libutils-Threads.cpp.patch": "0465459c707ea63fefc5d73fcfe19eb84303a963",
+      "libutils-misc.cpp.patch": "2df3a8a592486bb78e8c0afbd7c5dfc9e0c5a6f4",
+      "libziparchive-zip_archive.cc.patch": "b38d51a904cc5711677e33fc211902b793cfa16c",
+      "libziparchive-zip_archive_stream_entry.cc.patch": "d08b4920bf964fca70efb3e9016e4e0b32aa1d94",
+      "libziparchive-zip_writer.cc.patch": "229c220c80b4dcb633d5c6232871dec7787dfa46"
+    }
+  },
+  "host_packages": [
+    "bison",
+    "flex",
+    "unzip",
+    "patch",
+    "git"
+  ]
+}

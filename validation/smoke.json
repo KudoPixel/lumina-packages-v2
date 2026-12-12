@@ -1,8 +1,68 @@
 {
+  "abseil-cpp": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/libabsl_strings\\.so(?:\\.[^/]*)?"
+    }
+  },
   "alsa-lib": {
     "probe": {
       "kind": "library",
       "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "android-build-tools": {
+    "commands": [
+      {
+        "command": [
+          "aapt",
+          "version"
+        ]
+      },
+      {
+        "command": [
+          "aapt2",
+          "version"
+        ]
+      },
+      {
+        "command": [
+          "aapt2",
+          "compile",
+          "--dir",
+          "res",
+          "-o",
+          "compiled.zip"
+        ]
+      },
+      {
+        "command": [
+          "aidl",
+          "-o.",
+          "IExample.aidl"
+        ]
+      },
+      {
+        "command": [
+          "zipalign",
+          "-f",
+          "4",
+          "compiled.zip",
+          "aligned.zip"
+        ]
+      },
+      {
+        "command": [
+          "zipalign",
+          "-c",
+          "4",
+          "aligned.zip"
+        ]
+      }
+    ],
+    "fixtures": {
+      "res/values/strings.xml": "<resources><string name=\"app_name\">Lumina</string></resources>\n",
+      "IExample.aidl": "interface IExample { int value(); }\n"
     }
   },
   "android-sysroot": {
@@ -166,6 +226,12 @@
       }
     ]
   },
+  "fmt": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/libfmt\\.so(?:\\.[^/]*)?"
+    }
+  },
   "fontconfig": {
     "probe": {
       "kind": "library",
@@ -214,6 +280,12 @@
         ]
       }
     ]
+  },
+  "googletest": {
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/libgtest\\.so(?:\\.[^/]*)?"
+    }
   },
   "gpgme": {
     "probe": {
@@ -382,6 +454,30 @@
     "probe": {
       "kind": "library",
       "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "libprotobuf": {
+    "commands": [
+      {
+        "command": [
+          "protoc",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "protoc",
+          "--cpp_out=.",
+          "smoke.proto"
+        ]
+      }
+    ],
+    "fixtures": {
+      "smoke.proto": "syntax = \"proto3\";\nmessage Example { string text = 1; }\n"
+    },
+    "probe": {
+      "kind": "library",
+      "pattern": "lib/libprotobuf\\.so(?:\\.[^/]*)?"
     }
   },
   "libsm": {
