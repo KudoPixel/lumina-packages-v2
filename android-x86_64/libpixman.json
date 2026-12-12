@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "libpixman",
+  "build_keys": [
+    "f399887c58e2cab07bce5161f94ba91f0f610e769cfde6cb47ee8bfe64bc19b4"
+  ]
+}
