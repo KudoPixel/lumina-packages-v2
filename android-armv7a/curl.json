@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "curl",
+  "build_keys": [
+    "37fe86158931952e6815de4ca2a9cfffdf5a683e7b3f647be69aeaafe72bb957"
+  ]
+}
