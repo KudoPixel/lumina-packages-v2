@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "pyright",
+  "build_keys": [
+    "5442c81213457eeb14ae27cb6488525bf3e2a5e3122b798ccdc80f2639f64fbb"
+  ]
+}
