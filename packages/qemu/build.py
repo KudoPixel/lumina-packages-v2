@@ -23,6 +23,15 @@ def edit(relative, old, new):
         raise RuntimeError("Unexpected QEMU source: " + relative + ": " + old)
     path.write_text(text.replace(old, new))
 
+# Android API 28 already supplies System V IPC and setdomainname in libc.
+# Use Bionic's semid64_ds layout and semun instead of legacy syscall shims.
+edit("linux-user/syscall.c", "#include <linux/sem.h>", "#include <sys/sem.h>\n#include <linux/mqueue.h>")
+edit("linux-user/syscall.c", "#ifdef __NR_msgctl\n_syscall3(int, msgctl, int, msqid, int, cmd, struct msqid_ds *, buf)\n#else\nstatic int\nmsgctl (int msqid, int cmd, struct msqid_ds *buf)\n{\n    return syscall (__NR_ipc, IPCOP_msgctl, msqid, cmd | 0x100, 0, buf);\n}\n#endif\n\n#ifdef __NR_semget\n_syscall3(int, semget, key_t, key, int, nsems, int, semflg)\n#else\nstatic int\nsemget (key_t key, int nsems, int semflg)\n{\n    return syscall (__NR_ipc, IPCOP_semget, key, nsems, semflg, NULL);\n}\n#endif\n\n_syscall2(int, setdomainname, const char *, name, size_t, len)\n#ifdef __NR_msgget\n_syscall2(int, msgget, key_t, key, int, msgflg)\n#else\nstatic int\nmsgget (key_t key, int msgflg)\n{\n    return syscall(__NR_ipc, 5, IPCOP_msgget, key, msgflg, 0, NULL);\n}\n#endif\n\n", "")
+edit("linux-user/syscall.c", "#define semid_ds __kernel_legacy_semid_ds\n\n", "")
+edit("linux-user/syscall.c", "union semun {\n\tint val;\n\tstruct semid_ds *buf;\n\tunsigned short *array;\n\tstruct seminfo *__buf;\n};\n\n", "")
+edit("linux-user/syscall.c", "#ifdef __NR_semctl\n_syscall4(int, semctl, int, semid, int, semnum, int, cmd, union semun, arg4)\n#else\nstatic int semctl(int semid, int semnum, int cmd, union semun arg4)\n{\n    return syscall(__NR_ipc, IPCOP_semctl, semid, semnum, cmd | 0x100,\n          arg4.__buf);\n}\n#endif\n\n", "")
+edit("linux-user/syscall.c", "#if defined(TARGET_NR_mq_open) && defined(__NR_mq_open)\n#include <linux/mqueue.h>\n", "#if defined(TARGET_NR_mq_open) && defined(__NR_mq_open)\n")
+
 # Android's application-private temporary directory is selected at runtime.
 edit("linux-user/syscall.c", 'tmpdir = "/tmp";', 'tmpdir = g_get_tmp_dir();')
 edit("block.c", 'tmpdir = "/var/tmp";', 'tmpdir = g_get_tmp_dir();')
