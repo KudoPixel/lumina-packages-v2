@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "libslirp",
+  "build_keys": [
+    "c918dc9bb0fbbe365b690a3b6c131f99bc27a64786f0b022fe00171905451201"
+  ]
+}
