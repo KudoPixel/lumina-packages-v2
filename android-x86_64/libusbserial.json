@@ -4,6 +4,7 @@
   "recipe": "libusbserial",
   "build_keys": [
     "0bd4312f5e327932ab63daa3dec31dfb8ac0a08fae386d1f63de8481c6ef66fb",
+    "0e8508730dfa50626b903984728713f42775588aefd3b7a2bf99eaa1d2b60240",
     "f284982c7c87afb1171f0da2329d65e6bae0c079b5f4eae45a90291e8a8a0d76"
   ]
 }
