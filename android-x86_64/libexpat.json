@@ -3,6 +3,7 @@
   "profile": "android-x86_64",
   "recipe": "libexpat",
   "build_keys": [
+    "a1f3f51bce308ae18412c936a640868e90f10f692f11b26c9db5cbb100c6f4bd",
     "ce9cc7ff76703ed898e055dbc77a16be2cddf89ea3269082802c20954a293b29"
   ]
 }
