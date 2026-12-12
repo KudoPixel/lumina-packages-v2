@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "zsh",
+  "build_keys": [
+    "8bb4e396f22da0591f380900582d84cf609270b0b51e193bf91c8c1819369014"
+  ]
+}
