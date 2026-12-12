@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "lemminx",
+  "build_keys": [
+    "7ddd0adc2c92b78019f1c7e19a2d2c41589576717b6534f84a9ce027ec4e0968"
+  ]
+}
