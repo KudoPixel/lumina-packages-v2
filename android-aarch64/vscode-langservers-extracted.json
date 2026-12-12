@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "vscode-langservers-extracted",
+  "build_keys": [
+    "64fd614163f0ec7334bc655f0301d4c9ec91245800832743bd1df781bdfe7042"
+  ]
+}
