@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "abseil-cpp",
+  "build_keys": [
+    "9aff4ebe559a95ccb740de0609ce7d7b6e43a577acefa7be7b1d3333ad7931b4"
+  ]
+}
