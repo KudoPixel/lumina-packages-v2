@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "qemu",
+  "build_keys": [
+    "e443c41322c336045ba0c2df86a99822709083e4f4b0f8242331c9f532c5f141"
+  ]
+}
