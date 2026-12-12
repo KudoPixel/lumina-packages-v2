@@ -140,17 +140,31 @@ def plan(directory):
     if pending:
         release = release_by_tag(repo, ARCH, required=True)
         assets = list_assets(repo, release)
+        required_bootstrap = ("lumina-bootstrap.tar.gz", "lumina-bootstrap.tar.gz.sig")
+        if not all(assets.get(name, {}).get("state") == "uploaded" for name in required_bootstrap):
+            event = os.environ.get("GITHUB_EVENT_NAME", "")
+            event_path = os.environ.get("GITHUB_EVENT_PATH")
+            source = (json.loads(Path(event_path).read_text()).get("workflow_run", {}).get("name")
+                      if event_path else None)
+            if (event != "workflow_dispatch" and source != "Publish Bootstrap" and
+                    all(assets.get(name, {}).get("state") == "uploaded" for name in
+                        ("lumina-bootstrap.tar.zst", "lumina-bootstrap.tar.zst.sig"))):
+                print("Waiting for signed gzip bootstrap publication", flush=True)
+                with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                    output.write("pending=false\n")
+                return
+            raise RuntimeError("Signed bootstrap archive is unavailable")
         store = directory / "packages"
         store.mkdir()
         home = directory / "gnupg"
         home.mkdir(mode=0o700)
         key_path = download_asset(repo, assets["lumina-signing.asc"], directory / "lumina-signing.asc")
         subprocess.run(["gpg", "--homedir", str(home), "--batch", "--import", str(key_path)], check=True)
-        for filename in ["lumina-bootstrap.tar.zst", *sorted({f for p in pending.values() for f in p["files"]})]:
+        for filename in ["lumina-bootstrap.tar.gz", *sorted({f for p in pending.values() for f in p["files"]})]:
             path = download_asset(repo, assets[filename], store / filename)
             download_asset(repo, assets[filename + ".sig"], store / (filename + ".sig"))
             verify(path, home, fingerprint)
-            if filename != "lumina-bootstrap.tar.zst":
+            if filename != "lumina-bootstrap.tar.gz":
                 expected = next(p["sha256"] for p in catalog.values() if p["filename"] == filename)
                 if sha256(path) != expected:
                     raise ValueError("Package differs from signed index: " + filename)
@@ -163,7 +177,7 @@ def plan(directory):
                                "signature": download_spec(name + ".sig")}
                               for name in entry["files"]]
         (directory / "plan.json").write_text(json.dumps({
-            "bootstrap": download_spec("lumina-bootstrap.tar.zst"),
+            "bootstrap": download_spec("lumina-bootstrap.tar.gz"),
             "baseline": {p: catalog[p]["version"] for p in baseline},
             "pending": pending,
         }, indent=2))

@@ -1,0 +1,39 @@
+name: Publish Bootstrap
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/publish.py'
+      - '.github/workflows/bootstrap.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [android-aarch64, android-armv7a, android-x86_64]
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: lumina-${{ matrix.profile }}
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify bootstrap publication
+        run: python3 -m unittest discover -s tests -p 'test_bootstrap.py'
+      - name: Install publication tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pacman-package-manager libarchive-tools gnupg zstd
+      - name: Publish bootstrap
+        env:
+          GH_TOKEN: ${{ secrets.LUMINA_PUBLISH_TOKEN || github.token }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
+          PROFILE: ${{ matrix.profile }}
+        run: python3 scripts/publish.py --bootstrap-only --arch "$(jq -r .arch "profiles/$PROFILE.json")"

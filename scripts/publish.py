@@ -10,11 +10,13 @@ from release_io import ATTEMPTS, download_asset, download_named_asset, list_asse
 import re
 import subprocess
 import tempfile
+import tarfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = os.environ["GITHUB_REPOSITORY"]
 PACKAGE = re.compile(r"[a-z0-9][a-zA-Z0-9._+@~-]*\.pkg\.tar\.zst")
+BOOTSTRAP = "lumina-bootstrap.tar.gz"
 FINGERPRINT = re.compile(r"(?:[0-9A-F]{40}|[0-9A-F]{64})")
 ENV = os.environ.copy()
 # Do not pass signing material to unrelated subprocesses.
@@ -175,6 +177,125 @@ def candidates(directory, arch, build_key=None):
             raise ValueError("invalid candidate: " + pkg.name)
     return paths
 
+def create_bootstrap(arch, resolve, key, scratch, index):
+    # Bootstrap is a distribution artifact, not a Pacman package. Use the
+    # native host Pacman to register the already verified package metadata.
+    bootstrap = scratch / "bootstrap"
+    bootstrap.mkdir()
+    chosen = {}
+    def include(name):
+        if name in chosen:
+            return
+        pkg = resolve(name)
+        chosen[name] = pkg
+        raw = run("bsdtar", "-xOf", pkg, ".PKGINFO", capture=True)
+        for line in raw.splitlines():
+            if line.startswith("depend = "):
+                include(depname(line.split(" = ", 1)[1]))
+    include("pacman")
+    for pkg in chosen.values():
+        run("bsdtar", "-xf", pkg, "-C", bootstrap, "--no-same-owner",
+            "--exclude=.PKGINFO", "--exclude=.BUILDINFO", "--exclude=.MTREE")
+    db = bootstrap / "var/lib/pacman"
+    db.mkdir(parents=True, exist_ok=True)
+    conf = scratch / "bootstrap.conf"
+    conf.write_text("[options]\nArchitecture = " + arch + "\nSigLevel = Required\nLocalFileSigLevel = Required\n")
+    bootstrap_keys = scratch / "bootstrap-keys"
+    bootstrap_keys.mkdir(mode=0o700)
+    run("gpg", "--homedir", bootstrap_keys, "--batch", "--import", index / "lumina-signing.asc")
+    run("gpg", "--homedir", bootstrap_keys, "--batch", "--import-ownertrust", data=key + ":6:\n")
+    run("sudo", "pacman", "--root", bootstrap, "--dbpath", db, "--config", conf,
+        "--gpgdir", bootstrap_keys, "--logfile", scratch / "bootstrap.log",
+        "-U", "--dbonly", "--noscriptlet", "--noconfirm", *chosen.values())
+    archive = index / BOOTSTRAP
+    run("sudo", "bsdtar", "-czf", archive, "--uid", "0", "--gid", "0",
+        "-C", bootstrap, ".")
+    run("sudo", "chown", "-R", f"{os.getuid()}:{os.getgid()}", bootstrap, bootstrap_keys, archive, scratch / "bootstrap.log")
+    sign(archive, key)
+    return archive
+
+def bootstrap_index(path, arch):
+    """Read package identities from a verified repository database."""
+    entries = {}
+    with tarfile.open(path, "r:*") as archive:
+        for member in archive:
+            if not member.isfile() or not member.name.endswith("/desc"):
+                continue
+            with archive.extractfile(member) as stream:
+                fields = {}
+                field = None
+                for line in stream.read().decode("utf-8").splitlines():
+                    if re.fullmatch(r"%[A-Z0-9_]+%", line):
+                        field = line
+                        if field in fields:
+                            raise ValueError("Duplicate index field: " + field)
+                        fields[field] = []
+                    elif not line:
+                        field = None
+                    elif field is None:
+                        raise ValueError("Invalid index field value")
+                    else:
+                        fields[field].append(line)
+            def one(field):
+                values = fields.get("%" + field + "%", [])
+                if len(values) != 1:
+                    raise ValueError("Invalid index field: " + field)
+                return values[0]
+            name, version, filename = one("NAME"), one("VERSION"), one("FILENAME")
+            digest, package_arch = one("SHA256SUM"), one("ARCH")
+            if (not re.fullmatch(r"[a-z0-9][a-z0-9._+@-]*", name)
+                    or name in entries or package_arch not in (arch, "any")
+                    or not PACKAGE.fullmatch(filename)
+                    or filename != f"{name}-{version.split(':')[-1]}-{package_arch}.pkg.tar.zst"
+                    or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+                raise ValueError("Invalid bootstrap package identity: " + name)
+            entries[name] = (filename, digest, version, package_arch)
+    if "pacman" not in entries:
+        raise ValueError("Repository does not contain Pacman")
+    return entries
+
+
+def publish_bootstrap(arch, key, scratch):
+    release = release_by_tag(REPO, arch, required=True)
+    assets = {name: asset for name, asset in list_assets(REPO, release).items()
+              if asset["state"] == "uploaded"}
+    index = scratch / "index"
+    index.mkdir()
+    for name in ("lumina.db", "lumina.db.sig"):
+        download_named_asset(REPO, release, assets, index / name)
+    verify(index / "lumina.db", key)
+    public_key(arch, release, assets, index / "lumina-signing.asc", key)
+    entries = bootstrap_index(index / "lumina.db", arch)
+    store = scratch / "packages"
+    store.mkdir()
+
+    def resolve(name):
+        filename, digest, version, package_arch = entries[name]
+        package = download_named_asset(REPO, release, assets, store / filename)
+        download_named_asset(REPO, release, assets, store / (filename + ".sig"))
+        verify(package, key)
+        if sha(package) != digest or metadata(package) != {
+                "pkgname": name, "pkgver": version, "arch": package_arch}:
+            raise ValueError("Bootstrap package differs from signed index: " + name)
+        return package
+
+    archive = create_bootstrap(arch, resolve, key, scratch, index)
+    for path in (archive, Path(str(archive) + ".sig")):
+        gh("release", "upload", arch, path, "--repo", REPO, "--clobber")
+    # Verify the published archive and signature before retiring obsolete assets.
+    published = scratch / "published"
+    published.mkdir()
+    assets = list_assets(REPO, release)
+    for path in (archive, Path(str(archive) + ".sig")):
+        remote = download_named_asset(REPO, release, assets, published / path.name)
+        if sha(remote) != sha(path):
+            raise ValueError("Published bootstrap differs: " + path.name)
+    verify(published / BOOTSTRAP, key)
+    for name in ("lumina-bootstrap.tar.zst", "lumina-bootstrap.tar.zst.sig"):
+        if name in assets:
+            gh("api", "--method", "DELETE",
+               f"repos/{REPO}/releases/assets/{assets[name]['id']}")
+
 def publish(arch, paths, key, scratch):
     tag = arch
     release = release_by_tag(REPO, tag)
@@ -189,7 +310,7 @@ def publish(arch, paths, key, scratch):
     # Reuse immutable signed assets if another run already published them.
     paths = [p for p in paths if not {p.name, p.name+".sig"} <= set(existing)]
     needed = {p.name for p in paths} | {p.name+".sig" for p in paths}
-    index_names = {"lumina.db", "lumina.db.sig", "lumina.files", "lumina.files.sig", "lumina-signing.asc", "lumina-bootstrap.tar.zst", "lumina-bootstrap.tar.zst.sig"}
+    index_names = {"lumina.db", "lumina.db.sig", "lumina.files", "lumina.files.sig", "lumina-signing.asc", BOOTSTRAP, BOOTSTRAP + ".sig"}
     if len(set(existing) | needed | index_names) > 1000:
         raise ValueError("release asset limit reached")
     previous = scratch / "previous"
@@ -248,55 +369,29 @@ def publish(arch, paths, key, scratch):
         (index / ("lumina."+suffix+".tar.gz")).rename(alias)
         sign(alias, key)
     public_key(tag, release, listed, index / "lumina-signing.asc", key)
-    # Bootstrap is a distribution artifact, not a Pacman package. Use the
-    # native host Pacman to register the already verified package metadata.
-    bootstrap = scratch / "bootstrap"
-    bootstrap.mkdir()
-    chosen = {}
-    def include(name):
-        if name in chosen:
-            return
-        pkg = selected[name][1]
-        chosen[name] = pkg
-        raw = run("bsdtar", "-xOf", pkg, ".PKGINFO", capture=True)
-        for line in raw.splitlines():
-            if line.startswith("depend = "):
-                include(depname(line.split(" = ", 1)[1]))
-    include("pacman")
-    for pkg in chosen.values():
-        run("bsdtar", "-xf", pkg, "-C", bootstrap, "--no-same-owner",
-            "--exclude=.PKGINFO", "--exclude=.BUILDINFO", "--exclude=.MTREE")
-    db = bootstrap / "var/lib/pacman"
-    db.mkdir(parents=True, exist_ok=True)
-    conf = scratch / "bootstrap.conf"
-    conf.write_text("[options]\nArchitecture = " + arch + "\nSigLevel = Required\nLocalFileSigLevel = Required\n")
-    bootstrap_keys = scratch / "bootstrap-keys"
-    bootstrap_keys.mkdir(mode=0o700)
-    run("gpg", "--homedir", bootstrap_keys, "--batch", "--import", index / "lumina-signing.asc")
-    run("gpg", "--homedir", bootstrap_keys, "--batch", "--import-ownertrust", data=key + ":6:\n")
-    run("sudo", "pacman", "--root", bootstrap, "--dbpath", db, "--config", conf,
-        "--gpgdir", bootstrap_keys, "--logfile", scratch / "bootstrap.log",
-        "-U", "--dbonly", "--noscriptlet", "--noconfirm", *chosen.values())
-    archive = index / "lumina-bootstrap.tar.zst"
-    run("sudo", "bsdtar", "--zstd", "-cf", archive, "--uid", "0", "--gid", "0",
-        "-C", bootstrap, ".")
-    run("sudo", "chown", "-R", f"{os.getuid()}:{os.getgid()}", bootstrap, bootstrap_keys, archive, scratch / "bootstrap.log")
-    sign(archive, key)
+    create_bootstrap(arch, lambda name: selected[name][1], key, scratch, index)
     # Only index/bootstrap files are mutable.
     for name in sorted(index_names - {"lumina-signing.asc"}):
         gh("release", "upload", tag, index/name, "--repo", REPO, "--clobber")
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--candidate", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--candidate", type=Path)
+    mode.add_argument("--bootstrap-only", action="store_true")
     parser.add_argument("--arch", required=True)
     parser.add_argument("--build-key")
     args = parser.parse_args()
-    paths = candidates(args.candidate.resolve(), args.arch, args.build_key)
+    if args.bootstrap_only and args.build_key:
+        parser.error("--build-key requires --candidate")
+    paths = [] if args.bootstrap_only else candidates(args.candidate.resolve(), args.arch, args.build_key)
     with tempfile.TemporaryDirectory(prefix="lumina-publish-") as tmp:
         scratch = Path(tmp)
         key = configure_key(scratch/"gnupg")
-        publish(args.arch, paths, key, scratch)
+        if args.bootstrap_only:
+            publish_bootstrap(args.arch, key, scratch)
+        else:
+            publish(args.arch, paths, key, scratch)
         run("gpgconf", "--kill", "all")
 
 if __name__ == "__main__":

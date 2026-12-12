@@ -1,7 +1,7 @@
 name: Validate published packages
 on:
   workflow_run:
-    workflows: ["Build and publish Lumina"]
+    workflows: ["Build and publish Lumina", "Publish Bootstrap"]
     types: [completed]
     branches: [main]
   push:

@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.Instrumentation;
 import android.os.Bundle;
 import android.util.Base64;
-import com.github.luben.zstd.ZstdInputStream;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -14,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.zip.GZIPInputStream;
 import javax.net.ssl.HttpsURLConnection;
 
 public final class Runner extends Instrumentation {
@@ -123,7 +123,7 @@ public final class Runner extends Instrumentation {
         Process process = new ProcessBuilder("/system/bin/tar", "--no-same-owner", "-xf", "-", "-C",
                 prefix.getAbsolutePath()).redirectErrorStream(true).redirectOutput(errors).start();
         try {
-            try (InputStream in = new ZstdInputStream(new FileInputStream(archive));
+            try (InputStream in = new GZIPInputStream(new FileInputStream(archive));
                  OutputStream out = process.getOutputStream()) {
                 copy(in, out);
             }
