@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "typescript",
+  "build_keys": [
+    "c91648f9f95bfd1028e9a66ea43072ea13898dbb6021b1a2a132e9c35e6faeb5"
+  ]
+}
