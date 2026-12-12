@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "bash-language-server",
+  "build_keys": [
+    "a2f32d65e0ea082fedb976115df179e41e18f5631191a0247a6df98062f3ef39"
+  ]
+}
