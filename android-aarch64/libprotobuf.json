@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "libprotobuf",
+  "build_keys": [
+    "e39b9232190a498b2bb2ad3e1345a7c03ffb2a289147e0d42376aded4a802393"
+  ]
+}
