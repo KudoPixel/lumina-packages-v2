@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "jdtls",
+  "build_keys": [
+    "c6c70bf457aaada1071bc2ef7365458ce4f7a32fcb913660057e2049ff6ddd50"
+  ]
+}
