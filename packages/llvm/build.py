@@ -80,9 +80,13 @@ def owner(path):
     parts = path.parts
     name = path.name
     if parts[0] == "bin":
-        if name == "clangd":
+        if name == "clangd" or name.startswith("clangd-"):
             return "clangd"
-        if name.startswith(("clang", "scan-", "diagtool")) or name in ("cc", "c++", "cpp"):
+        if name.startswith(("clang", "scan-", "diagtool")) or name in (
+            "cc", "c++", "cpp", "analyze-build", "intercept-build",
+            "git-clang-format", "run-clang-tidy", "find-all-symbols",
+            "modularize", "pp-trace", "offload-arch", "hmaptool",
+        ):
             return "clang"
         if name in ("ld", "ld.lld", "ld64.lld", "lld", "lld-link", "wasm-ld"):
             return "lld"
@@ -93,6 +97,11 @@ def owner(path):
             return "lld"
     if parts[0] == "include" and len(parts) > 1 and parts[1] in ("clang", "clang-c"):
         return "clang"
+    if parts[0] == "share" and len(parts) > 1:
+        if parts[1] == "clangd":
+            return "clangd"
+        if parts[1] in ("clang", "clang-doc", "scan-build", "scan-view"):
+            return "clang"
     return "llvm"
 for item in PREFIX.rglob("*"):
     if not item.is_symlink() and not item.is_file():
