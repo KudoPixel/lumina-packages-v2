@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "typescript",
+  "build_keys": [
+    "43a9e4cf9b5a18ec1f970579b6ad6e28cfce33fc85136ceb7d7bf86c217b1ed9"
+  ]
+}
