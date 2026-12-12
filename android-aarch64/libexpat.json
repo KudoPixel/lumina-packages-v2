@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "libexpat",
+  "build_keys": [
+    "e08ac3d2a8b86ed2ed1593712e1e855b51214e3c2bf7f9c946d4b2eed8235915"
+  ]
+}
