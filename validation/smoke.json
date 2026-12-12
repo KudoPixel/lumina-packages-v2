@@ -58,11 +58,40 @@
           "4",
           "aligned.zip"
         ]
+      },
+      {
+        "command": [
+          "sysprop_cpp",
+          "--header-dir",
+          "headers",
+          "--public-header-dir",
+          "public-headers",
+          "--source-dir",
+          "sources",
+          "--include-name",
+          "Example.sysprop.h",
+          "Example.sysprop"
+        ]
+      },
+      {
+        "command": [
+          "sysprop_java",
+          "--scope",
+          "public",
+          "--java-output-dir",
+          ".",
+          "Example.sysprop"
+        ]
       }
     ],
     "fixtures": {
       "res/values/strings.xml": "<resources><string name=\"app_name\">Lumina</string></resources>\n",
-      "IExample.aidl": "interface IExample { int value(); }\n"
+      "IExample.aidl": "interface IExample { int value(); }\n",
+      "res/values-fa-rAF/strings.xml": "<resources><string name=\"app_name\">لومینا</string></resources>\n",
+      "Example.sysprop": "owner: Platform\nmodule: \"lumina.Example\"\nprop { api_name: \"version\" type: String access: Readonly scope: Public prop_name: \"ro.lumina.version\" }\n",
+      "headers/placeholder.txt": "",
+      "public-headers/placeholder.txt": "",
+      "sources/placeholder.txt": ""
     }
   },
   "android-sysroot": {

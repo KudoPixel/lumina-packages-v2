@@ -1,4 +1,4 @@
-import os
+import shlex
 import shutil
 import subprocess
 import zipfile
@@ -64,6 +64,12 @@ if content.count(old) != 1:
 content = content.replace(old, new)
 base_properties.write_text(content)
 
+patch(src, RECIPE_DIR / "locale-constexpr.patch")
+for signedness in ("-fsigned-char", "-funsigned-char"):
+    run(*shlex.split(ENV["CXX"]), "-std=c++23", signedness, "-fsyntax-only",
+        "-I" + str(src / "vendor/base/libs/androidfw/include"),
+        RECIPE_DIR / "locale-check.cpp")
+
 spec = RECIPE["sources"][0]
 archive = WORK / "downloads" / spec["url"].rsplit("/", 1)[-1]
 if not archive.is_file() or digest(archive) != spec["sha256"]:
@@ -78,6 +84,12 @@ with zipfile.ZipFile(archive) as zipped:
     protoc.write_bytes(zipped.read("bin/protoc"))
 protoc.chmod(0o755)
 run(protoc, "--version")
+schema = WORK / "host-protoc-check.proto"
+schema.write_text('syntax = "proto3";\nmessage Example { string value = 1; }\n')
+run(protoc, "--proto_path=" + str(WORK), "--cpp_out=" + str(WORK), schema)
+for suffix in (".pb.cc", ".pb.h"):
+    if not (WORK / ("host-protoc-check" + suffix)).is_file():
+        raise RuntimeError("Host protoc did not generate " + suffix)
 
 # Use the host compiler for schema generation and the target Protobuf runtime for linking.
 cmake_file = src / "CMakeLists.txt"
@@ -90,11 +102,16 @@ if content.count("find_package(EXPAT REQUIRED)") != 1:
 content = content.replace("find_package(EXPAT REQUIRED)", "find_package(EXPAT REQUIRED MODULE)")
 cmake_file.write_text(content.replace(marker, marker + '\n'
     'set_property(TARGET protobuf::protoc PROPERTY IMPORTED_LOCATION "${LUMINA_HOST_PROTOC}")\n'
-    'set_property(TARGET protobuf::protoc PROPERTY IMPORTED_LOCATION_RELEASE "${LUMINA_HOST_PROTOC}")\n'
-    'set(Protobuf_PROTOC_EXECUTABLE "${LUMINA_HOST_PROTOC}")\n'))
+    'get_target_property(_protoc_configs protobuf::protoc IMPORTED_CONFIGURATIONS)\n'
+    'foreach(_config IN LISTS _protoc_configs)\n'
+    '  set_property(TARGET protobuf::protoc PROPERTY IMPORTED_LOCATION_${_config} "${LUMINA_HOST_PROTOC}")\n'
+    'endforeach()\n'
+    'set(Protobuf_PROTOC_EXECUTABLE "${LUMINA_HOST_PROTOC}")\n'
+    'set(protobuf_PROTOC_EXE "${LUMINA_HOST_PROTOC}")\n'))
 
 flags = "-fPIC -DNDEBUG -D__ANDROID_SDK_VERSION__=__ANDROID_API__ -D_FILE_OFFSET_BITS=64 -DLUMINA_ANDROID_HOST_TOOLS"
 cmake(src,
+    "-DANDROID_STL=c++_shared",
     "-DBUILD_SHARED_LIBS=OFF",
     "-DZOPFLI_BUILD_SHARED=OFF",
     "-DANDROID_BUILD_TOOLS_PATCH_VENDOR=OFF",
@@ -105,12 +122,13 @@ cmake(src,
     "-DGTest_DIR=" + str(DEPS / "lib/cmake/GTest"),
     "-DProtobuf_DIR=" + str(DEPS / "lib/cmake/protobuf"),
     "-Dprotobuf_MODULE_COMPATIBLE=ON",
+    "-DProtobuf_PROTOC_EXECUTABLE=" + str(protoc),
     "-Dprotobuf_generate_PROTOC_EXE=" + str(protoc),
     "-DLUMINA_HOST_PROTOC=" + str(protoc),
     "-DEXPAT_LIBRARY=" + str(DEPS / "lib/libexpat.so"),
     "-DEXPAT_INCLUDE_DIR=" + str(DEPS / "include"),
     "-DCMAKE_C_FLAGS=" + flags,
-    "-DCMAKE_CXX_FLAGS=" + flags)
+    "-DCMAKE_CXX_FLAGS=" + flags + " -DPROTOBUF_USE_DLLS")
 for name in ("aapt", "aapt2", "aidl", "zipalign", "sysprop_cpp", "sysprop_java"):
     if not (PREFIX / "bin" / name).is_file():
         raise RuntimeError("Missing Android build tool: " + name)
