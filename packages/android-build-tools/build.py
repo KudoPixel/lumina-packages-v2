@@ -31,6 +31,39 @@ for path in sorted(source["submodules"]):
     for original in sorted((src / "patches" / path.split("/")[-1]).glob("*.patch")):
         patch(src / path, original)
 
+# SDK tools use the upstream host logging backend even on Android.
+log_properties = src / "vendor/logging/liblog/properties.cpp"
+content = log_properties.read_text()
+guard = "#ifdef __ANDROID__"
+if content.count(guard) != 1:
+    raise RuntimeError("Unexpected liblog platform guard")
+log_properties.write_text(content.replace(
+    guard, "#if defined(__ANDROID__) && !defined(LUMINA_ANDROID_HOST_TOOLS)"))
+
+# Read property values and serials together through the public NDK callback.
+base_properties = src / "vendor/libbase/properties.cpp"
+content = base_properties.read_text()
+old = """    // `__system_property_find` is expensive, so only retry if a property
+    // has been created since last time we checked.
+    uint32_t property_area_serial = __system_property_area_serial();
+    if (property_area_serial != cached_area_serial_) {
+      prop_info_ = __system_property_find(property_name_.c_str());
+      cached_area_serial_ = property_area_serial;
+    }"""
+new = """    prop_info_ = __system_property_find(property_name_.c_str());"""
+if content.count(old) != 1:
+    raise RuntimeError("Unexpected libbase property lookup")
+content = content.replace(old, new)
+old = """    // Only bother re-reading the property if it's actually changed since last time.
+    uint32_t property_serial = __system_property_serial(prop_info_);
+    if (property_serial != cached_property_serial_) {"""
+new = """    {
+      // The public read callback provides the value and its serial atomically."""
+if content.count(old) != 1:
+    raise RuntimeError("Unexpected libbase property cache")
+content = content.replace(old, new)
+base_properties.write_text(content)
+
 spec = RECIPE["sources"][0]
 archive = WORK / "downloads" / spec["url"].rsplit("/", 1)[-1]
 if not archive.is_file() or digest(archive) != spec["sha256"]:
