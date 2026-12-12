@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "phpactor",
+  "build_keys": [
+    "ea4c46dd98bf8cfc89190a7c15bab76b3761f654267bf0dc3bc3d094de6ed34e"
+  ]
+}
