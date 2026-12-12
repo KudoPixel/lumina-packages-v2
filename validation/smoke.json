@@ -210,6 +210,42 @@
       "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
     }
   },
+  "curl": {
+    "commands": [
+      {
+        "command": [
+          "curl",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "curl",
+          "--fail",
+          "--silent",
+          "--show-error",
+          "--output",
+          "/dev/null",
+          "file:///system/etc/hosts"
+        ]
+      },
+      {
+        "command": [
+          "curl",
+          "--fail",
+          "--silent",
+          "--show-error",
+          "--location",
+          "--max-time",
+          "30",
+          "--output",
+          "/dev/null",
+          "https://github.com/"
+        ],
+        "timeout": 45
+      }
+    ]
+  },
   "esp-idf": {
     "commands": [
       {
@@ -1185,6 +1221,43 @@
       "kind": "library",
       "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
     }
+  },
+  "zsh": {
+    "commands": [
+      {
+        "command": [
+          "zsh",
+          "--version"
+        ]
+      },
+      {
+        "command": [
+          "zsh",
+          "-f",
+          "-c",
+          "print -r -- $((4294967296 + 1))"
+        ],
+        "stdout": "4294967297"
+      },
+      {
+        "command": [
+          "zsh",
+          "-f",
+          "-c",
+          "autoload -Uz is-at-least; is-at-least 5.9.2 && zmodload zsh/pcre && pcre_compile '^lumina$' && pcre_match lumina && print -r -- ok"
+        ],
+        "stdout": "ok"
+      },
+      {
+        "command": [
+          "zsh",
+          "-f",
+          "-c",
+          "autoload -Uz compinit; compinit -D && (( $+functions[compdef] )) && print -r -- ok"
+        ],
+        "stdout": "ok"
+      }
+    ]
   },
   "zstd": {
     "probe": {

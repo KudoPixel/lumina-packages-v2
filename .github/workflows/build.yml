@@ -164,6 +164,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['cups'] }}
     secrets: inherit
+  recipe_android_aarch64_curl:
+    name: curl (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['curl'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: curl
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['curl'] }}
+    secrets: inherit
   recipe_android_aarch64_esp_idf:
     name: esp-idf (android-aarch64)
     needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_bzip2, recipe_android_aarch64_cmake, recipe_android_aarch64_esp_idf_python, recipe_android_aarch64_git, recipe_android_aarch64_gmp, recipe_android_aarch64_libexpat, recipe_android_aarch64_libffi, recipe_android_aarch64_mpc, recipe_android_aarch64_mpfr, recipe_android_aarch64_ninja, recipe_android_aarch64_pacman, recipe_android_aarch64_python, recipe_android_aarch64_python_pip, recipe_android_aarch64_riscv32_esp_elf, recipe_android_aarch64_sqlite, recipe_android_aarch64_xtensa_esp_elf, recipe_android_aarch64_xz]
@@ -1028,6 +1040,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['xz'] }}
     secrets: inherit
+  recipe_android_aarch64_zsh:
+    name: zsh (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_ncurses, recipe_android_aarch64_pacman, recipe_android_aarch64_pcre2]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['zsh'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['ncurses'] || needs.recipe_android_aarch64_ncurses.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pcre2'] || needs.recipe_android_aarch64_pcre2.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: zsh
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['zsh'] }}
+    secrets: inherit
   plan_android_armv7a:
     name: Plan android-armv7a
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.profile == 'all' || inputs.profile == 'android-armv7a' }}
@@ -1164,6 +1188,18 @@ jobs:
       recipe: cups
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['cups'] }}
+    secrets: inherit
+  recipe_android_armv7a_curl:
+    name: curl (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['curl'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: curl
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['curl'] }}
     secrets: inherit
   recipe_android_armv7a_esp_idf:
     name: esp-idf (android-armv7a)
@@ -2029,6 +2065,18 @@ jobs:
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['xz'] }}
     secrets: inherit
+  recipe_android_armv7a_zsh:
+    name: zsh (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_ncurses, recipe_android_armv7a_pacman, recipe_android_armv7a_pcre2]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['zsh'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['ncurses'] || needs.recipe_android_armv7a_ncurses.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pcre2'] || needs.recipe_android_armv7a_pcre2.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: zsh
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['zsh'] }}
+    secrets: inherit
   plan_android_x86_64:
     name: Plan android-x86_64
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.profile == 'all' || inputs.profile == 'android-x86_64' }}
@@ -2165,6 +2213,18 @@ jobs:
       recipe: cups
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['cups'] }}
+    secrets: inherit
+  recipe_android_x86_64_curl:
+    name: curl (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['curl'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: curl
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['curl'] }}
     secrets: inherit
   recipe_android_x86_64_esp_idf:
     name: esp-idf (android-x86_64)
@@ -3029,4 +3089,16 @@ jobs:
       recipe: xz
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['xz'] }}
+    secrets: inherit
+  recipe_android_x86_64_zsh:
+    name: zsh (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_ncurses, recipe_android_x86_64_pacman, recipe_android_x86_64_pcre2]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['zsh'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['ncurses'] || needs.recipe_android_x86_64_ncurses.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pcre2'] || needs.recipe_android_x86_64_pcre2.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: zsh
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['zsh'] }}
     secrets: inherit

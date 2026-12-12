@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "name": "zsh",
+  "version": "5.9.2",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
+  "adapter": "custom",
+  "description": "Z shell with programmable completion and interactive line editing",
+  "url": "https://www.zsh.org/",
+  "license": [
+    "Zsh"
+  ],
+  "dependencies": [
+    "ncurses",
+    "pcre2"
+  ],
+  "build_dependencies": [
+    "ncurses",
+    "pcre2"
+  ],
+  "outputs": [
+    "zsh"
+  ],
+  "sources": [
+    {
+      "name": "zsh",
+      "url": "https://www.zsh.org/pub/zsh-5.9.2.tar.xz",
+      "sha256": "36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81"
+    }
+  ],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "ad3be4cf2ad628c632060cd8837359d231f67c93",
+    "directory": "packages/zsh",
+    "files": {
+      "Src-glob.c.patch": "a54674360e4d63a7da8acbc4d97908392d6ca7ca",
+      "Src-init.c.patch": "782d586bfc9e0a627a7397cc93a818bf3a277cef",
+      "abs-comp.patch": "ea8fc17038cbf5681310747437e57c9b23abf8ea",
+      "compinit.patch": "732bac6f54a7229450d72a18f051cff196aabb7a"
+    }
+  },
+  "license_paths": [
+    "LICENCE"
+  ]
+}
