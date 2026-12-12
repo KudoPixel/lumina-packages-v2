@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "lemminx",
+  "build_keys": [
+    "53f8a76744ba050f43947502354569518fb47d68ccb438ce864b9d4a32bc90e7"
+  ]
+}
