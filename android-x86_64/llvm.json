@@ -3,6 +3,7 @@
   "profile": "android-x86_64",
   "recipe": "llvm",
   "build_keys": [
+    "849892b389c504b0a391b4afcc81038b620f48006c7b6c6e1cd150d78d8de8a0",
     "a4a94f987a491094e98209d35297cb7ff66d32b6d086350a4efc1054cd5f3a0a"
   ]
 }
