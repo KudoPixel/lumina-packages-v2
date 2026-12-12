@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "googletest",
+  "build_keys": [
+    "72a2c4351d5a8df39a2a6bdba273b7696ad7ca1d844a742cced98f9f37284b70"
+  ]
+}
