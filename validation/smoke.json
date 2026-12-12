@@ -997,7 +997,7 @@
   },
   "qemu-common": {
     "probe": {
-      "kind": "resource",
+      "kind": "file",
       "pattern": "share/qemu/bios-256k\\.bin"
     }
   },
