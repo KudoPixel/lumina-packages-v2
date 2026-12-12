@@ -50,6 +50,11 @@ edit("system/vl.c", '    qemu_init_exec_dir(argv[0]);', '''    qemu_init_exec_di
         g_autofree char *resolv = get_relocated_path(CONFIG_PREFIX "/etc/resolv.conf");
         if (g_file_test(resolv, G_FILE_TEST_IS_REGULAR))
             g_setenv("LUMINA_RESOLV_CONF", resolv, FALSE);
+    }
+    {
+        g_autofree char *terminfo = get_relocated_path(CONFIG_PREFIX "/share/terminfo");
+        if (g_file_test(terminfo, G_FILE_TEST_IS_DIR))
+            g_setenv("TERMINFO", terminfo, FALSE);
     }''')
 
 # These firmware images are for guest targets outside this build. Keep
@@ -69,7 +74,8 @@ env.pop("PYTHONPATH", None)
 env["CFLAGS"] += " " + env["CPPFLAGS"]
 env["CXXFLAGS"] += " " + env["CPPFLAGS"]
 env["LDFLAGS"] += " -landroid-shmem -llog"
-for key, executable in (("AS", "llvm-as"), ("NM", "llvm-nm"),
+env["AS"] = str(CC) + " -c -x assembler"
+for key, executable in (("NM", "llvm-nm"),
                         ("OBJCOPY", "llvm-objcopy"), ("READELF", "llvm-readelf"),
                         ("LD", "ld.lld")):
     env[key] = str(TOOL / "bin" / executable)
@@ -93,7 +99,7 @@ targets = [g + "-" + mode for g in RECIPE["guest_targets"]
 run(src / "configure", "--prefix=" + logical, "--libdir=lib",
     "--cross-prefix=" + TRIPLE + "-", "--host-cc=gcc",
     "--cc=" + env["CC"], "--cxx=" + env["CXX"], "--objcc=" + env["CC"],
-    "--python=/usr/bin/python3", "--disable-download",
+    "--python=/usr/bin/python3", "--disable-download", "--disable-containers",
     "--target-list=" + ",".join(targets), "--without-default-features",
     "--enable-tcg", "--enable-kvm", "--enable-tools", "--disable-rust",
     "--disable-docs", "--disable-guest-agent", "--disable-plugins",
@@ -105,7 +111,7 @@ run(src / "configure", "--prefix=" + logical, "--libdir=lib",
     "--enable-cloop", "--enable-dmg", "--enable-parallels", "--enable-vvfat",
     "--disable-virtfs", "--disable-vhost-user", "--disable-vhost-kernel",
     "--disable-libvduse", "--disable-vduse-blk-export",
-    "--trace-backends=nop", "--audio-drv-list=",
+    "--enable-trace-backends=nop", "--audio-drv-list=",
     "--disable-werror", cwd=build, env=env)
 run("make", "-j" + JOBS, cwd=build, env=env)
 stage = WORK / "stage"
