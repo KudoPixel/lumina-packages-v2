@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum driver { CDC, CP210X, CH34X, FT232R };
+enum driver { CDC, CP210X, CH34X, FTDI };
 enum { BUFFER_SIZE = 4096, CONTROL_TIMEOUT = 1000 };
 struct usbserial {
     libusb_context *ctx;
@@ -93,8 +93,9 @@ static int identify(usbserial *p, int requested)
     if (p->vid == 0x10c4 && p->pid == 0xea60) p->driver = CP210X;
     else if (p->vid == 0x1a86 && (p->pid == 0x7523 || p->pid == 0x5523 ||
                                   p->pid == 0x7522)) p->driver = CH34X;
-    else if (p->vid == 0x0403 && p->pid == 0x6001 && dd.bcdDevice == 0x0600)
-        p->driver = FT232R;
+    else if (p->vid == 0x0403 && p->pid == 0x6001 &&
+             (dd.bcdDevice == 0x0400 || dd.bcdDevice == 0x0600))
+        p->driver = FTDI;
     else { p->driver = CDC; known = 0; }
     r = libusb_get_active_config_descriptor(dev, &cfg);
     if (r < 0) return r;
@@ -146,7 +147,7 @@ int usbserial_set_lines(usbserial *p, int dtr, int rts)
     case CP210X: return cp(p, 7, (uint16_t)(0x300 | bits), NULL, 0);
     case CH34X:
         return vendor(p, 0xa4, (uint16_t)~((dtr ? 0x20 : 0) | (rts ? 0x40 : 0)), 0);
-    case FT232R: return vendor(p, 1, (uint16_t)(0x300 | bits), 1);
+    case FTDI: return vendor(p, 1, (uint16_t)(0x300 | bits), 0);
     }
     return LIBUSB_ERROR_NOT_SUPPORTED;
 }
@@ -185,7 +186,7 @@ int usbserial_set_baudrate(usbserial *p, unsigned baud)
     case CDC: return control(p, 0x21, 0x20, 0, p->control, b, 7);
     case CP210X: return cp(p, 0x1e, 0, b, 4);
     case CH34X: return ch_baud(p, baud);
-    case FT232R: {
+    case FTDI: {
         static const unsigned fraction[8] = {0,3,2,4,1,5,6,7};
         unsigned eighths = (24000000u + baud / 2) / baud;
         unsigned divisor = (eighths >> 3) | (fraction[eighths & 7] << 14);
@@ -214,14 +215,15 @@ static int initialize(usbserial *p)
         if (r < 0) return r;
         p->version = version[0];
         r = vendor(p, 0xa1, 0, 0);
-    } else if (p->driver == FT232R) {
-        r = vendor(p, 0, 0, 1);
+    } else if (p->driver == FTDI) {
+        /* FT232BM and FT232R use channel zero for single-port requests. */
+        r = vendor(p, 0, 0, 0);
         if (r < 0) return r;
-        r = vendor(p, 4, 8, 1);
+        r = vendor(p, 4, 8, 0);
         if (r < 0) return r;
-        r = vendor(p, 2, 0, 1);
+        r = vendor(p, 2, 0, 0);
         if (r < 0) return r;
-        r = vendor(p, 9, 2, 1);
+        r = vendor(p, 9, 2, 0);
     }
     if (r < 0) return r;
     r = usbserial_set_baudrate(p, 115200);
@@ -296,7 +298,7 @@ int usbserial_read(usbserial *p, void *data, int size, unsigned timeout)
         int r = libusb_bulk_transfer(p->dev, p->in, p->pending, BUFFER_SIZE,
                                      &got, timeout ? timeout : 1);
         if (r < 0 && r != LIBUSB_ERROR_TIMEOUT) return r;
-        if (p->driver == FT232R) {
+        if (p->driver == FTDI) {
             /* Every FTDI USB packet begins with two modem/line status bytes. */
             int dest = 0;
             for (int i = 0; i < got; i += p->packet) {
@@ -334,7 +336,7 @@ int usbserial_discard_input(usbserial *p)
     p->offset = p->length = 0;
     int r = 0;
     if (p->driver == CP210X) r = cp(p, 0x12, 0x0a, NULL, 0);
-    else if (p->driver == FT232R) r = vendor(p, 0, 1, 1);
+    else if (p->driver == FTDI) r = vendor(p, 0, 1, 0);
     if (r < 0) return r;
     unsigned char buffer[BUFFER_SIZE];
     for (int i = 0; i < 64; ++i) {

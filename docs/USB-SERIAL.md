@@ -15,7 +15,7 @@ The host grants access to a USB device, opens it and passes a valid device descr
 
 The C API is declared in usbserial.h. Open with usbserial_open(fd, -1, &port), or pass the USB interface number to select a port. Close with usbserial_close(port). The caller serializes operations on a handle. A read may be short, and zero indicates a timeout or no available data. A write may be short. Errors are negative libusb error codes; usbserial_error_name provides a diagnostic name.
 
-The first ABI supports 8N1, baud rates within the adapter's supported range, and DTR/RTS. It supports CDC ACM control/data interfaces, Silicon Labs 10c4:ea60, WCH 1a86:7523/5523/7522, and FT232R 0403:6001 (device revision 0600). Other device identities, ambiguous port selections, and unsupported serial settings fail explicitly. No kernel tty device is created. Reads and writes are synchronous; completion of a USB write is not a guarantee that the UART has drained. Input discard is bounded; there is no host-side asynchronous output queue. USB re-enumeration requires the host to provide a new descriptor.
+The first ABI supports 8N1, baud rates within the adapter's supported range, and DTR/RTS. It supports CDC ACM control/data interfaces, Silicon Labs 10c4:ea60, WCH 1a86:7523/5523/7522, and FTDI FT232BM and FT232R 0403:6001 (device revisions 0400 and 0600, respectively). Other device identities, ambiguous port selections, and unsupported serial settings fail explicitly. No kernel tty device is created. Reads and writes are synchronous; completion of a USB write is not a guarantee that the UART has drained. Input discard is bounded; there is no host-side asynchronous output queue. USB re-enumeration requires the host to provide a new descriptor.
 
 ## Python
 
@@ -45,4 +45,6 @@ The launcher registers the URL handler and adapts esptool 5.3.0's tty-specific r
 - Android USB host API: https://developer.android.com/reference/android/hardware/usb/UsbDeviceConnection
 - pySerial URL handlers: https://pyserial.readthedocs.io/en/latest/url_handlers.html
 - Espressif reset and transport implementation: https://github.com/espressif/esptool/tree/v5.3.0/esptool
+- FTDI FT232BM datasheet: https://www.ftdichip.cn/Support/Documents/DataSheets/ICs/DS_FT232BM.pdf
+- FTDI AN232B-05 baud rate configuration: https://ftdichip.com/wp-content/uploads/2020/08/AN232B-05_BaudRates.pdf
 - USB adapter protocol references: Linux USB serial drivers cp210x.c, ch341.c and ftdi_sio.c at https://github.com/torvalds/linux/tree/master/drivers/usb/serial
