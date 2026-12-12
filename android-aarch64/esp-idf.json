@@ -3,6 +3,7 @@
   "profile": "android-aarch64",
   "recipe": "esp-idf",
   "build_keys": [
+    "236ccae9bfa319e804eb218f33e14d1c3f6a41a5db86bbad3ef77d84f396463d",
     "3188318286fbfdff95f1fbdf949e3b0cec3e9101dbe5568b60651c58d0f1c8f3"
   ]
 }
