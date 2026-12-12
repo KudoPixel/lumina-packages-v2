@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "vscode-langservers-extracted",
+  "build_keys": [
+    "cfe5a17930c127fde33daf38dbfb5cd4e1bf4c6c03dd6f99498e408cbf5ab3e0"
+  ]
+}
