@@ -3,6 +3,7 @@
   "profile": "android-armv7a",
   "recipe": "esp-idf",
   "build_keys": [
+    "35426c557392f2cd6f5eed737b9fbe92983f6735488349f13c51c0935edc5ada",
     "42f9351d7ee55a81da2f3d3f1a47a0c1ce70c852a93eaf42a11241a0126aa697",
     "6e15a6d4d871598063e91597d5c4ae89105be25e08166c8fd8bd7f33ec671c53"
   ]
