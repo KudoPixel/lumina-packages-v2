@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "fmt",
+  "build_keys": [
+    "5ca12feb9bc0822e69f0d1e5dc198f2822e035071d7bb4d35fe0997b4e092c3c"
+  ]
+}
