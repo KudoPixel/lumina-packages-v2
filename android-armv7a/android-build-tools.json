@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "android-build-tools",
+  "build_keys": [
+    "5385ccd82fb76ff6b765e7e649ff0e9dc3aa8f4040bddbd75b74931022041d1f"
+  ]
+}
