@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "gradle",
+  "build_keys": [
+    "510f931abd07d60d6bdfafd65d2e6c8f647a1fa95dfe503d1a63c5ed7b075785"
+  ]
+}
