@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "jdtls",
+  "build_keys": [
+    "14b3b581245d93b406a16d6bca8a15ca4a13b96065eeca0505cf4dd8eb2e9594"
+  ]
+}
