@@ -3,6 +3,7 @@
   "profile": "android-armv7a",
   "recipe": "libusbserial",
   "build_keys": [
+    "6252582b5c972032ffab85e84e3f3822e6f603b650c653474a609f8c5526768a",
     "72f85bccc20fbfb2032702c96da6f0ad6ad6c6ab911fedeb3c90526830bcad1e"
   ]
 }
