@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "android-build-tools",
+  "build_keys": [
+    "358dfab8eee7f7c3dc2a964a6431a501a44a2b55f6cc492ad27020642a55466f"
+  ]
+}
