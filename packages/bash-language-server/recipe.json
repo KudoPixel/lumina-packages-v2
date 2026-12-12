@@ -1,0 +1,319 @@
+{
+  "schema": 1,
+  "name": "bash-language-server",
+  "version": "5.8.1",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
+  "adapter": "custom",
+  "description": "Bash language server",
+  "url": "https://github.com/bash-lsp/bash-language-server",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "nodejs"
+  ],
+  "build_dependencies": [],
+  "outputs": [
+    "bash-language-server"
+  ],
+  "sources": [
+    {
+      "name": "npm-000-balanced-match",
+      "npm_name": "balanced-match",
+      "version": "4.0.4",
+      "url": "https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz",
+      "sha512": "04bae011c453c17da8ea01b118e08dc8cbc64a9df96287ee633c3d87520c4d198aaadb40659554ebb6dd6fd3ebdaf50703cfa3de2dad25f8cee82ebee26c864c",
+      "install_path": "node_modules/balanced-match"
+    },
+    {
+      "name": "npm-001-bash-language-server",
+      "npm_name": "bash-language-server",
+      "version": "5.8.1",
+      "url": "https://registry.npmjs.org/bash-language-server/-/bash-language-server-5.8.1.tgz",
+      "sha512": "17783484a6610a229b2d47fdc24ad24faf99ca9b07bc9a9a271c3ff89ed62b6cb0845c9cf3eee34874935355036277199325a06ca57af9e672e6a59366da17c3",
+      "install_path": "node_modules/bash-language-server"
+    },
+    {
+      "name": "npm-002-brace-expansion",
+      "npm_name": "brace-expansion",
+      "version": "5.1.4",
+      "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.4.tgz",
+      "sha512": "ebbc5b0661ec2d4c9bc14b15dc66a4cc3abf21c684edb770aa3dc155ab1fe3b464c6d8474bc8d65130d5c9da0e0c68885096ec82a0e5208f5200803cdd895f1d",
+      "install_path": "node_modules/brace-expansion"
+    },
+    {
+      "name": "npm-003-braces",
+      "npm_name": "braces",
+      "version": "3.0.3",
+      "url": "https://registry.npmjs.org/braces/-/braces-3.0.3.tgz",
+      "sha512": "c906d780efce499543d88b222e5ae8fbb1dfe90d7c109aca484b1da0ccca78f29772dde0bc3f282dc390748cc6ba9af9163f840def203bf9717350737cca71bc",
+      "install_path": "node_modules/braces"
+    },
+    {
+      "name": "npm-004-commander",
+      "npm_name": "commander",
+      "version": "14.0.3",
+      "url": "https://registry.npmjs.org/commander/-/commander-14.0.3.tgz",
+      "sha512": "1fecb4268fd3d5167da8f3f8121d6991c41c2d1825ada25a48ba323ad1f1bba01aa648d6542cb64a2b75410e31dc39e0f2a0e54ac6447adee0e4fab4e8cbd383",
+      "install_path": "node_modules/commander"
+    },
+    {
+      "name": "npm-005-editorconfig",
+      "npm_name": "editorconfig",
+      "version": "3.0.2",
+      "url": "https://registry.npmjs.org/editorconfig/-/editorconfig-3.0.2.tgz",
+      "sha512": "4f48b1f0686dc722957d414472f74d0eddd81aa9709051db0f8ff96e01540e0166c6123f712440789f3bfd2cfffc2abc11a9ba257fdedb7464a053bbd4feda00",
+      "install_path": "node_modules/editorconfig"
+    },
+    {
+      "name": "npm-006-fast-glob",
+      "npm_name": "fast-glob",
+      "version": "3.3.3",
+      "url": "https://registry.npmjs.org/fast-glob/-/fast-glob-3.3.3.tgz",
+      "sha512": "ecca6d2fc53472a705773233c0e4c7a22957f71e41acdab27bb67f2ee0bb9023118a8d44312caa44adc1100503eec5d1ab8893e00cd356e65d8604364c2bd82e",
+      "install_path": "node_modules/fast-glob"
+    },
+    {
+      "name": "npm-007-fastq",
+      "npm_name": "fastq",
+      "version": "1.20.3",
+      "url": "https://registry.npmjs.org/fastq/-/fastq-1.20.3.tgz",
+      "sha512": "5cabf99e72ecea72c5ef536088a24b21914b90fc8812e3ac7a52c6eee8d99c6ad17d02bc1e9bd8f96a8a84025401d2e89b054712b552e0b7f11653ead3f15303",
+      "install_path": "node_modules/fastq"
+    },
+    {
+      "name": "npm-008-fill-range",
+      "npm_name": "fill-range",
+      "version": "7.1.1",
+      "url": "https://registry.npmjs.org/fill-range/-/fill-range-7.1.1.tgz",
+      "sha512": "62c1a97b75872caf19622e2d583836272dde6d1cf6ad7a300f19e57786e4401d3471cff5670f405a70b48bdced0c98ad8afb50bda23d29a2f22ab73e8415b4ca",
+      "install_path": "node_modules/fill-range"
+    },
+    {
+      "name": "npm-009-fuzzy-search",
+      "npm_name": "fuzzy-search",
+      "version": "3.2.1",
+      "url": "https://registry.npmjs.org/fuzzy-search/-/fuzzy-search-3.2.1.tgz",
+      "sha512": "bc070f8b2a26b758a8280b002f6bb148004727826efdee1478333e8353a5474bd5e1884b18c36c74b36f653a440d8e09092b7413884048234ce6dd844edb1bca",
+      "install_path": "node_modules/fuzzy-search"
+    },
+    {
+      "name": "npm-010-glob-parent",
+      "npm_name": "glob-parent",
+      "version": "5.1.2",
+      "url": "https://registry.npmjs.org/glob-parent/-/glob-parent-5.1.2.tgz",
+      "sha512": "00e22049009ea62258c0fdc04671b1fb95674eed870587736c63f8e5e2f0d6faf7cc1def64b7b279dd6c0bd8676dc39cf7f4ab33233944f42b906cf8692f59a3",
+      "install_path": "node_modules/glob-parent"
+    },
+    {
+      "name": "npm-011-is-extglob",
+      "npm_name": "is-extglob",
+      "version": "2.1.1",
+      "url": "https://registry.npmjs.org/is-extglob/-/is-extglob-2.1.1.tgz",
+      "sha512": "49b29b00d90deb4dd58b88c466fe3d2de549327e321b0b1bcd9c28ac4a32122badb0dde725875b3b7eb37e1189e90103a4e6481640ed9eae494719af9778eca1",
+      "install_path": "node_modules/is-extglob"
+    },
+    {
+      "name": "npm-012-is-glob",
+      "npm_name": "is-glob",
+      "version": "4.0.3",
+      "url": "https://registry.npmjs.org/is-glob/-/is-glob-4.0.3.tgz",
+      "sha512": "c5e9526b21c7dfa66013b6568658bba56df884d6cd97c3a3bf92959a4243e2105d0f7b61f137e4f6f61ab0b33e99758e6611648197f184b4a7af046be1e9524a",
+      "install_path": "node_modules/is-glob"
+    },
+    {
+      "name": "npm-013-is-number",
+      "npm_name": "is-number",
+      "version": "7.0.0",
+      "url": "https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz",
+      "sha512": "e350a27e483a7bc4f2952a5db53a5e2d532abd20445734edb47bc4443ef8d7ea6767c00dbf4d34e0c44be3740a3c394af5c1af369e8d6566540656c65d8c719e",
+      "install_path": "node_modules/is-number"
+    },
+    {
+      "name": "npm-014-merge2",
+      "npm_name": "merge2",
+      "version": "1.4.1",
+      "url": "https://registry.npmjs.org/merge2/-/merge2-1.4.1.tgz",
+      "sha512": "f2aed51203095b827cb5c7d53f2f20d3d35c43065d6f0144aa17bf5999282338e7ff74c60f0b4e098b571b10373bcb4fce97330820e0bfe3f63f9cb4d1924e3a",
+      "install_path": "node_modules/merge2"
+    },
+    {
+      "name": "npm-015-micromatch",
+      "npm_name": "micromatch",
+      "version": "4.0.8",
+      "url": "https://registry.npmjs.org/micromatch/-/micromatch-4.0.8.tgz",
+      "sha512": "3d7c1f06162ed210423f0f039f413e58361beda7f77522d558a8b71c6bfce08745e13c85a02d32b3115dd06a31c3b9d2bf84ff3f3109431b18b0488508aa3604",
+      "install_path": "node_modules/micromatch"
+    },
+    {
+      "name": "npm-016-minimatch",
+      "npm_name": "minimatch",
+      "version": "10.2.6",
+      "url": "https://registry.npmjs.org/minimatch/-/minimatch-10.2.6.tgz",
+      "sha512": "be92d012cf952c2af59d4d015d2d3b99a628170943007d209e042ebadb71230bad0c510c1ead9b957fbcbe98310dd2b72753f08c22627a9efb3a2b536782e5d4",
+      "install_path": "node_modules/minimatch"
+    },
+    {
+      "name": "npm-017-picomatch",
+      "npm_name": "picomatch",
+      "version": "2.3.2",
+      "url": "https://registry.npmjs.org/picomatch/-/picomatch-2.3.2.tgz",
+      "sha512": "57bfaf404274e99f9ce6d4b27bc4be9c751f239d71a172178c743df5c42d294910aaa3b590efca08951f657b81e3b87f60194385a8761f785d5065e7f227b4a0",
+      "install_path": "node_modules/picomatch"
+    },
+    {
+      "name": "npm-018-queue-microtask",
+      "npm_name": "queue-microtask",
+      "version": "1.2.3",
+      "url": "https://registry.npmjs.org/queue-microtask/-/queue-microtask-1.2.3.tgz",
+      "sha512": "36e68d49ae9f94a4f925a498433268934e09cd32f5080e9a1a1bf9adf2d6dcf82a03e3360a1a59427002f21f22e19164052f17e51aa40c11c0eebe217a3dcaf4",
+      "install_path": "node_modules/queue-microtask"
+    },
+    {
+      "name": "npm-019-reusify",
+      "npm_name": "reusify",
+      "version": "1.1.0",
+      "url": "https://registry.npmjs.org/reusify/-/reusify-1.1.0.tgz",
+      "sha512": "83a4147dfd38a19a47b34786e69f37ac52e11de574d2e83f61ff6764ce9f2de52b3e0b814e44d039da40596b29321e794d97d54033da37735025f6d5440c5d23",
+      "install_path": "node_modules/reusify"
+    },
+    {
+      "name": "npm-020-run-parallel",
+      "npm_name": "run-parallel",
+      "version": "1.2.0",
+      "url": "https://registry.npmjs.org/run-parallel/-/run-parallel-1.2.0.tgz",
+      "sha512": "e65e15c9947ce8b67f943c594d1ea3a8bf00144d92d0814b30fdba01b8ec2d5003c4776107f734194b07fb2dfd51f0a2dddcf3f0e950b8f9a768938ca031d004",
+      "install_path": "node_modules/run-parallel"
+    },
+    {
+      "name": "npm-021-semver",
+      "npm_name": "semver",
+      "version": "7.8.6",
+      "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+      "sha512": "f65a52494e0c972de6aedaeec0bb3578b2bafa0cdbcea78117044d8c88c4fbd2ee0e959d61cb6b4254377a3d489608bb8249e9b134673e82cff03a421ea1c827",
+      "install_path": "node_modules/semver"
+    },
+    {
+      "name": "npm-022-to-regex-range",
+      "npm_name": "to-regex-range",
+      "version": "5.0.1",
+      "url": "https://registry.npmjs.org/to-regex-range/-/to-regex-range-5.0.1.tgz",
+      "sha512": "eb93fb8b3e97e7212bd5cc1c82f4316db230ed493780ecb974876d678ac3bde2ea86b7493fe2e2fc7c7ab722b43446fed860b29de08c2621aaac00c248d93cb1",
+      "install_path": "node_modules/to-regex-range"
+    },
+    {
+      "name": "npm-023-turndown",
+      "npm_name": "turndown",
+      "version": "7.2.4",
+      "url": "https://registry.npmjs.org/turndown/-/turndown-7.2.4.tgz",
+      "sha512": "23cc85b1f4739b32b4595d6934d380e00ef2e110df1713d1c5bdedf9edee8b5e2a4863b11ad8923fa1a3797f98e821dbec761a163ec40940fb544e6440c65619",
+      "install_path": "node_modules/turndown"
+    },
+    {
+      "name": "npm-024-vscode-jsonrpc",
+      "npm_name": "vscode-jsonrpc",
+      "version": "9.0.2",
+      "url": "https://registry.npmjs.org/vscode-jsonrpc/-/vscode-jsonrpc-9.0.2.tgz",
+      "sha512": "49b41257dc917a6011c5e5f0e8b539b12e99ab47bdfc3802097e727a51f6eb76505ae91b4e4f0417c7e34ebaf577389ab1fe06c2525bbd3c059d3ae74055995d",
+      "install_path": "node_modules/vscode-jsonrpc"
+    },
+    {
+      "name": "npm-025-vscode-languageserver",
+      "npm_name": "vscode-languageserver",
+      "version": "10.1.1",
+      "url": "https://registry.npmjs.org/vscode-languageserver/-/vscode-languageserver-10.1.1.tgz",
+      "sha512": "fdc1b4e058aaf7dac4b680eb7cfa6fd24e8dc94165724e4636d64b419bf5af190191cff816b24dbc42933799354a2dced61460b8ffbe7226255fd71d8dd63115",
+      "install_path": "node_modules/vscode-languageserver"
+    },
+    {
+      "name": "npm-026-vscode-languageserver-protocol",
+      "npm_name": "vscode-languageserver-protocol",
+      "version": "3.18.3",
+      "url": "https://registry.npmjs.org/vscode-languageserver-protocol/-/vscode-languageserver-protocol-3.18.3.tgz",
+      "sha512": "0c5e3df96795e69cb8ccee618686e9eb48e3b0348ad2502a0343ae2812c1be9e36dc73d641c09b859cf7260c9f21ec2c133d9ff14f97ef9c4d2051dd897666db",
+      "install_path": "node_modules/vscode-languageserver-protocol"
+    },
+    {
+      "name": "npm-027-vscode-languageserver-textdocument",
+      "npm_name": "vscode-languageserver-textdocument",
+      "version": "1.0.14",
+      "url": "https://registry.npmjs.org/vscode-languageserver-textdocument/-/vscode-languageserver-textdocument-1.0.14.tgz",
+      "sha512": "110caa24c8b9e761386537f8ea2cd0e058fa5eabaac42c924772796520f54a2b0c7fa45fa5e3961f118113c1abe95d3fdc61c819d0330e7f05f3ed674c60a7a1",
+      "install_path": "node_modules/vscode-languageserver-textdocument"
+    },
+    {
+      "name": "npm-028-vscode-languageserver-types",
+      "npm_name": "vscode-languageserver-types",
+      "version": "3.18.3",
+      "url": "https://registry.npmjs.org/vscode-languageserver-types/-/vscode-languageserver-types-3.18.3.tgz",
+      "sha512": "5c897327b429fe3cd223576ceff1703c05ab3de4d903ba40b655b885d27527ac575892fa751f506270e124e74bcdd2a1510e4c9ba9af50cc3edc370e4106ac3f",
+      "install_path": "node_modules/vscode-languageserver-types"
+    },
+    {
+      "name": "npm-029-web-tree-sitter",
+      "npm_name": "web-tree-sitter",
+      "version": "0.27.0",
+      "url": "https://registry.npmjs.org/web-tree-sitter/-/web-tree-sitter-0.27.0.tgz",
+      "sha512": "5cad3c823e91c133106ad006eee5513fc32e9eaa2d2ff5c2d7dbc782448f2a610b81b18f063e040af07c85a1ce527ca3ea5b3607cb78d944eba35e33c468001e",
+      "install_path": "node_modules/web-tree-sitter"
+    },
+    {
+      "name": "npm-030-zod",
+      "npm_name": "zod",
+      "version": "3.25.76",
+      "url": "https://registry.npmjs.org/zod/-/zod-3.25.76.tgz",
+      "sha512": "83352dfeab7cd675ec14628815c0b76277c4031e4d92e9c27e70e5bee0524854b4d9b717bb82e679ad001485306cb5b158fc7777da7c4b94286ae8ca70d43171",
+      "install_path": "node_modules/zod"
+    },
+    {
+      "name": "npm-031--mixmark-io-domino",
+      "npm_name": "@mixmark-io/domino",
+      "version": "2.3.0",
+      "url": "https://registry.npmjs.org/@mixmark-io/domino/-/domino-2.3.0.tgz",
+      "sha512": "3ba17c62fe7e870e327a00ac48d839d8973baf72522f54b96673bab98e401ed10ccf4ba35903b0a53e379744c0cd6fc7a0adc7a244ec643df67cfaa70e5d25ef",
+      "install_path": "node_modules/@mixmark-io/domino"
+    },
+    {
+      "name": "npm-032--nodelib-fs.scandir",
+      "npm_name": "@nodelib/fs.scandir",
+      "version": "2.1.5",
+      "url": "https://registry.npmjs.org/@nodelib/fs.scandir/-/fs.scandir-2.1.5.tgz",
+      "sha512": "beadb806adf29b91c4426d8d282af7c970f08dceef4ec1138510e7929d832bda75baa2d1f831eeae6fcd393a34286ec760753b7a9a4a663dcccaa62e3017fada",
+      "install_path": "node_modules/@nodelib/fs.scandir"
+    },
+    {
+      "name": "npm-033--nodelib-fs.stat",
+      "npm_name": "@nodelib/fs.stat",
+      "version": "2.0.5",
+      "url": "https://registry.npmjs.org/@nodelib/fs.stat/-/fs.stat-2.0.5.tgz",
+      "sha512": "46484f3e9db3aea0c0400ff68cd867ced70f025bfae17761229edaef8e78039a2f23b06e93182decc5fbb9dc00bb7ce0d437293d4d2bcf7555d5279aaaf638f8",
+      "install_path": "node_modules/@nodelib/fs.stat"
+    },
+    {
+      "name": "npm-034--nodelib-fs.walk",
+      "npm_name": "@nodelib/fs.walk",
+      "version": "1.2.8",
+      "url": "https://registry.npmjs.org/@nodelib/fs.walk/-/fs.walk-1.2.8.tgz",
+      "sha512": "a0607e53196059c810920c28f067041b07a6a1316ddc520ef5a6da6c199a1b05c8a01299f864f2d293f5f396de1a0ecb96287f3521d25765c0b35967ce7a1c4a",
+      "install_path": "node_modules/@nodelib/fs.walk"
+    },
+    {
+      "name": "npm-035--one-ini-wasm",
+      "npm_name": "@one-ini/wasm",
+      "version": "0.2.1",
+      "url": "https://registry.npmjs.org/@one-ini/wasm/-/wasm-0.2.1.tgz",
+      "sha512": "4d4a8445718d4e27d9f72da0df03f142bc371e91efff4d83b16dc3f744fdc74861a27acbd59aa94a636b5365e4a08ab47cfd4dea065f550cf2d85c3566f18136",
+      "install_path": "node_modules/@one-ini/wasm"
+    }
+  ],
+  "build_inputs": [
+    "scripts/npm_package.py"
+  ],
+  "npm_root": "lib/bash-language-server",
+  "npm_lock": "https://github.com/sublimelsp/LSP-bash/blob/bef68815074b4c9f673dbc078f233264ee4799eb/language-server/package-lock.json"
+}

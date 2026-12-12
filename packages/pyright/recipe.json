@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "name": "pyright",
+  "version": "1.1.414",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
+  "adapter": "custom",
+  "description": "Python static type checker and language server",
+  "url": "https://github.com/microsoft/pyright",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "nodejs",
+    "python"
+  ],
+  "build_dependencies": [],
+  "outputs": [
+    "pyright"
+  ],
+  "sources": [
+    {
+      "name": "npm-000-pyright",
+      "npm_name": "pyright",
+      "version": "1.1.414",
+      "url": "https://registry.npmjs.org/pyright/-/pyright-1.1.414.tgz",
+      "sha512": "14f6596f9d637a90d7e1e3fb4c460378d16d984dd683092411c269bc7dff426512b23d04032dcb5eefb10784ff1560de8edb179427c5affadb5858f0bb0b97c3",
+      "install_path": "node_modules/pyright"
+    }
+  ],
+  "build_inputs": [
+    "scripts/npm_package.py"
+  ],
+  "npm_root": "lib/pyright",
+  "npm_lock": "https://github.com/astral-sh/ruff/blob/91da9cefa4ea5c9582a03ee75846139db9425e34/scripts/ty_benchmark/package-lock.json"
+}

@@ -1,4 +1,4 @@
-"""Build native Android LLVM, Clang and LLD from a single upstream release."""
+"""Build native Android LLVM, Clang, LLD and clangd from a single upstream release."""
 import os
 import shutil
 src = fetch(RECIPE["sources"][0])
@@ -47,6 +47,8 @@ target_env = ENV.copy()
 for key in ("CC", "CXX", "AR", "RANLIB", "STRIP"):
     target_env.pop(key, None)
 run("cmake", "-S", src / "llvm", "-B", target, "-G", "Ninja", *common,
+    "-DLLVM_ENABLE_PROJECTS=clang;lld;clang-tools-extra",
+    "-DCLANGD_ENABLE_REMOTE=OFF", "-DCLANGD_BUILD_DEXP=OFF", "-DCLANGD_MALLOC_TRIM=OFF",
     "-DCMAKE_TOOLCHAIN_FILE=" + str(TOOL.parents[3] / "build/cmake/android.toolchain.cmake"),
     "-DANDROID_ABI=" + PROFILE["abi"], "-DANDROID_PLATFORM=android-" + str(PROFILE["api"]),
     "-DANDROID_STL=c++_shared", "-DCMAKE_INSTALL_PREFIX=" + str(PREFIX),
@@ -71,13 +73,15 @@ run("cmake", "-S", src / "llvm", "-B", target, "-G", "Ninja", *common,
     env=target_env)
 run("cmake", "--build", target, "--parallel", JOBS, env=target_env)
 run("cmake", "--install", target, env=target_env)
-roots = {name: WORK / "outputs" / name for name in ("llvm", "clang", "lld")}
+roots = {name: WORK / "outputs" / name for name in ("llvm", "clang", "lld", "clangd")}
 for dest in roots.values():
     dest.mkdir(parents=True)
 def owner(path):
     parts = path.parts
     name = path.name
     if parts[0] == "bin":
+        if name == "clangd":
+            return "clangd"
         if name.startswith(("clang", "scan-", "diagtool")) or name in ("cc", "c++", "cpp"):
             return "clang"
         if name in ("ld", "ld.lld", "ld64.lld", "lld", "lld-link", "wasm-ld"):
@@ -108,6 +112,8 @@ for item in PREFIX.rglob("*"):
             run(TOOL / "bin/llvm-strip", "--strip-unneeded", dest)
             if dest.parent.name in ("bin", "lib"):
                 run("patchelf", "--set-rpath", "$ORIGIN/../lib" if dest.parent.name == "bin" else "$ORIGIN", dest)
+if not (roots["clangd"] / "bin/clangd").is_file():
+    raise RuntimeError("Missing clangd executable")
 # Clang supports configuration files with executable-relative paths.
 bin_dir = roots["clang"] / "bin"
 default_triple = PROFILE["llvm_triple"] + str(PROFILE["api"])
@@ -124,4 +130,5 @@ if not ld.exists():
 for name, dest in roots.items():
     license_dir = dest / "share/licenses" / name
     license_dir.mkdir(parents=True)
-    shutil.copy2(src / name / "LICENSE.TXT", license_dir / "LICENSE.TXT")
+    project = "clang-tools-extra" if name == "clangd" else name
+    shutil.copy2(src / project / "LICENSE.TXT", license_dir / "LICENSE.TXT")

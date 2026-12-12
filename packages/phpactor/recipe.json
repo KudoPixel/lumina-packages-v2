@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "name": "phpactor",
+  "version": "2026.11.22.0",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
+  "adapter": "custom",
+  "description": "PHP language server and refactoring tool",
+  "url": "https://github.com/phpactor/phpactor",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "php",
+    "composer"
+  ],
+  "build_dependencies": [],
+  "outputs": [
+    "phpactor"
+  ],
+  "sources": [
+    {
+      "name": "phpactor",
+      "url": "https://github.com/phpactor/phpactor/releases/download/2026.11.22.0/phpactor.phar",
+      "sha256": "1ae84e18348754a94ad28b14d3ec341aded0d2c082be61e155bc33fc42690659"
+    }
+  ]
+}

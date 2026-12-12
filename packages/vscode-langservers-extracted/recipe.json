@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "name": "vscode-langservers-extracted",
+  "version": "4.10.0",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
+  "adapter": "custom",
+  "description": "HTML, CSS, JSON, Markdown and ESLint language servers",
+  "url": "https://github.com/hrsh7th/vscode-langservers-extracted",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "nodejs"
+  ],
+  "build_dependencies": [],
+  "outputs": [
+    "vscode-langservers-extracted"
+  ],
+  "sources": [
+    {
+      "name": "npm-000-boolbase",
+      "npm_name": "boolbase",
+      "version": "1.0.0",
+      "url": "https://registry.npmjs.org/boolbase/-/boolbase-1.0.0.tgz",
+      "sha512": "25939203b328f6c34607cf948d283374bb68916024cb5cdbced3375912c26d9ef4ff771300d99098e751ef2da0f89d1ed965f2c32d724b8ebcb58f88aeea84c3",
+      "install_path": "node_modules/boolbase"
+    },
+    {
+      "name": "npm-001-core-js",
+      "npm_name": "core-js",
+      "version": "3.51.0",
+      "url": "https://registry.npmjs.org/core-js/-/core-js-3.51.0.tgz",
+      "sha512": "edb0cac7fe639b9331cec5f173dde0e99dbee19b2e4ff31d76b7d19930c9340916b1858753c115344b018881169cc00c08732645f5048e4ba8de378d04e20747",
+      "install_path": "node_modules/core-js"
+    },
+    {
+      "name": "npm-002-css-select",
+      "npm_name": "css-select",
+      "version": "5.2.2",
+      "url": "https://registry.npmjs.org/css-select/-/css-select-5.2.2.tgz",
+      "sha512": "4e2cd3cd475d1bfc582c0dcd5e87453347d26cd8b35e338a86a890430be196ca5a759a249f5283cb4359152d30b84b9b218015e7f735fe502bd1369a157117cf",
+      "install_path": "node_modules/css-select"
+    },
+    {
+      "name": "npm-003-css-what",
+      "npm_name": "css-what",
+      "version": "6.2.2",
+      "url": "https://registry.npmjs.org/css-what/-/css-what-6.2.2.tgz",
+      "sha512": "bbf3b7bf06e9b7384cb372f57d013cd9948b1d041fb68e60c99cf0b5e54813279a63915ced1e1d6a917f06f46849815ea9f064e26d15d5569fab93e3bf6e70bc",
+      "install_path": "node_modules/css-what"
+    },
+    {
+      "name": "npm-004-dom-serializer",
+      "npm_name": "dom-serializer",
+      "version": "2.0.0",
+      "url": "https://registry.npmjs.org/dom-serializer/-/dom-serializer-2.0.0.tgz",
+      "sha512": "c08900af28aab7f9d5e4440aa90a68dd24e848e57d2740e76c9ab02bb5affd3adcf76cc801867816532ef893c55b50df185b7cd594c21a00c469b7df5de2f226",
+      "install_path": "node_modules/dom-serializer"
+    },
+    {
+      "name": "npm-005-domelementtype",
+      "npm_name": "domelementtype",
+      "version": "2.3.0",
+      "url": "https://registry.npmjs.org/domelementtype/-/domelementtype-2.3.0.tgz",
+      "sha512": "38b113063eb0d0eb1a801c1d5e73dd37472731f17da2937af5ca3eed9adb7cf1ab7693d5341523d36b298ba07537bc0284b4223e7e02487ff326f5f0e7a8261f",
+      "install_path": "node_modules/domelementtype"
+    },
+    {
+      "name": "npm-006-domhandler",
+      "npm_name": "domhandler",
+      "version": "5.0.3",
+      "url": "https://registry.npmjs.org/domhandler/-/domhandler-5.0.3.tgz",
+      "sha512": "720c25bffd621508859d4f7a5d78113a1f314de7adb272620ec4dced36022c577dfbf58d908a8f4f188cffca5277c548ae15c64dfd4dcb5ab586ab95a83241e7",
+      "install_path": "node_modules/domhandler"
+    },
+    {
+      "name": "npm-007-domutils",
+      "npm_name": "domutils",
+      "version": "3.2.2",
+      "url": "https://registry.npmjs.org/domutils/-/domutils-3.2.2.tgz",
+      "sha512": "ea464ac946a3943baa9472955f5c3b832b258fd30f217cc8162cffac6bb7e6e0b5c0c8be90c850c06865e25b7dba70bd55bf4836763d677fd9037f8584048b6b",
+      "install_path": "node_modules/domutils"
+    },
+    {
+      "name": "npm-008-entities",
+      "npm_name": "entities",
+      "version": "4.5.0",
+      "url": "https://registry.npmjs.org/entities/-/entities-4.5.0.tgz",
+      "sha512": "5748631f87463e1f40a39a74328458e8156ab700a3873eaf2392d3f00279e47fb883dff8bdb1f1d48e787d2d17b9c94b8431c0acf40288c8c3c6368bf1f3f187",
+      "install_path": "node_modules/entities"
+    },
+    {
+      "name": "npm-009-he",
+      "npm_name": "he",
+      "version": "1.2.0",
+      "url": "https://registry.npmjs.org/he/-/he-1.2.0.tgz",
+      "sha512": "17fd439d418fa29391662d278be0afac28074391721001d12d2029b9858c9ab6d2c28376327ffb93e1a5dfc8099d1ef2c83664e962d7c221a877524e58d0ca1b",
+      "install_path": "node_modules/he"
+    },
+    {
+      "name": "npm-010-jsonc-parser",
+      "npm_name": "jsonc-parser",
+      "version": "3.3.1",
+      "url": "https://registry.npmjs.org/jsonc-parser/-/jsonc-parser-3.3.1.tgz",
+      "sha512": "1d4807eb92b27a3ad414fbc714f6ea398d2bb058a9dc1a39c1be2782f762d44a426165100c2e55f98ee6670b3e0cb92be0cfffcd02686a7bb548ffbcec3bf5a1",
+      "install_path": "node_modules/jsonc-parser"
+    },
+    {
+      "name": "npm-011-node-html-parser",
+      "npm_name": "node-html-parser",
+      "version": "6.1.13",
+      "url": "https://registry.npmjs.org/node-html-parser/-/node-html-parser-6.1.13.tgz",
+      "sha512": "a88b1330e6380bf7406b9439beca1b46938ebcf7c2e2907ad54556dae4b064d529d1053f8c27a44da975bcc99b3b40e074778b509a6ffc04660ea12b5710374a",
+      "install_path": "node_modules/node-html-parser"
+    },
+    {
+      "name": "npm-012-nth-check",
+      "npm_name": "nth-check",
+      "version": "2.1.1",
+      "url": "https://registry.npmjs.org/nth-check/-/nth-check-2.1.1.tgz",
+      "sha512": "96a8eb8e668ea009d67cc9813cbf97367ca7661dbeb30c625f7594134b38c841c8ea6f80c2b2b65193a2988465dd7ff841cb55a92f008998c5ab2386acc5dbff",
+      "install_path": "node_modules/nth-check"
+    },
+    {
+      "name": "npm-013-picomatch",
+      "npm_name": "picomatch",
+      "version": "2.3.2",
+      "url": "https://registry.npmjs.org/picomatch/-/picomatch-2.3.2.tgz",
+      "sha512": "57bfaf404274e99f9ce6d4b27bc4be9c751f239d71a172178c743df5c42d294910aaa3b590efca08951f657b81e3b87f60194385a8761f785d5065e7f227b4a0",
+      "install_path": "node_modules/picomatch"
+    },
+    {
+      "name": "npm-014-regenerator-runtime",
+      "npm_name": "regenerator-runtime",
+      "version": "0.13.11",
+      "url": "https://registry.npmjs.org/regenerator-runtime/-/regenerator-runtime-0.13.11.tgz",
+      "sha512": "918d40655af645afadfa9895689e20c5a15a45e6551f8d0028da3b5025fa5be744c01a3fda8649cea7ee375a8bab5a0be39a39e9c3da4d710bc2b4e1f05a6082",
+      "install_path": "node_modules/regenerator-runtime"
+    },
+    {
+      "name": "npm-015-request-light",
+      "npm_name": "request-light",
+      "version": "0.7.0",
+      "url": "https://registry.npmjs.org/request-light/-/request-light-0.7.0.tgz",
+      "sha512": "94c6c132b0e8c60b323bec81dec0dcac3b97f39c98b7bb12f017d0775d63b5b5bfcf965680b65170418bb0ba18c3b234592506401b3c082f12708c644d7d7ee9",
+      "install_path": "node_modules/request-light"
+    },
+    {
+      "name": "npm-016-semver",
+      "npm_name": "semver",
+      "version": "7.8.6",
+      "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+      "sha512": "f65a52494e0c972de6aedaeec0bb3578b2bafa0cdbcea78117044d8c88c4fbd2ee0e959d61cb6b4254377a3d489608bb8249e9b134673e82cff03a421ea1c827",
+      "install_path": "node_modules/semver"
+    },
+    {
+      "name": "npm-017-vscode-css-languageservice",
+      "npm_name": "vscode-css-languageservice",
+      "version": "6.3.10",
+      "url": "https://registry.npmjs.org/vscode-css-languageservice/-/vscode-css-languageservice-6.3.10.tgz",
+      "sha512": "7aae4df44af77c2e2f03dcddf44161c811bdd30b420ae5e0452a409dd68e817321d5681ea7994181121e0e08d9056f696bedf7db20bdfb8f5c64c5bc8dc2f730",
+      "install_path": "node_modules/vscode-css-languageservice"
+    },
+    {
+      "name": "npm-018-vscode-html-languageservice",
+      "npm_name": "vscode-html-languageservice",
+      "version": "5.6.2",
+      "url": "https://registry.npmjs.org/vscode-html-languageservice/-/vscode-html-languageservice-5.6.2.tgz",
+      "sha512": "ba50ab4a71677d0d7a633bf09d852011b50497f646eeed9e576ed886f2ce6d21ca91bf1fc3567d720b275308d311e0c87490e84c34c3a71ba1430a1e9e82cd32",
+      "install_path": "node_modules/vscode-html-languageservice"
+    },
+    {
+      "name": "npm-019-vscode-json-languageservice",
+      "npm_name": "vscode-json-languageservice",
+      "version": "5.7.2",
+      "url": "https://registry.npmjs.org/vscode-json-languageservice/-/vscode-json-languageservice-5.7.2.tgz",
+      "sha512": "5ad2910ed25f14498bae0b6ef8e0dec4e1e6ffafe4ad117493ab7ebaf90a20a5b5261f59232c59430249c01dea86b120bc0c5adfbcdb520faf9fe53250afd4db",
+      "install_path": "node_modules/vscode-json-languageservice"
+    },
+    {
+      "name": "npm-020-vscode-jsonrpc",
+      "npm_name": "vscode-jsonrpc",
+      "version": "9.0.3",
+      "url": "https://registry.npmjs.org/vscode-jsonrpc/-/vscode-jsonrpc-9.0.3.tgz",
+      "sha512": "a844d87fd3c29759557f047ea0198c7dce2f3f69ea2cd037e40071a2bc378f4ebec652918035716cb80a9b863fc4f2f461675e0e32e8238226202213de7074cd",
+      "install_path": "node_modules/vscode-jsonrpc"
+    },
+    {
+      "name": "npm-021-vscode-langservers-extracted",
+      "npm_name": "vscode-langservers-extracted",
+      "version": "4.10.0",
+      "url": "https://registry.npmjs.org/vscode-langservers-extracted/-/vscode-langservers-extracted-4.10.0.tgz",
+      "sha512": "1057fdb9023874029bccc4058c3bd59b5c49ab50d7010bc112e11f3c6acaff1cdfb0be715937c8b91afdd0d81f9aac0ef8812deaf2d99bd10e8fa47aeb12227e",
+      "install_path": "node_modules/vscode-langservers-extracted"
+    },
+    {
+      "name": "npm-022-vscode-languageserver",
+      "npm_name": "vscode-languageserver",
+      "version": "10.1.2",
+      "url": "https://registry.npmjs.org/vscode-languageserver/-/vscode-languageserver-10.1.2.tgz",
+      "sha512": "a573d675edd1cad75e05512ce8fba538e4f93a97970b91a4591a5c4f5d5fe6b367e358ef890b0060fc80a89ff4a151844d02ca3c9b586c736230f95f2dbd0d4d",
+      "install_path": "node_modules/vscode-languageserver"
+    },
+    {
+      "name": "npm-023-vscode-languageserver-protocol",
+      "npm_name": "vscode-languageserver-protocol",
+      "version": "3.18.4",
+      "url": "https://registry.npmjs.org/vscode-languageserver-protocol/-/vscode-languageserver-protocol-3.18.4.tgz",
+      "sha512": "0825dbcabf7d75a7d1273247ff447293b972e53f173e6491d3ffceb85db0e26fbd2623a29fbcdc013e62113f06444ed9f6d68505e8dbdc66ccd1ad266e375bae",
+      "install_path": "node_modules/vscode-languageserver-protocol"
+    },
+    {
+      "name": "npm-024-vscode-languageserver-textdocument",
+      "npm_name": "vscode-languageserver-textdocument",
+      "version": "1.0.16",
+      "url": "https://registry.npmjs.org/vscode-languageserver-textdocument/-/vscode-languageserver-textdocument-1.0.16.tgz",
+      "sha512": "a9e344b8e8bd6b7aa4a917fb19f7b3d962f65709414cb08d7a41c118ef64c4f554a7d5ee635e727d327d8f0bcec0a2342363215147d9abde4d4a9f8b2b508b42",
+      "install_path": "node_modules/vscode-languageserver-textdocument"
+    },
+    {
+      "name": "npm-025-vscode-languageserver-types",
+      "npm_name": "vscode-languageserver-types",
+      "version": "3.18.6",
+      "url": "https://registry.npmjs.org/vscode-languageserver-types/-/vscode-languageserver-types-3.18.6.tgz",
+      "sha512": "0c40ed8a4e18ba94be9ce838271a89d87e5e73f9b8b530fd6b998670154662440a650a35008177653a223fcf80d24533ca1caa5f974c9cf0c49e1b66cedb3b18",
+      "install_path": "node_modules/vscode-languageserver-types"
+    },
+    {
+      "name": "npm-026-vscode-markdown-languageservice",
+      "npm_name": "vscode-markdown-languageservice",
+      "version": "0.5.0",
+      "url": "https://registry.npmjs.org/vscode-markdown-languageservice/-/vscode-markdown-languageservice-0.5.0.tgz",
+      "sha512": "f830d7ba4296b481ef26d8fab5778baa3f224449f2943430e3246363795dbf627aebfa222912722cb532e1884c85f066f44763722e9584e4a913ce005376455c",
+      "install_path": "node_modules/vscode-markdown-languageservice"
+    },
+    {
+      "name": "npm-027-vscode-nls",
+      "npm_name": "vscode-nls",
+      "version": "5.2.0",
+      "url": "https://registry.npmjs.org/vscode-nls/-/vscode-nls-5.2.0.tgz",
+      "sha512": "440687c7b075e19534e04537d694feacacf6ff34a5ef132c7c866ea3ca5df8a64ee8f5ed426a5ebe9ab7bf1bd635cac66dd9a133faebe54c39333f8d05f8559e",
+      "install_path": "node_modules/vscode-nls"
+    },
+    {
+      "name": "npm-028-vscode-uri",
+      "npm_name": "vscode-uri",
+      "version": "3.2.0",
+      "url": "https://registry.npmjs.org/vscode-uri/-/vscode-uri-3.2.0.tgz",
+      "sha512": "9b6817a376e7d06d644fd227ccc7f4edf4dba8c6c6b727248f76c7e64b4b3bed52b2ffb28804d9e1d870690bfd5195b1261e84f481469d0ca3816543595043ae",
+      "install_path": "node_modules/vscode-uri"
+    },
+    {
+      "name": "npm-029--vscode-l10n",
+      "npm_name": "@vscode/l10n",
+      "version": "0.0.18",
+      "url": "https://registry.npmjs.org/@vscode/l10n/-/l10n-0.0.18.tgz",
+      "sha512": "2984881d59ac9646820f2c34d77a69858f9def1d6a57c219ba961f7887f3340fa7b1a5876e7e6e3ee411bdd445b1af7317319eb9d3eea06a19d4ea788eb25721",
+      "install_path": "node_modules/@vscode/l10n"
+    },
+    {
+      "name": "npm-030-vscode-languageserver-types",
+      "npm_name": "vscode-languageserver-types",
+      "version": "3.17.5",
+      "url": "https://registry.npmjs.org/vscode-languageserver-types/-/vscode-languageserver-types-3.17.5.tgz",
+      "sha512": "2ddd557a536e5fda5d177f61d8781a79be611193366778d4aeb32059002ef368ccb59a7ba77bc94f70734e82ad648ecd810b2c6637b9a34cebc8eae142fcd002",
+      "install_path": "node_modules/vscode-css-languageservice/node_modules/vscode-languageserver-types"
+    },
+    {
+      "name": "npm-031-typescript",
+      "npm_name": "typescript",
+      "version": "4.9.5",
+      "url": "https://registry.npmjs.org/typescript/-/typescript-4.9.5.tgz",
+      "sha512": "d455e4f44d879be433650ef3f8c7098872f8356d45d84cccbbd36af62df301a1aa89b69fa98c02554e96c9602ec90451cce971a2ef31652c972c437ca0a8f6e2",
+      "install_path": "node_modules/vscode-langservers-extracted/node_modules/typescript"
+    },
+    {
+      "name": "npm-032-vscode-languageserver-types",
+      "npm_name": "vscode-languageserver-types",
+      "version": "3.18.4",
+      "url": "https://registry.npmjs.org/vscode-languageserver-types/-/vscode-languageserver-types-3.18.4.tgz",
+      "sha512": "9d0b1a7288a28ef9747d17f6ab6f2e143ac05704617426b742f7a217bfc25f4af5f262d1e4553fd56b244ac08a3a39846edb5e2949d8f31f18cf1a29fa4d33c2",
+      "install_path": "node_modules/vscode-languageserver-protocol/node_modules/vscode-languageserver-types"
+    }
+  ],
+  "build_inputs": [
+    "scripts/npm_package.py"
+  ],
+  "npm_root": "lib/vscode-langservers-extracted",
+  "npm_lock": "https://github.com/Zaneris/passenger/blob/beef408f861b381cce0c6083b5a5c048cbb52e6f/src/Passenger.Lsp/WebServers/package-lock.json"
+}

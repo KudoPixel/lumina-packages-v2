@@ -11,6 +11,26 @@
       "pattern": "sysroot/usr/include/stdio\\.h"
     }
   },
+  "bash-language-server": {
+    "packages": [
+      "python"
+    ],
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "lsp-smoke.py",
+          "bash-language-server",
+          "start"
+        ],
+        "stdout": "ok",
+        "timeout": 120
+      }
+    ],
+    "fixtures": {
+      "lsp-smoke.py": "import json\nimport os\nfrom pathlib import Path\nimport signal\nimport subprocess\nimport sys\n\nworkspace = Path.cwd() / \"workspace\"\nworkspace.mkdir(exist_ok=True)\nuri = workspace.as_uri()\nprocess = subprocess.Popen(sys.argv[1:], cwd=workspace, stdin=subprocess.PIPE, stdout=subprocess.PIPE)\n\n\ndef send(message):\n    body = json.dumps(message).encode()\n    process.stdin.write(f\"Content-Length: {len(body)}\\r\\n\\r\\n\".encode() + body)\n    process.stdin.flush()\n\n\ndef receive():\n    headers = {}\n    while True:\n        line = process.stdout.readline()\n        if not line:\n            raise RuntimeError(\"Language server closed stdout\")\n        if not line.strip():\n            break\n        key, value = line.decode().split(\":\", 1)\n        headers[key.lower()] = value.strip()\n    return json.loads(process.stdout.read(int(headers[\"content-length\"])))\n\n\ndef timed_out(*args):\n    raise TimeoutError(\"Language server initialization timed out\")\n\n\nsignal.signal(signal.SIGALRM, timed_out)\nsignal.alarm(90)\ntry:\n    send({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\",\n          \"params\": {\"processId\": os.getpid(), \"rootUri\": uri,\n                     \"workspaceFolders\": [{\"uri\": uri, \"name\": \"smoke\"}],\n                     \"capabilities\": {}}})\n    while True:\n        response = receive()\n        if \"method\" in response:\n            if \"id\" in response:\n                send({\"jsonrpc\": \"2.0\", \"id\": response[\"id\"], \"result\": None})\n            continue\n        if response.get(\"id\") == 1:\n            if \"capabilities\" not in (response.get(\"result\") or {}):\n                raise RuntimeError(str(response))\n            print(\"ok\")\n            break\nfinally:\n    signal.alarm(0)\n    if process.poll() is None:\n        process.terminate()\n        try:\n            process.wait(timeout=5)\n        except subprocess.TimeoutExpired:\n            process.kill()\n            process.wait()\n"
+    }
+  },
   "bzip2": {
     "probe": {
       "kind": "library",
@@ -42,6 +62,26 @@
     ],
     "fixtures": {
       "smoke.c": "int main(void) { return 0; }\n"
+    }
+  },
+  "clangd": {
+    "packages": [
+      "python"
+    ],
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "lsp-smoke.py",
+          "clangd",
+          "--background-index=false"
+        ],
+        "stdout": "ok",
+        "timeout": 120
+      }
+    ],
+    "fixtures": {
+      "lsp-smoke.py": "import json\nimport os\nfrom pathlib import Path\nimport signal\nimport subprocess\nimport sys\n\nworkspace = Path.cwd() / \"workspace\"\nworkspace.mkdir(exist_ok=True)\nuri = workspace.as_uri()\nprocess = subprocess.Popen(sys.argv[1:], cwd=workspace, stdin=subprocess.PIPE, stdout=subprocess.PIPE)\n\n\ndef send(message):\n    body = json.dumps(message).encode()\n    process.stdin.write(f\"Content-Length: {len(body)}\\r\\n\\r\\n\".encode() + body)\n    process.stdin.flush()\n\n\ndef receive():\n    headers = {}\n    while True:\n        line = process.stdout.readline()\n        if not line:\n            raise RuntimeError(\"Language server closed stdout\")\n        if not line.strip():\n            break\n        key, value = line.decode().split(\":\", 1)\n        headers[key.lower()] = value.strip()\n    return json.loads(process.stdout.read(int(headers[\"content-length\"])))\n\n\ndef timed_out(*args):\n    raise TimeoutError(\"Language server initialization timed out\")\n\n\nsignal.signal(signal.SIGALRM, timed_out)\nsignal.alarm(90)\ntry:\n    send({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\",\n          \"params\": {\"processId\": os.getpid(), \"rootUri\": uri,\n                     \"workspaceFolders\": [{\"uri\": uri, \"name\": \"smoke\"}],\n                     \"capabilities\": {}}})\n    while True:\n        response = receive()\n        if \"method\" in response:\n            if \"id\" in response:\n                send({\"jsonrpc\": \"2.0\", \"id\": response[\"id\"], \"result\": None})\n            continue\n        if response.get(\"id\") == 1:\n            if \"capabilities\" not in (response.get(\"result\") or {}):\n                raise RuntimeError(str(response))\n            print(\"ok\")\n            break\nfinally:\n    signal.alarm(0)\n    if process.poll() is None:\n        process.terminate()\n        try:\n            process.wait(timeout=5)\n        except subprocess.TimeoutExpired:\n            process.kill()\n            process.wait()\n"
     }
   },
   "cmake": {
@@ -179,6 +219,43 @@
     "probe": {
       "kind": "library",
       "pattern": "lib/[^/]+\\.(?:so(?:\\.[^/]*)?|a)"
+    }
+  },
+  "jdtls": {
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "lsp-smoke.py",
+          "jdtls",
+          "-data",
+          "jdtls-workspace"
+        ],
+        "stdout": "ok",
+        "timeout": 120
+      }
+    ],
+    "fixtures": {
+      "lsp-smoke.py": "import json\nimport os\nfrom pathlib import Path\nimport signal\nimport subprocess\nimport sys\n\nworkspace = Path.cwd() / \"workspace\"\nworkspace.mkdir(exist_ok=True)\nuri = workspace.as_uri()\nprocess = subprocess.Popen(sys.argv[1:], cwd=workspace, stdin=subprocess.PIPE, stdout=subprocess.PIPE)\n\n\ndef send(message):\n    body = json.dumps(message).encode()\n    process.stdin.write(f\"Content-Length: {len(body)}\\r\\n\\r\\n\".encode() + body)\n    process.stdin.flush()\n\n\ndef receive():\n    headers = {}\n    while True:\n        line = process.stdout.readline()\n        if not line:\n            raise RuntimeError(\"Language server closed stdout\")\n        if not line.strip():\n            break\n        key, value = line.decode().split(\":\", 1)\n        headers[key.lower()] = value.strip()\n    return json.loads(process.stdout.read(int(headers[\"content-length\"])))\n\n\ndef timed_out(*args):\n    raise TimeoutError(\"Language server initialization timed out\")\n\n\nsignal.signal(signal.SIGALRM, timed_out)\nsignal.alarm(90)\ntry:\n    send({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\",\n          \"params\": {\"processId\": os.getpid(), \"rootUri\": uri,\n                     \"workspaceFolders\": [{\"uri\": uri, \"name\": \"smoke\"}],\n                     \"capabilities\": {}}})\n    while True:\n        response = receive()\n        if \"method\" in response:\n            if \"id\" in response:\n                send({\"jsonrpc\": \"2.0\", \"id\": response[\"id\"], \"result\": None})\n            continue\n        if response.get(\"id\") == 1:\n            if \"capabilities\" not in (response.get(\"result\") or {}):\n                raise RuntimeError(str(response))\n            print(\"ok\")\n            break\nfinally:\n    signal.alarm(0)\n    if process.poll() is None:\n        process.terminate()\n        try:\n            process.wait(timeout=5)\n        except subprocess.TimeoutExpired:\n            process.kill()\n            process.wait()\n"
+    }
+  },
+  "lemminx": {
+    "packages": [
+      "python"
+    ],
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "lsp-smoke.py",
+          "lemminx"
+        ],
+        "stdout": "ok",
+        "timeout": 120
+      }
+    ],
+    "fixtures": {
+      "lsp-smoke.py": "import json\nimport os\nfrom pathlib import Path\nimport signal\nimport subprocess\nimport sys\n\nworkspace = Path.cwd() / \"workspace\"\nworkspace.mkdir(exist_ok=True)\nuri = workspace.as_uri()\nprocess = subprocess.Popen(sys.argv[1:], cwd=workspace, stdin=subprocess.PIPE, stdout=subprocess.PIPE)\n\n\ndef send(message):\n    body = json.dumps(message).encode()\n    process.stdin.write(f\"Content-Length: {len(body)}\\r\\n\\r\\n\".encode() + body)\n    process.stdin.flush()\n\n\ndef receive():\n    headers = {}\n    while True:\n        line = process.stdout.readline()\n        if not line:\n            raise RuntimeError(\"Language server closed stdout\")\n        if not line.strip():\n            break\n        key, value = line.decode().split(\":\", 1)\n        headers[key.lower()] = value.strip()\n    return json.loads(process.stdout.read(int(headers[\"content-length\"])))\n\n\ndef timed_out(*args):\n    raise TimeoutError(\"Language server initialization timed out\")\n\n\nsignal.signal(signal.SIGALRM, timed_out)\nsignal.alarm(90)\ntry:\n    send({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\",\n          \"params\": {\"processId\": os.getpid(), \"rootUri\": uri,\n                     \"workspaceFolders\": [{\"uri\": uri, \"name\": \"smoke\"}],\n                     \"capabilities\": {}}})\n    while True:\n        response = receive()\n        if \"method\" in response:\n            if \"id\" in response:\n                send({\"jsonrpc\": \"2.0\", \"id\": response[\"id\"], \"result\": None})\n            continue\n        if response.get(\"id\") == 1:\n            if \"capabilities\" not in (response.get(\"result\") or {}):\n                raise RuntimeError(str(response))\n            print(\"ok\")\n            break\nfinally:\n    signal.alarm(0)\n    if process.poll() is None:\n        process.terminate()\n        try:\n            process.wait(timeout=5)\n        except subprocess.TimeoutExpired:\n            process.kill()\n            process.wait()\n"
     }
   },
   "libalpm": {
@@ -639,6 +716,26 @@
       }
     ]
   },
+  "phpactor": {
+    "packages": [
+      "python"
+    ],
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "lsp-smoke.py",
+          "phpactor",
+          "language-server"
+        ],
+        "stdout": "ok",
+        "timeout": 120
+      }
+    ],
+    "fixtures": {
+      "lsp-smoke.py": "import json\nimport os\nfrom pathlib import Path\nimport signal\nimport subprocess\nimport sys\n\nworkspace = Path.cwd() / \"workspace\"\nworkspace.mkdir(exist_ok=True)\nuri = workspace.as_uri()\nprocess = subprocess.Popen(sys.argv[1:], cwd=workspace, stdin=subprocess.PIPE, stdout=subprocess.PIPE)\n\n\ndef send(message):\n    body = json.dumps(message).encode()\n    process.stdin.write(f\"Content-Length: {len(body)}\\r\\n\\r\\n\".encode() + body)\n    process.stdin.flush()\n\n\ndef receive():\n    headers = {}\n    while True:\n        line = process.stdout.readline()\n        if not line:\n            raise RuntimeError(\"Language server closed stdout\")\n        if not line.strip():\n            break\n        key, value = line.decode().split(\":\", 1)\n        headers[key.lower()] = value.strip()\n    return json.loads(process.stdout.read(int(headers[\"content-length\"])))\n\n\ndef timed_out(*args):\n    raise TimeoutError(\"Language server initialization timed out\")\n\n\nsignal.signal(signal.SIGALRM, timed_out)\nsignal.alarm(90)\ntry:\n    send({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\",\n          \"params\": {\"processId\": os.getpid(), \"rootUri\": uri,\n                     \"workspaceFolders\": [{\"uri\": uri, \"name\": \"smoke\"}],\n                     \"capabilities\": {}}})\n    while True:\n        response = receive()\n        if \"method\" in response:\n            if \"id\" in response:\n                send({\"jsonrpc\": \"2.0\", \"id\": response[\"id\"], \"result\": None})\n            continue\n        if response.get(\"id\") == 1:\n            if \"capabilities\" not in (response.get(\"result\") or {}):\n                raise RuntimeError(str(response))\n            print(\"ok\")\n            break\nfinally:\n    signal.alarm(0)\n    if process.poll() is None:\n        process.terminate()\n        try:\n            process.wait(timeout=5)\n        except subprocess.TimeoutExpired:\n            process.kill()\n            process.wait()\n"
+    }
+  },
   "pkgconf": {
     "commands": [
       {
@@ -658,6 +755,23 @@
         ]
       }
     ]
+  },
+  "pyright": {
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "lsp-smoke.py",
+          "pyright-langserver",
+          "--stdio"
+        ],
+        "stdout": "ok",
+        "timeout": 120
+      }
+    ],
+    "fixtures": {
+      "lsp-smoke.py": "import json\nimport os\nfrom pathlib import Path\nimport signal\nimport subprocess\nimport sys\n\nworkspace = Path.cwd() / \"workspace\"\nworkspace.mkdir(exist_ok=True)\nuri = workspace.as_uri()\nprocess = subprocess.Popen(sys.argv[1:], cwd=workspace, stdin=subprocess.PIPE, stdout=subprocess.PIPE)\n\n\ndef send(message):\n    body = json.dumps(message).encode()\n    process.stdin.write(f\"Content-Length: {len(body)}\\r\\n\\r\\n\".encode() + body)\n    process.stdin.flush()\n\n\ndef receive():\n    headers = {}\n    while True:\n        line = process.stdout.readline()\n        if not line:\n            raise RuntimeError(\"Language server closed stdout\")\n        if not line.strip():\n            break\n        key, value = line.decode().split(\":\", 1)\n        headers[key.lower()] = value.strip()\n    return json.loads(process.stdout.read(int(headers[\"content-length\"])))\n\n\ndef timed_out(*args):\n    raise TimeoutError(\"Language server initialization timed out\")\n\n\nsignal.signal(signal.SIGALRM, timed_out)\nsignal.alarm(90)\ntry:\n    send({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\",\n          \"params\": {\"processId\": os.getpid(), \"rootUri\": uri,\n                     \"workspaceFolders\": [{\"uri\": uri, \"name\": \"smoke\"}],\n                     \"capabilities\": {}}})\n    while True:\n        response = receive()\n        if \"method\" in response:\n            if \"id\" in response:\n                send({\"jsonrpc\": \"2.0\", \"id\": response[\"id\"], \"result\": None})\n            continue\n        if response.get(\"id\") == 1:\n            if \"capabilities\" not in (response.get(\"result\") or {}):\n                raise RuntimeError(str(response))\n            print(\"ok\")\n            break\nfinally:\n    signal.alarm(0)\n    if process.poll() is None:\n        process.terminate()\n        try:\n            process.wait(timeout=5)\n        except subprocess.TimeoutExpired:\n            process.kill()\n            process.wait()\n"
+    }
   },
   "pyserial-usbfd": {
     "commands": [
@@ -777,6 +891,77 @@
         "stdout": "42"
       }
     ]
+  },
+  "typescript": {
+    "commands": [
+      {
+        "command": [
+          "tsc",
+          "--version"
+        ],
+        "stdout": "Version 6.0.3"
+      }
+    ]
+  },
+  "typescript-language-server": {
+    "packages": [
+      "python"
+    ],
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "lsp-smoke.py",
+          "typescript-language-server",
+          "--stdio"
+        ],
+        "stdout": "ok",
+        "timeout": 120
+      }
+    ],
+    "fixtures": {
+      "lsp-smoke.py": "import json\nimport os\nfrom pathlib import Path\nimport signal\nimport subprocess\nimport sys\n\nworkspace = Path.cwd() / \"workspace\"\nworkspace.mkdir(exist_ok=True)\nuri = workspace.as_uri()\nprocess = subprocess.Popen(sys.argv[1:], cwd=workspace, stdin=subprocess.PIPE, stdout=subprocess.PIPE)\n\n\ndef send(message):\n    body = json.dumps(message).encode()\n    process.stdin.write(f\"Content-Length: {len(body)}\\r\\n\\r\\n\".encode() + body)\n    process.stdin.flush()\n\n\ndef receive():\n    headers = {}\n    while True:\n        line = process.stdout.readline()\n        if not line:\n            raise RuntimeError(\"Language server closed stdout\")\n        if not line.strip():\n            break\n        key, value = line.decode().split(\":\", 1)\n        headers[key.lower()] = value.strip()\n    return json.loads(process.stdout.read(int(headers[\"content-length\"])))\n\n\ndef timed_out(*args):\n    raise TimeoutError(\"Language server initialization timed out\")\n\n\nsignal.signal(signal.SIGALRM, timed_out)\nsignal.alarm(90)\ntry:\n    send({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\",\n          \"params\": {\"processId\": os.getpid(), \"rootUri\": uri,\n                     \"workspaceFolders\": [{\"uri\": uri, \"name\": \"smoke\"}],\n                     \"capabilities\": {}}})\n    while True:\n        response = receive()\n        if \"method\" in response:\n            if \"id\" in response:\n                send({\"jsonrpc\": \"2.0\", \"id\": response[\"id\"], \"result\": None})\n            continue\n        if response.get(\"id\") == 1:\n            if \"capabilities\" not in (response.get(\"result\") or {}):\n                raise RuntimeError(str(response))\n            print(\"ok\")\n            break\nfinally:\n    signal.alarm(0)\n    if process.poll() is None:\n        process.terminate()\n        try:\n            process.wait(timeout=5)\n        except subprocess.TimeoutExpired:\n            process.kill()\n            process.wait()\n"
+    }
+  },
+  "vscode-langservers-extracted": {
+    "packages": [
+      "python"
+    ],
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "lsp-smoke.py",
+          "vscode-html-language-server",
+          "--stdio"
+        ],
+        "stdout": "ok",
+        "timeout": 120
+      },
+      {
+        "command": [
+          "python3",
+          "lsp-smoke.py",
+          "vscode-css-language-server",
+          "--stdio"
+        ],
+        "stdout": "ok",
+        "timeout": 120
+      },
+      {
+        "command": [
+          "python3",
+          "lsp-smoke.py",
+          "vscode-json-language-server",
+          "--stdio"
+        ],
+        "stdout": "ok",
+        "timeout": 120
+      }
+    ],
+    "fixtures": {
+      "lsp-smoke.py": "import json\nimport os\nfrom pathlib import Path\nimport signal\nimport subprocess\nimport sys\n\nworkspace = Path.cwd() / \"workspace\"\nworkspace.mkdir(exist_ok=True)\nuri = workspace.as_uri()\nprocess = subprocess.Popen(sys.argv[1:], cwd=workspace, stdin=subprocess.PIPE, stdout=subprocess.PIPE)\n\n\ndef send(message):\n    body = json.dumps(message).encode()\n    process.stdin.write(f\"Content-Length: {len(body)}\\r\\n\\r\\n\".encode() + body)\n    process.stdin.flush()\n\n\ndef receive():\n    headers = {}\n    while True:\n        line = process.stdout.readline()\n        if not line:\n            raise RuntimeError(\"Language server closed stdout\")\n        if not line.strip():\n            break\n        key, value = line.decode().split(\":\", 1)\n        headers[key.lower()] = value.strip()\n    return json.loads(process.stdout.read(int(headers[\"content-length\"])))\n\n\ndef timed_out(*args):\n    raise TimeoutError(\"Language server initialization timed out\")\n\n\nsignal.signal(signal.SIGALRM, timed_out)\nsignal.alarm(90)\ntry:\n    send({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\",\n          \"params\": {\"processId\": os.getpid(), \"rootUri\": uri,\n                     \"workspaceFolders\": [{\"uri\": uri, \"name\": \"smoke\"}],\n                     \"capabilities\": {}}})\n    while True:\n        response = receive()\n        if \"method\" in response:\n            if \"id\" in response:\n                send({\"jsonrpc\": \"2.0\", \"id\": response[\"id\"], \"result\": None})\n            continue\n        if response.get(\"id\") == 1:\n            if \"capabilities\" not in (response.get(\"result\") or {}):\n                raise RuntimeError(str(response))\n            print(\"ok\")\n            break\nfinally:\n    signal.alarm(0)\n    if process.poll() is None:\n        process.terminate()\n        try:\n            process.wait(timeout=5)\n        except subprocess.TimeoutExpired:\n            process.kill()\n            process.wait()\n"
+    }
   },
   "xcb-proto": {
     "probe": {

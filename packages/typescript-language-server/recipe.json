@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "name": "typescript-language-server",
+  "version": "6.1.0",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
+  "adapter": "custom",
+  "description": "Language Server Protocol implementation for TypeScript and JavaScript",
+  "url": "https://github.com/typescript-language-server/typescript-language-server",
+  "license": [
+    "Apache-2.0"
+  ],
+  "dependencies": [
+    "nodejs",
+    "typescript"
+  ],
+  "build_dependencies": [],
+  "outputs": [
+    "typescript-language-server"
+  ],
+  "sources": [
+    {
+      "name": "npm-000-typescript-language-server",
+      "npm_name": "typescript-language-server",
+      "version": "6.1.0",
+      "url": "https://registry.npmjs.org/typescript-language-server/-/typescript-language-server-6.1.0.tgz",
+      "sha512": "fcefddaf609bbc34b55bd8ca25c050c64e166a0510f7ba016fc93f7aaf5c3ac96c6ed02e0b60433e991c50bc44d9211988f209bd534b78d8cb65ef61425d7309",
+      "install_path": "node_modules/typescript-language-server"
+    }
+  ],
+  "build_inputs": [
+    "scripts/npm_package.py"
+  ],
+  "npm_root": "lib",
+  "npm_lock": "https://github.com/github/gh-aw/blob/9cd4c6ee9b71a80e0872c226a02a231fb91d4aff/actions/setup/typescript-lsp/package-lock.json"
+}

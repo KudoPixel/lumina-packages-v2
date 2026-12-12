@@ -80,6 +80,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['android-sysroot'] }}
     secrets: inherit
+  recipe_android_aarch64_bash_language_server:
+    name: bash-language-server (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_nodejs, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['bash-language-server'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['nodejs'] || needs.recipe_android_aarch64_nodejs.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: bash-language-server
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['bash-language-server'] }}
+    secrets: inherit
   recipe_android_aarch64_bzip2:
     name: bzip2 (android-aarch64)
     needs: [plan_android_aarch64, recipe_android_aarch64_pacman]
@@ -199,6 +211,30 @@ jobs:
       recipe: gmp
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['gmp'] }}
+    secrets: inherit
+  recipe_android_aarch64_jdtls:
+    name: jdtls (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_alsa_lib, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_bzip2, recipe_android_aarch64_cups, recipe_android_aarch64_fontconfig, recipe_android_aarch64_freetype, recipe_android_aarch64_libandroid_shmem, recipe_android_aarch64_libandroid_spawn, recipe_android_aarch64_libandroid_sysv_semaphore, recipe_android_aarch64_libexpat, recipe_android_aarch64_libffi, recipe_android_aarch64_libice, recipe_android_aarch64_libiconv, recipe_android_aarch64_libpng, recipe_android_aarch64_libsm, recipe_android_aarch64_libuuid, recipe_android_aarch64_libx11, recipe_android_aarch64_libxau, recipe_android_aarch64_libxcb, recipe_android_aarch64_libxdmcp, recipe_android_aarch64_libxext, recipe_android_aarch64_libxfixes, recipe_android_aarch64_libxi, recipe_android_aarch64_libxrandr, recipe_android_aarch64_libxrender, recipe_android_aarch64_libxt, recipe_android_aarch64_libxtst, recipe_android_aarch64_openjdk_25, recipe_android_aarch64_pacman, recipe_android_aarch64_python, recipe_android_aarch64_sqlite, recipe_android_aarch64_xcb_proto, recipe_android_aarch64_xorg_util_macros, recipe_android_aarch64_xorgproto, recipe_android_aarch64_xtrans, recipe_android_aarch64_xz]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['jdtls'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['alsa-lib'] || needs.recipe_android_aarch64_alsa_lib.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['bzip2'] || needs.recipe_android_aarch64_bzip2.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['cups'] || needs.recipe_android_aarch64_cups.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['fontconfig'] || needs.recipe_android_aarch64_fontconfig.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['freetype'] || needs.recipe_android_aarch64_freetype.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libandroid-shmem'] || needs.recipe_android_aarch64_libandroid_shmem.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libandroid-spawn'] || needs.recipe_android_aarch64_libandroid_spawn.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libandroid-sysv-semaphore'] || needs.recipe_android_aarch64_libandroid_sysv_semaphore.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libexpat'] || needs.recipe_android_aarch64_libexpat.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libffi'] || needs.recipe_android_aarch64_libffi.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libice'] || needs.recipe_android_aarch64_libice.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libiconv'] || needs.recipe_android_aarch64_libiconv.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libpng'] || needs.recipe_android_aarch64_libpng.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libsm'] || needs.recipe_android_aarch64_libsm.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libuuid'] || needs.recipe_android_aarch64_libuuid.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libx11'] || needs.recipe_android_aarch64_libx11.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxau'] || needs.recipe_android_aarch64_libxau.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxcb'] || needs.recipe_android_aarch64_libxcb.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxdmcp'] || needs.recipe_android_aarch64_libxdmcp.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxext'] || needs.recipe_android_aarch64_libxext.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxfixes'] || needs.recipe_android_aarch64_libxfixes.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxi'] || needs.recipe_android_aarch64_libxi.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxrandr'] || needs.recipe_android_aarch64_libxrandr.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxrender'] || needs.recipe_android_aarch64_libxrender.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxt'] || needs.recipe_android_aarch64_libxt.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxtst'] || needs.recipe_android_aarch64_libxtst.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['openjdk-25'] || needs.recipe_android_aarch64_openjdk_25.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['python'] || needs.recipe_android_aarch64_python.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['sqlite'] || needs.recipe_android_aarch64_sqlite.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['xcb-proto'] || needs.recipe_android_aarch64_xcb_proto.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['xorg-util-macros'] || needs.recipe_android_aarch64_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['xorgproto'] || needs.recipe_android_aarch64_xorgproto.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['xtrans'] || needs.recipe_android_aarch64_xtrans.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['xz'] || needs.recipe_android_aarch64_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: jdtls
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['jdtls'] }}
+    secrets: inherit
+  recipe_android_aarch64_lemminx:
+    name: lemminx (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_alsa_lib, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_bzip2, recipe_android_aarch64_cups, recipe_android_aarch64_fontconfig, recipe_android_aarch64_freetype, recipe_android_aarch64_libandroid_shmem, recipe_android_aarch64_libandroid_spawn, recipe_android_aarch64_libandroid_sysv_semaphore, recipe_android_aarch64_libexpat, recipe_android_aarch64_libffi, recipe_android_aarch64_libice, recipe_android_aarch64_libiconv, recipe_android_aarch64_libpng, recipe_android_aarch64_libsm, recipe_android_aarch64_libuuid, recipe_android_aarch64_libx11, recipe_android_aarch64_libxau, recipe_android_aarch64_libxcb, recipe_android_aarch64_libxdmcp, recipe_android_aarch64_libxext, recipe_android_aarch64_libxfixes, recipe_android_aarch64_libxi, recipe_android_aarch64_libxrandr, recipe_android_aarch64_libxrender, recipe_android_aarch64_libxt, recipe_android_aarch64_libxtst, recipe_android_aarch64_openjdk_25, recipe_android_aarch64_pacman, recipe_android_aarch64_xcb_proto, recipe_android_aarch64_xorg_util_macros, recipe_android_aarch64_xorgproto, recipe_android_aarch64_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['lemminx'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['alsa-lib'] || needs.recipe_android_aarch64_alsa_lib.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['bzip2'] || needs.recipe_android_aarch64_bzip2.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['cups'] || needs.recipe_android_aarch64_cups.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['fontconfig'] || needs.recipe_android_aarch64_fontconfig.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['freetype'] || needs.recipe_android_aarch64_freetype.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libandroid-shmem'] || needs.recipe_android_aarch64_libandroid_shmem.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libandroid-spawn'] || needs.recipe_android_aarch64_libandroid_spawn.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libandroid-sysv-semaphore'] || needs.recipe_android_aarch64_libandroid_sysv_semaphore.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libexpat'] || needs.recipe_android_aarch64_libexpat.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libffi'] || needs.recipe_android_aarch64_libffi.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libice'] || needs.recipe_android_aarch64_libice.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libiconv'] || needs.recipe_android_aarch64_libiconv.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libpng'] || needs.recipe_android_aarch64_libpng.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libsm'] || needs.recipe_android_aarch64_libsm.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libuuid'] || needs.recipe_android_aarch64_libuuid.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libx11'] || needs.recipe_android_aarch64_libx11.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxau'] || needs.recipe_android_aarch64_libxau.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxcb'] || needs.recipe_android_aarch64_libxcb.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxdmcp'] || needs.recipe_android_aarch64_libxdmcp.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxext'] || needs.recipe_android_aarch64_libxext.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxfixes'] || needs.recipe_android_aarch64_libxfixes.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxi'] || needs.recipe_android_aarch64_libxi.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxrandr'] || needs.recipe_android_aarch64_libxrandr.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxrender'] || needs.recipe_android_aarch64_libxrender.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxt'] || needs.recipe_android_aarch64_libxt.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxtst'] || needs.recipe_android_aarch64_libxtst.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['openjdk-25'] || needs.recipe_android_aarch64_openjdk_25.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['xcb-proto'] || needs.recipe_android_aarch64_xcb_proto.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['xorg-util-macros'] || needs.recipe_android_aarch64_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['xorgproto'] || needs.recipe_android_aarch64_xorgproto.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['xtrans'] || needs.recipe_android_aarch64_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: lemminx
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['lemminx'] }}
     secrets: inherit
   recipe_android_aarch64_libandroid_execinfo:
     name: libandroid-execinfo (android-aarch64)
@@ -704,6 +740,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['php'] }}
     secrets: inherit
+  recipe_android_aarch64_phpactor:
+    name: phpactor (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_bzip2, recipe_android_aarch64_composer, recipe_android_aarch64_libandroid_glob, recipe_android_aarch64_libcrypt, recipe_android_aarch64_libiconv, recipe_android_aarch64_libxml2, recipe_android_aarch64_libzip, recipe_android_aarch64_oniguruma, recipe_android_aarch64_pacman, recipe_android_aarch64_php, recipe_android_aarch64_sqlite, recipe_android_aarch64_xz]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['phpactor'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['bzip2'] || needs.recipe_android_aarch64_bzip2.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['composer'] || needs.recipe_android_aarch64_composer.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libandroid-glob'] || needs.recipe_android_aarch64_libandroid_glob.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libcrypt'] || needs.recipe_android_aarch64_libcrypt.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libiconv'] || needs.recipe_android_aarch64_libiconv.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libxml2'] || needs.recipe_android_aarch64_libxml2.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libzip'] || needs.recipe_android_aarch64_libzip.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['oniguruma'] || needs.recipe_android_aarch64_oniguruma.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['php'] || needs.recipe_android_aarch64_php.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['sqlite'] || needs.recipe_android_aarch64_sqlite.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['xz'] || needs.recipe_android_aarch64_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: phpactor
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['phpactor'] }}
+    secrets: inherit
   recipe_android_aarch64_pkgconf:
     name: pkgconf (android-aarch64)
     needs: [plan_android_aarch64, recipe_android_aarch64_pacman]
@@ -727,6 +775,18 @@ jobs:
       recipe: postgresql
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['postgresql'] }}
+    secrets: inherit
+  recipe_android_aarch64_pyright:
+    name: pyright (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_bzip2, recipe_android_aarch64_libexpat, recipe_android_aarch64_libffi, recipe_android_aarch64_nodejs, recipe_android_aarch64_pacman, recipe_android_aarch64_python, recipe_android_aarch64_sqlite, recipe_android_aarch64_xz]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['pyright'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['bzip2'] || needs.recipe_android_aarch64_bzip2.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libexpat'] || needs.recipe_android_aarch64_libexpat.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libffi'] || needs.recipe_android_aarch64_libffi.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['nodejs'] || needs.recipe_android_aarch64_nodejs.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['python'] || needs.recipe_android_aarch64_python.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['sqlite'] || needs.recipe_android_aarch64_sqlite.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['xz'] || needs.recipe_android_aarch64_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: pyright
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['pyright'] }}
     secrets: inherit
   recipe_android_aarch64_pyserial_usbfd:
     name: pyserial-usbfd (android-aarch64)
@@ -799,6 +859,42 @@ jobs:
       recipe: sqlite
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['sqlite'] }}
+    secrets: inherit
+  recipe_android_aarch64_typescript:
+    name: typescript (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_nodejs, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['typescript'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['nodejs'] || needs.recipe_android_aarch64_nodejs.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: typescript
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['typescript'] }}
+    secrets: inherit
+  recipe_android_aarch64_typescript_language_server:
+    name: typescript-language-server (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_nodejs, recipe_android_aarch64_pacman, recipe_android_aarch64_typescript]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['typescript-language-server'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['nodejs'] || needs.recipe_android_aarch64_nodejs.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['typescript'] || needs.recipe_android_aarch64_typescript.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: typescript-language-server
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['typescript-language-server'] }}
+    secrets: inherit
+  recipe_android_aarch64_vscode_langservers_extracted:
+    name: vscode-langservers-extracted (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_nodejs, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['vscode-langservers-extracted'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['nodejs'] || needs.recipe_android_aarch64_nodejs.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: vscode-langservers-extracted
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['vscode-langservers-extracted'] }}
     secrets: inherit
   recipe_android_aarch64_xcb_proto:
     name: xcb-proto (android-aarch64)
@@ -925,6 +1021,18 @@ jobs:
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['android-sysroot'] }}
     secrets: inherit
+  recipe_android_armv7a_bash_language_server:
+    name: bash-language-server (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_nodejs, recipe_android_armv7a_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['bash-language-server'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['nodejs'] || needs.recipe_android_armv7a_nodejs.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: bash-language-server
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['bash-language-server'] }}
+    secrets: inherit
   recipe_android_armv7a_bzip2:
     name: bzip2 (android-armv7a)
     needs: [plan_android_armv7a, recipe_android_armv7a_pacman]
@@ -1044,6 +1152,30 @@ jobs:
       recipe: gmp
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['gmp'] }}
+    secrets: inherit
+  recipe_android_armv7a_jdtls:
+    name: jdtls (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_alsa_lib, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_bzip2, recipe_android_armv7a_cups, recipe_android_armv7a_fontconfig, recipe_android_armv7a_freetype, recipe_android_armv7a_libandroid_shmem, recipe_android_armv7a_libandroid_spawn, recipe_android_armv7a_libandroid_sysv_semaphore, recipe_android_armv7a_libexpat, recipe_android_armv7a_libffi, recipe_android_armv7a_libice, recipe_android_armv7a_libiconv, recipe_android_armv7a_libpng, recipe_android_armv7a_libsm, recipe_android_armv7a_libuuid, recipe_android_armv7a_libx11, recipe_android_armv7a_libxau, recipe_android_armv7a_libxcb, recipe_android_armv7a_libxdmcp, recipe_android_armv7a_libxext, recipe_android_armv7a_libxfixes, recipe_android_armv7a_libxi, recipe_android_armv7a_libxrandr, recipe_android_armv7a_libxrender, recipe_android_armv7a_libxt, recipe_android_armv7a_libxtst, recipe_android_armv7a_openjdk_25, recipe_android_armv7a_pacman, recipe_android_armv7a_python, recipe_android_armv7a_sqlite, recipe_android_armv7a_xcb_proto, recipe_android_armv7a_xorg_util_macros, recipe_android_armv7a_xorgproto, recipe_android_armv7a_xtrans, recipe_android_armv7a_xz]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['jdtls'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['alsa-lib'] || needs.recipe_android_armv7a_alsa_lib.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['bzip2'] || needs.recipe_android_armv7a_bzip2.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['cups'] || needs.recipe_android_armv7a_cups.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['fontconfig'] || needs.recipe_android_armv7a_fontconfig.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['freetype'] || needs.recipe_android_armv7a_freetype.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libandroid-shmem'] || needs.recipe_android_armv7a_libandroid_shmem.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libandroid-spawn'] || needs.recipe_android_armv7a_libandroid_spawn.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libandroid-sysv-semaphore'] || needs.recipe_android_armv7a_libandroid_sysv_semaphore.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libexpat'] || needs.recipe_android_armv7a_libexpat.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libffi'] || needs.recipe_android_armv7a_libffi.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libice'] || needs.recipe_android_armv7a_libice.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libiconv'] || needs.recipe_android_armv7a_libiconv.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libpng'] || needs.recipe_android_armv7a_libpng.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libsm'] || needs.recipe_android_armv7a_libsm.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libuuid'] || needs.recipe_android_armv7a_libuuid.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libx11'] || needs.recipe_android_armv7a_libx11.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxau'] || needs.recipe_android_armv7a_libxau.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxcb'] || needs.recipe_android_armv7a_libxcb.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxdmcp'] || needs.recipe_android_armv7a_libxdmcp.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxext'] || needs.recipe_android_armv7a_libxext.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxfixes'] || needs.recipe_android_armv7a_libxfixes.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxi'] || needs.recipe_android_armv7a_libxi.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxrandr'] || needs.recipe_android_armv7a_libxrandr.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxrender'] || needs.recipe_android_armv7a_libxrender.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxt'] || needs.recipe_android_armv7a_libxt.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxtst'] || needs.recipe_android_armv7a_libxtst.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['openjdk-25'] || needs.recipe_android_armv7a_openjdk_25.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['python'] || needs.recipe_android_armv7a_python.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['sqlite'] || needs.recipe_android_armv7a_sqlite.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['xcb-proto'] || needs.recipe_android_armv7a_xcb_proto.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['xorg-util-macros'] || needs.recipe_android_armv7a_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['xorgproto'] || needs.recipe_android_armv7a_xorgproto.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['xtrans'] || needs.recipe_android_armv7a_xtrans.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['xz'] || needs.recipe_android_armv7a_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: jdtls
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['jdtls'] }}
+    secrets: inherit
+  recipe_android_armv7a_lemminx:
+    name: lemminx (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_alsa_lib, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_bzip2, recipe_android_armv7a_cups, recipe_android_armv7a_fontconfig, recipe_android_armv7a_freetype, recipe_android_armv7a_libandroid_shmem, recipe_android_armv7a_libandroid_spawn, recipe_android_armv7a_libandroid_sysv_semaphore, recipe_android_armv7a_libexpat, recipe_android_armv7a_libffi, recipe_android_armv7a_libice, recipe_android_armv7a_libiconv, recipe_android_armv7a_libpng, recipe_android_armv7a_libsm, recipe_android_armv7a_libuuid, recipe_android_armv7a_libx11, recipe_android_armv7a_libxau, recipe_android_armv7a_libxcb, recipe_android_armv7a_libxdmcp, recipe_android_armv7a_libxext, recipe_android_armv7a_libxfixes, recipe_android_armv7a_libxi, recipe_android_armv7a_libxrandr, recipe_android_armv7a_libxrender, recipe_android_armv7a_libxt, recipe_android_armv7a_libxtst, recipe_android_armv7a_openjdk_25, recipe_android_armv7a_pacman, recipe_android_armv7a_xcb_proto, recipe_android_armv7a_xorg_util_macros, recipe_android_armv7a_xorgproto, recipe_android_armv7a_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['lemminx'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['alsa-lib'] || needs.recipe_android_armv7a_alsa_lib.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['bzip2'] || needs.recipe_android_armv7a_bzip2.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['cups'] || needs.recipe_android_armv7a_cups.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['fontconfig'] || needs.recipe_android_armv7a_fontconfig.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['freetype'] || needs.recipe_android_armv7a_freetype.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libandroid-shmem'] || needs.recipe_android_armv7a_libandroid_shmem.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libandroid-spawn'] || needs.recipe_android_armv7a_libandroid_spawn.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libandroid-sysv-semaphore'] || needs.recipe_android_armv7a_libandroid_sysv_semaphore.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libexpat'] || needs.recipe_android_armv7a_libexpat.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libffi'] || needs.recipe_android_armv7a_libffi.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libice'] || needs.recipe_android_armv7a_libice.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libiconv'] || needs.recipe_android_armv7a_libiconv.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libpng'] || needs.recipe_android_armv7a_libpng.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libsm'] || needs.recipe_android_armv7a_libsm.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libuuid'] || needs.recipe_android_armv7a_libuuid.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libx11'] || needs.recipe_android_armv7a_libx11.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxau'] || needs.recipe_android_armv7a_libxau.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxcb'] || needs.recipe_android_armv7a_libxcb.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxdmcp'] || needs.recipe_android_armv7a_libxdmcp.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxext'] || needs.recipe_android_armv7a_libxext.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxfixes'] || needs.recipe_android_armv7a_libxfixes.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxi'] || needs.recipe_android_armv7a_libxi.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxrandr'] || needs.recipe_android_armv7a_libxrandr.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxrender'] || needs.recipe_android_armv7a_libxrender.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxt'] || needs.recipe_android_armv7a_libxt.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxtst'] || needs.recipe_android_armv7a_libxtst.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['openjdk-25'] || needs.recipe_android_armv7a_openjdk_25.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['xcb-proto'] || needs.recipe_android_armv7a_xcb_proto.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['xorg-util-macros'] || needs.recipe_android_armv7a_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['xorgproto'] || needs.recipe_android_armv7a_xorgproto.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['xtrans'] || needs.recipe_android_armv7a_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: lemminx
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['lemminx'] }}
     secrets: inherit
   recipe_android_armv7a_libandroid_execinfo:
     name: libandroid-execinfo (android-armv7a)
@@ -1549,6 +1681,18 @@ jobs:
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['php'] }}
     secrets: inherit
+  recipe_android_armv7a_phpactor:
+    name: phpactor (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_bzip2, recipe_android_armv7a_composer, recipe_android_armv7a_libandroid_glob, recipe_android_armv7a_libcrypt, recipe_android_armv7a_libiconv, recipe_android_armv7a_libxml2, recipe_android_armv7a_libzip, recipe_android_armv7a_oniguruma, recipe_android_armv7a_pacman, recipe_android_armv7a_php, recipe_android_armv7a_sqlite, recipe_android_armv7a_xz]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['phpactor'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['bzip2'] || needs.recipe_android_armv7a_bzip2.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['composer'] || needs.recipe_android_armv7a_composer.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libandroid-glob'] || needs.recipe_android_armv7a_libandroid_glob.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libcrypt'] || needs.recipe_android_armv7a_libcrypt.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libiconv'] || needs.recipe_android_armv7a_libiconv.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libxml2'] || needs.recipe_android_armv7a_libxml2.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libzip'] || needs.recipe_android_armv7a_libzip.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['oniguruma'] || needs.recipe_android_armv7a_oniguruma.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['php'] || needs.recipe_android_armv7a_php.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['sqlite'] || needs.recipe_android_armv7a_sqlite.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['xz'] || needs.recipe_android_armv7a_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: phpactor
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['phpactor'] }}
+    secrets: inherit
   recipe_android_armv7a_pkgconf:
     name: pkgconf (android-armv7a)
     needs: [plan_android_armv7a, recipe_android_armv7a_pacman]
@@ -1572,6 +1716,18 @@ jobs:
       recipe: postgresql
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['postgresql'] }}
+    secrets: inherit
+  recipe_android_armv7a_pyright:
+    name: pyright (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_bzip2, recipe_android_armv7a_libexpat, recipe_android_armv7a_libffi, recipe_android_armv7a_nodejs, recipe_android_armv7a_pacman, recipe_android_armv7a_python, recipe_android_armv7a_sqlite, recipe_android_armv7a_xz]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['pyright'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['bzip2'] || needs.recipe_android_armv7a_bzip2.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libexpat'] || needs.recipe_android_armv7a_libexpat.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libffi'] || needs.recipe_android_armv7a_libffi.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['nodejs'] || needs.recipe_android_armv7a_nodejs.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['python'] || needs.recipe_android_armv7a_python.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['sqlite'] || needs.recipe_android_armv7a_sqlite.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['xz'] || needs.recipe_android_armv7a_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: pyright
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['pyright'] }}
     secrets: inherit
   recipe_android_armv7a_pyserial_usbfd:
     name: pyserial-usbfd (android-armv7a)
@@ -1644,6 +1800,42 @@ jobs:
       recipe: sqlite
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['sqlite'] }}
+    secrets: inherit
+  recipe_android_armv7a_typescript:
+    name: typescript (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_nodejs, recipe_android_armv7a_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['typescript'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['nodejs'] || needs.recipe_android_armv7a_nodejs.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: typescript
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['typescript'] }}
+    secrets: inherit
+  recipe_android_armv7a_typescript_language_server:
+    name: typescript-language-server (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_nodejs, recipe_android_armv7a_pacman, recipe_android_armv7a_typescript]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['typescript-language-server'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['nodejs'] || needs.recipe_android_armv7a_nodejs.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['typescript'] || needs.recipe_android_armv7a_typescript.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: typescript-language-server
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['typescript-language-server'] }}
+    secrets: inherit
+  recipe_android_armv7a_vscode_langservers_extracted:
+    name: vscode-langservers-extracted (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_nodejs, recipe_android_armv7a_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['vscode-langservers-extracted'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['nodejs'] || needs.recipe_android_armv7a_nodejs.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: vscode-langservers-extracted
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['vscode-langservers-extracted'] }}
     secrets: inherit
   recipe_android_armv7a_xcb_proto:
     name: xcb-proto (android-armv7a)
@@ -1770,6 +1962,18 @@ jobs:
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['android-sysroot'] }}
     secrets: inherit
+  recipe_android_x86_64_bash_language_server:
+    name: bash-language-server (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_nodejs, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['bash-language-server'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['nodejs'] || needs.recipe_android_x86_64_nodejs.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: bash-language-server
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['bash-language-server'] }}
+    secrets: inherit
   recipe_android_x86_64_bzip2:
     name: bzip2 (android-x86_64)
     needs: [plan_android_x86_64, recipe_android_x86_64_pacman]
@@ -1889,6 +2093,30 @@ jobs:
       recipe: gmp
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['gmp'] }}
+    secrets: inherit
+  recipe_android_x86_64_jdtls:
+    name: jdtls (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_alsa_lib, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_bzip2, recipe_android_x86_64_cups, recipe_android_x86_64_fontconfig, recipe_android_x86_64_freetype, recipe_android_x86_64_libandroid_shmem, recipe_android_x86_64_libandroid_spawn, recipe_android_x86_64_libandroid_sysv_semaphore, recipe_android_x86_64_libexpat, recipe_android_x86_64_libffi, recipe_android_x86_64_libice, recipe_android_x86_64_libiconv, recipe_android_x86_64_libpng, recipe_android_x86_64_libsm, recipe_android_x86_64_libuuid, recipe_android_x86_64_libx11, recipe_android_x86_64_libxau, recipe_android_x86_64_libxcb, recipe_android_x86_64_libxdmcp, recipe_android_x86_64_libxext, recipe_android_x86_64_libxfixes, recipe_android_x86_64_libxi, recipe_android_x86_64_libxrandr, recipe_android_x86_64_libxrender, recipe_android_x86_64_libxt, recipe_android_x86_64_libxtst, recipe_android_x86_64_openjdk_25, recipe_android_x86_64_pacman, recipe_android_x86_64_python, recipe_android_x86_64_sqlite, recipe_android_x86_64_xcb_proto, recipe_android_x86_64_xorg_util_macros, recipe_android_x86_64_xorgproto, recipe_android_x86_64_xtrans, recipe_android_x86_64_xz]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['jdtls'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['alsa-lib'] || needs.recipe_android_x86_64_alsa_lib.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['bzip2'] || needs.recipe_android_x86_64_bzip2.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['cups'] || needs.recipe_android_x86_64_cups.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['fontconfig'] || needs.recipe_android_x86_64_fontconfig.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['freetype'] || needs.recipe_android_x86_64_freetype.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libandroid-shmem'] || needs.recipe_android_x86_64_libandroid_shmem.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libandroid-spawn'] || needs.recipe_android_x86_64_libandroid_spawn.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libandroid-sysv-semaphore'] || needs.recipe_android_x86_64_libandroid_sysv_semaphore.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libexpat'] || needs.recipe_android_x86_64_libexpat.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libffi'] || needs.recipe_android_x86_64_libffi.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libice'] || needs.recipe_android_x86_64_libice.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libiconv'] || needs.recipe_android_x86_64_libiconv.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libpng'] || needs.recipe_android_x86_64_libpng.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libsm'] || needs.recipe_android_x86_64_libsm.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libuuid'] || needs.recipe_android_x86_64_libuuid.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libx11'] || needs.recipe_android_x86_64_libx11.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxau'] || needs.recipe_android_x86_64_libxau.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxcb'] || needs.recipe_android_x86_64_libxcb.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxdmcp'] || needs.recipe_android_x86_64_libxdmcp.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxext'] || needs.recipe_android_x86_64_libxext.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxfixes'] || needs.recipe_android_x86_64_libxfixes.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxi'] || needs.recipe_android_x86_64_libxi.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxrandr'] || needs.recipe_android_x86_64_libxrandr.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxrender'] || needs.recipe_android_x86_64_libxrender.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxt'] || needs.recipe_android_x86_64_libxt.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxtst'] || needs.recipe_android_x86_64_libxtst.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['openjdk-25'] || needs.recipe_android_x86_64_openjdk_25.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['python'] || needs.recipe_android_x86_64_python.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['sqlite'] || needs.recipe_android_x86_64_sqlite.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['xcb-proto'] || needs.recipe_android_x86_64_xcb_proto.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['xorg-util-macros'] || needs.recipe_android_x86_64_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['xorgproto'] || needs.recipe_android_x86_64_xorgproto.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['xtrans'] || needs.recipe_android_x86_64_xtrans.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['xz'] || needs.recipe_android_x86_64_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: jdtls
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['jdtls'] }}
+    secrets: inherit
+  recipe_android_x86_64_lemminx:
+    name: lemminx (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_alsa_lib, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_bzip2, recipe_android_x86_64_cups, recipe_android_x86_64_fontconfig, recipe_android_x86_64_freetype, recipe_android_x86_64_libandroid_shmem, recipe_android_x86_64_libandroid_spawn, recipe_android_x86_64_libandroid_sysv_semaphore, recipe_android_x86_64_libexpat, recipe_android_x86_64_libffi, recipe_android_x86_64_libice, recipe_android_x86_64_libiconv, recipe_android_x86_64_libpng, recipe_android_x86_64_libsm, recipe_android_x86_64_libuuid, recipe_android_x86_64_libx11, recipe_android_x86_64_libxau, recipe_android_x86_64_libxcb, recipe_android_x86_64_libxdmcp, recipe_android_x86_64_libxext, recipe_android_x86_64_libxfixes, recipe_android_x86_64_libxi, recipe_android_x86_64_libxrandr, recipe_android_x86_64_libxrender, recipe_android_x86_64_libxt, recipe_android_x86_64_libxtst, recipe_android_x86_64_openjdk_25, recipe_android_x86_64_pacman, recipe_android_x86_64_xcb_proto, recipe_android_x86_64_xorg_util_macros, recipe_android_x86_64_xorgproto, recipe_android_x86_64_xtrans]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['lemminx'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['alsa-lib'] || needs.recipe_android_x86_64_alsa_lib.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['bzip2'] || needs.recipe_android_x86_64_bzip2.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['cups'] || needs.recipe_android_x86_64_cups.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['fontconfig'] || needs.recipe_android_x86_64_fontconfig.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['freetype'] || needs.recipe_android_x86_64_freetype.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libandroid-shmem'] || needs.recipe_android_x86_64_libandroid_shmem.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libandroid-spawn'] || needs.recipe_android_x86_64_libandroid_spawn.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libandroid-sysv-semaphore'] || needs.recipe_android_x86_64_libandroid_sysv_semaphore.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libexpat'] || needs.recipe_android_x86_64_libexpat.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libffi'] || needs.recipe_android_x86_64_libffi.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libice'] || needs.recipe_android_x86_64_libice.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libiconv'] || needs.recipe_android_x86_64_libiconv.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libpng'] || needs.recipe_android_x86_64_libpng.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libsm'] || needs.recipe_android_x86_64_libsm.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libuuid'] || needs.recipe_android_x86_64_libuuid.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libx11'] || needs.recipe_android_x86_64_libx11.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxau'] || needs.recipe_android_x86_64_libxau.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxcb'] || needs.recipe_android_x86_64_libxcb.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxdmcp'] || needs.recipe_android_x86_64_libxdmcp.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxext'] || needs.recipe_android_x86_64_libxext.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxfixes'] || needs.recipe_android_x86_64_libxfixes.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxi'] || needs.recipe_android_x86_64_libxi.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxrandr'] || needs.recipe_android_x86_64_libxrandr.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxrender'] || needs.recipe_android_x86_64_libxrender.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxt'] || needs.recipe_android_x86_64_libxt.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxtst'] || needs.recipe_android_x86_64_libxtst.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['openjdk-25'] || needs.recipe_android_x86_64_openjdk_25.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['xcb-proto'] || needs.recipe_android_x86_64_xcb_proto.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['xorg-util-macros'] || needs.recipe_android_x86_64_xorg_util_macros.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['xorgproto'] || needs.recipe_android_x86_64_xorgproto.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['xtrans'] || needs.recipe_android_x86_64_xtrans.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: lemminx
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['lemminx'] }}
     secrets: inherit
   recipe_android_x86_64_libandroid_execinfo:
     name: libandroid-execinfo (android-x86_64)
@@ -2394,6 +2622,18 @@ jobs:
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['php'] }}
     secrets: inherit
+  recipe_android_x86_64_phpactor:
+    name: phpactor (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_bzip2, recipe_android_x86_64_composer, recipe_android_x86_64_libandroid_glob, recipe_android_x86_64_libcrypt, recipe_android_x86_64_libiconv, recipe_android_x86_64_libxml2, recipe_android_x86_64_libzip, recipe_android_x86_64_oniguruma, recipe_android_x86_64_pacman, recipe_android_x86_64_php, recipe_android_x86_64_sqlite, recipe_android_x86_64_xz]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['phpactor'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['bzip2'] || needs.recipe_android_x86_64_bzip2.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['composer'] || needs.recipe_android_x86_64_composer.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libandroid-glob'] || needs.recipe_android_x86_64_libandroid_glob.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libcrypt'] || needs.recipe_android_x86_64_libcrypt.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libiconv'] || needs.recipe_android_x86_64_libiconv.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libxml2'] || needs.recipe_android_x86_64_libxml2.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libzip'] || needs.recipe_android_x86_64_libzip.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['oniguruma'] || needs.recipe_android_x86_64_oniguruma.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['php'] || needs.recipe_android_x86_64_php.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['sqlite'] || needs.recipe_android_x86_64_sqlite.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['xz'] || needs.recipe_android_x86_64_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: phpactor
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['phpactor'] }}
+    secrets: inherit
   recipe_android_x86_64_pkgconf:
     name: pkgconf (android-x86_64)
     needs: [plan_android_x86_64, recipe_android_x86_64_pacman]
@@ -2417,6 +2657,18 @@ jobs:
       recipe: postgresql
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['postgresql'] }}
+    secrets: inherit
+  recipe_android_x86_64_pyright:
+    name: pyright (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_bzip2, recipe_android_x86_64_libexpat, recipe_android_x86_64_libffi, recipe_android_x86_64_nodejs, recipe_android_x86_64_pacman, recipe_android_x86_64_python, recipe_android_x86_64_sqlite, recipe_android_x86_64_xz]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['pyright'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['bzip2'] || needs.recipe_android_x86_64_bzip2.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libexpat'] || needs.recipe_android_x86_64_libexpat.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libffi'] || needs.recipe_android_x86_64_libffi.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['nodejs'] || needs.recipe_android_x86_64_nodejs.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['python'] || needs.recipe_android_x86_64_python.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['sqlite'] || needs.recipe_android_x86_64_sqlite.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['xz'] || needs.recipe_android_x86_64_xz.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: pyright
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['pyright'] }}
     secrets: inherit
   recipe_android_x86_64_pyserial_usbfd:
     name: pyserial-usbfd (android-x86_64)
@@ -2489,6 +2741,42 @@ jobs:
       recipe: sqlite
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['sqlite'] }}
+    secrets: inherit
+  recipe_android_x86_64_typescript:
+    name: typescript (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_nodejs, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['typescript'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['nodejs'] || needs.recipe_android_x86_64_nodejs.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: typescript
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['typescript'] }}
+    secrets: inherit
+  recipe_android_x86_64_typescript_language_server:
+    name: typescript-language-server (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_nodejs, recipe_android_x86_64_pacman, recipe_android_x86_64_typescript]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['typescript-language-server'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['nodejs'] || needs.recipe_android_x86_64_nodejs.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['typescript'] || needs.recipe_android_x86_64_typescript.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: typescript-language-server
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['typescript-language-server'] }}
+    secrets: inherit
+  recipe_android_x86_64_vscode_langservers_extracted:
+    name: vscode-langservers-extracted (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_nodejs, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['vscode-langservers-extracted'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['nodejs'] || needs.recipe_android_x86_64_nodejs.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: vscode-langservers-extracted
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['vscode-langservers-extracted'] }}
     secrets: inherit
   recipe_android_x86_64_xcb_proto:
     name: xcb-proto (android-x86_64)

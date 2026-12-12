@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "name": "jdtls",
+  "version": "1.63.0",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-x86_64",
+    "android-armv7a"
+  ],
+  "adapter": "custom",
+  "description": "Eclipse JDT Java language server",
+  "url": "https://github.com/eclipse-jdtls/eclipse.jdt.ls",
+  "license": [
+    "EPL-2.0"
+  ],
+  "dependencies": [
+    "openjdk-25",
+    "python"
+  ],
+  "build_dependencies": [],
+  "outputs": [
+    "jdtls"
+  ],
+  "sources": [
+    {
+      "name": "jdtls",
+      "url": "https://download.eclipse.org/jdtls/milestones/1.63.0/jdt-language-server-1.63.0-202610191322.tar.gz",
+      "sha256": "b1f2abe0b3cccb462cf64fb4a5587c7d09df60cf8be7748b152cbd89d018bdc4"
+    }
+  ]
+}
