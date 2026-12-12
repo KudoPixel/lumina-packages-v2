@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "gradle",
+  "build_keys": [
+    "48b7ce4ed52679ed59c98c5bdd1b65e03a827d7d68c3486990eb939071d908a5"
+  ]
+}
