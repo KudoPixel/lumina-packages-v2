@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "zsh",
+  "build_keys": [
+    "98c9c75af3ea5cc808d847c82fad7a7706fe411d6d477327a9044a94122f21b7"
+  ]
+}
