@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "bash-language-server",
+  "build_keys": [
+    "356b4b29c4078223480dcdf9acd6bcebc402171952bfdd7c2ac05649007a37f3"
+  ]
+}
