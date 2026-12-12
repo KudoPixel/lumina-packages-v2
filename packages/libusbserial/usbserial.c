@@ -295,21 +295,18 @@ int usbserial_read(usbserial *p, void *data, int size, unsigned timeout)
     if (p->offset == p->length) {
         int got = 0;
         p->offset = p->length = 0;
-        int r = libusb_bulk_transfer(p->dev, p->in, p->pending, BUFFER_SIZE,
+        /* Read one FTDI packet at a time so its status header has an
+         * unambiguous boundary regardless of bulk transfer aggregation. */
+        int capacity = p->driver == FTDI ? p->packet : BUFFER_SIZE;
+        int r = libusb_bulk_transfer(p->dev, p->in, p->pending, capacity,
                                      &got, timeout ? timeout : 1);
         if (r < 0 && r != LIBUSB_ERROR_TIMEOUT) return r;
         if (p->driver == FTDI) {
-            /* Every FTDI USB packet begins with two modem/line status bytes. */
-            int dest = 0;
-            for (int i = 0; i < got; i += p->packet) {
-                int n = got - i;
-                if (n > p->packet) n = p->packet;
-                if (n > 2) {
-                    memmove(p->pending + dest, p->pending + i + 2, (size_t)n - 2);
-                    dest += n - 2;
-                }
+            if (got == 1) return LIBUSB_ERROR_IO;
+            if (got >= 2) {
+                got -= 2;
+                memmove(p->pending, p->pending + 2, (size_t)got);
             }
-            got = dest;
         }
         p->length = got;
     }
