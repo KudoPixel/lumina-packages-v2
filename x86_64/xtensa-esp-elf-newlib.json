@@ -3,9 +3,9 @@
   "architecture": "x86_64",
   "package": "xtensa-esp-elf-newlib",
   "version": "15.2.0_20251204-3",
-  "key": "be47519c8a5a7b3c6897941ef44f56e3cf1f0a5238cb84a7ce25c24fb05c19ba",
-  "status": "passed",
-  "run_id": "48827726232",
-  "checked_at": "2026-12-11T17:07:52.983502+00:00",
-  "detail": "uid=10086 prefix=/data/user/0/org.lumina.validation/files/p\n[pacman, -Q] exit=0\nca-certificates 2026.12-2\ngnupg 2.5.25-2\ngpgme 2.3.1-2\nlibalpm 16.0.0-2\nlibarchive 3.8.11-2\nlibassuan 3.0.2-2\nlibcurl 8.24.0-2\nlibgcrypt 1.12.5-2\nlibgpg-error 1.61-2\nlibksba 1.9.2-2\nlibnpth 1.8-2\nopenssl 3.6.5-2\npacman 7.1.0-8\nzlib 1.4-2\nzstd 1.6.0-2\ngpg: keybox '/data/data/org.lumina.validation/files/p/etc/pacman.d/gnupg/pubring.gpg' created\ngpg: /data/data/org.lumina.validation/files/p/etc/pacman.d/gnupg/trustdb.gpg: trustdb created\ngpg: key E45664A16035783B: public key \"Lumina Package Signing\" imported\ngpg: Total number processed: 1\ngpg:               imported: 1\ngpg: inserting ownertrust of 6\nwarning: database file for 'lumina' does not exist (use '-Sy' to download)\n[pacman, -U, --noconfirm, /data/user/0/org.lumina.validation/files/packages/xtensa-esp-elf-newlib-15.2.0_20251204-3-x86_64.pkg.tar.zst] exit=0\nloading packages...\nresolving dependencies...\nlooking for conflicting packages...\n\nPackages (1) xtensa-esp-elf-newlib-15.2.0_20251204-3\n\nTotal Installed Size:  328.64 MiB\n\n:: Proceed with installation? [Y/n] \nchecking keyring...\nchecking package integrity...\nloading package files...\nchecking for file conflicts...\n:: Processing package changes...\ninstalling xtensa-esp-elf-newlib...\nwarning: database file for 'lumina' does not exist (use '-Sy' to download)\nwarning: directory permissions differ on /data/data/org.lumina.validation/files/p/libexec/\nfilesystem: 700  package: 755\nwarning: directory permissions differ on /data/data/org.lumina.validation/files/p/share/\nfilesystem: 700  package: 755\nwarning: directory permissions differ on /data/data/org.lumina.validation/files/p/share/licenses/\nfilesystem: 700  package: 755\n[pacman, -Q] exit=0\nca-certificates 2026.12-2\ngnupg 2.5.25-2\ngpgme 2.3.1-2\nlibalpm 16.0.0-2\nlibarchive 3.8.11-2\nlibassuan 3.0.2-2\nlibcurl 8.24.0-2\nlibgcrypt 1.12.5-2\nlibgpg-error 1.61-2\nlibksba 1.9.2-2\nlibnpth 1.8-2\nopenssl 3.6.5-2\npacman 7.1.0-8\nxtensa-esp-elf-newlib 15.2.0_20251204-3\nzlib 1.4-2\nzstd 1.6.0-2\nwarning: database file for 'lumina' does not exist (use '-Sy' to download)\narchive: libexec/esp/xtensa-esp-elf/xtensa-esp-elf/lib/esp32/libc.a OK\n"
+  "key": "8932204961526a726f80ad9e3df2a527f1884bbdd1a3c854b3a558feecb9f24e",
+  "status": "error",
+  "run_id": "48974080223",
+  "checked_at": "2026-12-12T12:47:57.755750+00:00",
+  "detail": "uid=10086 prefix=/data/user/0/org.lumina.validation/files/p\njava.io.IOException: Download HTTP 404\n"
 }

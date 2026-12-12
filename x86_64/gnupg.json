@@ -3,9 +3,9 @@
   "architecture": "x86_64",
   "package": "gnupg",
   "version": "2.5.25-2",
-  "key": "c73f2a706ba09d027c0e76c9d82f7f6b05a1669bf6910223be001fce8d6eec5d",
+  "key": "86befb5b4551dd4c0aef64ac13f89fedf3e1e1c22d8f2f0a2c589033332af0af",
   "status": "passed",
-  "run_id": "48827726232",
-  "checked_at": "2026-12-11T16:50:49.481792+00:00",
+  "run_id": "48974080223",
+  "checked_at": "2026-12-12T12:45:39.963644+00:00",
   "detail": "uid=10086 prefix=/data/user/0/org.lumina.validation/files/p\n[pacman, -Q] exit=0\nca-certificates 2026.12-2\ngnupg 2.5.25-2\ngpgme 2.3.1-2\nlibalpm 16.0.0-2\nlibarchive 3.8.11-2\nlibassuan 3.0.2-2\nlibcurl 8.24.0-2\nlibgcrypt 1.12.5-2\nlibgpg-error 1.61-2\nlibksba 1.9.2-2\nlibnpth 1.8-2\nopenssl 3.6.5-2\npacman 7.1.0-8\nzlib 1.4-2\nzstd 1.6.0-2\ngpg: keybox '/data/data/org.lumina.validation/files/p/etc/pacman.d/gnupg/pubring.gpg' created\ngpg: /data/data/org.lumina.validation/files/p/etc/pacman.d/gnupg/trustdb.gpg: trustdb created\ngpg: key E45664A16035783B: public key \"Lumina Package Signing\" imported\ngpg: Total number processed: 1\ngpg:               imported: 1\ngpg: inserting ownertrust of 6\nwarning: database file for 'lumina' does not exist (use '-Sy' to download)\n[pacman, -Q] exit=0\nca-certificates 2026.12-2\ngnupg 2.5.25-2\ngpgme 2.3.1-2\nlibalpm 16.0.0-2\nlibarchive 3.8.11-2\nlibassuan 3.0.2-2\nlibcurl 8.24.0-2\nlibgcrypt 1.12.5-2\nlibgpg-error 1.61-2\nlibksba 1.9.2-2\nlibnpth 1.8-2\nopenssl 3.6.5-2\npacman 7.1.0-8\nzlib 1.4-2\nzstd 1.6.0-2\nwarning: database file for 'lumina' does not exist (use '-Sy' to download)\n[gpg, --version] exit=0\ngpg (GnuPG) 2.5.25\nlibgcrypt 1.12.5\nCopyright (C) 2026 g10 Code GmbH\nLicense GNU GPL-3.0-or-later <https://gnu.org/licenses/gpl.html>\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nHome: /data/user/0/org.lumina.validation/files/h/.gnupg\nSupported algorithms:\nPubkey: RSA, Kyber, ELG, DSA, ECDH, ECDSA, EDDSA\nCipher: IDEA, 3DES, CAST5, BLOWFISH, AES, AES192, AES256, TWOFISH,\n        CAMELLIA128, CAMELLIA192, CAMELLIA256\nHash: SHA1, RIPEMD160, SHA256, SHA384, SHA512, SHA224\nCompression: Uncompressed, ZIP, ZLIB\n\n"
 }
