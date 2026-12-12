@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "googletest",
+  "build_keys": [
+    "45ca90e8e2ab665b997e5275647a4c0b171d0696cacf482fd0d365a0070e7b41"
+  ]
+}
