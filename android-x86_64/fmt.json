@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "fmt",
+  "build_keys": [
+    "426ccee3c87d609b1cd4feae7d73a03c78d170e07586ca76044c57381778441d"
+  ]
+}
