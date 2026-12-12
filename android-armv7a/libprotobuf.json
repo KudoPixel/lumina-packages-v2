@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "libprotobuf",
+  "build_keys": [
+    "7ff840b0fa15aa32eba8622ce1a81e7259d965bfe475b2919929557392cee341"
+  ]
+}
