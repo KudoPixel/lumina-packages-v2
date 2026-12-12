@@ -52,6 +52,9 @@ content = cmake_file.read_text()
 marker = "find_package(Protobuf REQUIRED)"
 if content.count(marker) != 1:
     raise RuntimeError("Unexpected Protobuf configuration")
+if content.count("find_package(EXPAT REQUIRED)") != 1:
+    raise RuntimeError("Unexpected Expat configuration")
+content = content.replace("find_package(EXPAT REQUIRED)", "find_package(EXPAT REQUIRED MODULE)")
 cmake_file.write_text(content.replace(marker, marker + '\n'
     'set_property(TARGET protobuf::protoc PROPERTY IMPORTED_LOCATION "${LUMINA_HOST_PROTOC}")\n'
     'set_property(TARGET protobuf::protoc PROPERTY IMPORTED_LOCATION_RELEASE "${LUMINA_HOST_PROTOC}")\n'
