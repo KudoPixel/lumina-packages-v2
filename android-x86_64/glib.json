@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "glib",
+  "build_keys": [
+    "8850cb2b9beae7a2f0ad9c3498d88eab8332e2ab2c4894d49cbeb5ed6e4e5272"
+  ]
+}
