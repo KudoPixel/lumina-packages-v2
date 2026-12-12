@@ -24,7 +24,7 @@ def digest(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
-def fetch(spec):
+def fetch(spec, *, omit_symlinks=()):
     archive = WORK / "downloads" / spec["url"].split("/")[-1]
     archive.parent.mkdir(parents=True, exist_ok=True)
     if not archive.exists():
@@ -39,8 +39,13 @@ def fetch(spec):
         raise RuntimeError("source hash mismatch: " + spec["name"])
     dest = WORK / "sources" / spec["name"]
     dest.mkdir(parents=True, exist_ok=False)
+    def source_filter(member, path):
+        if member.issym() and (member.name, member.linkname) in omit_symlinks:
+            return None
+        return tarfile.data_filter(member, path)
+
     with tarfile.open(archive) as tar:
-        tar.extractall(dest, filter="data")
+        tar.extractall(dest, filter=source_filter)
     children = list(dest.iterdir())
     if len(children) != 1 or not children[0].is_dir():
         raise RuntimeError("unexpected source archive layout")

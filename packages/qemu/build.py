@@ -5,7 +5,12 @@ import shutil
 import subprocess
 from recipes import outputs
 
-src = fetch(RECIPE["sources"][0])
+# The EDK2 Unix host emulator uses this XQuartz include link. The
+# packaged firmware is supplied by QEMU in pc-bios.
+src = fetch(RECIPE["sources"][0], omit_symlinks=(
+    ("qemu-" + RECIPE["version"] + "/roms/edk2/EmulatorPkg/Unix/Host/X11IncludeHack",
+     "/opt/X11/include"),
+))
 cache = WORK / "downloads" / ("port-" + RECIPE["port"]["revision"])
 (cache / "setjmp-aarch64").mkdir(parents=True, exist_ok=True)
 ports = port_files(globals())
