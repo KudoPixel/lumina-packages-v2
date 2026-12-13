@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "powerlevel10k",
+  "build_keys": [
+    "c53fcf33328c333d3fd7b789fd456851109be9ccea6fef4e7a08ef11c4539545"
+  ]
+}
