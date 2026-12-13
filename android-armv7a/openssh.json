@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "openssh",
+  "build_keys": [
+    "57d9b1d58ee75d20ad7ca4ea33a67d7b18dbf29ecc69796961b20288989d9199"
+  ]
+}
