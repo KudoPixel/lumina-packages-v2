@@ -62,7 +62,7 @@
       "native/jansi.c": "2bd59f2629abc870f35ddf033345fd11fab5521f",
       "native/jansi.h": "cd18c8e69e770bfbdbfed70c811e4d75e76bf37e",
       "native/jansi_isatty.c": "807cbe65838e948261e5824c5aa9a5c44c9821a2",
-      "native/jansi_structs.c": "b04276d54b40e1e62942e465ebda5a6ae64ed6b",
+      "native/jansi_structs.c": "b04276d54b40e1e62942ee465ebda5a6ae64ed6b",
       "native/jansi_structs.h": "e1c8d30bb7bbf08a3d6a1896b88f626fcd309608",
       "native/jansi_ttyname.c": "d65e86cb0bd3ece49910e89694bce518bf063d8c",
       "java/org/fusesource/jansi/internal/OSInfo.java": "9409656b9b9ba794fd929c63378e6c7adec52223"

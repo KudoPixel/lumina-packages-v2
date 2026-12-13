@@ -53,6 +53,7 @@ paths = {
     "_PATH_PRIVSEP_CHROOT_DIR": "/var/empty",
     "_PATH_PASSWD_PROG": "/bin/passwd",
     "_PATH_NOLOGIN": "/etc/nologin",
+    "_PATH_MAILDIR": "/var/mail",
 }
 decls, definitions, initializers = [], [], []
 for macro, suffix in paths.items():
@@ -60,7 +61,7 @@ for macro, suffix in paths.items():
     decls.append("extern char " + var + "[PATH_MAX];")
     definitions.append("char " + var + "[PATH_MAX];")
     initializers.append('    join_path(' + var + ', lumina_root, "' + suffix + '");')
-    header = src / ("defines.h" if macro == "_PATH_NOLOGIN" else "pathnames.h")
+    header = src / ("defines.h" if macro in ("_PATH_NOLOGIN", "_PATH_MAILDIR") else "pathnames.h")
     with header.open("a") as stream:
         stream.write("\nextern char " + var + "[PATH_MAX];\n#undef " + macro + "\n#define " + macro + " " + var + "\n")
 helper = src / "openbsd-compat/lumina-path.c"
@@ -76,6 +77,33 @@ edit("sshd.c", "char *config_file_name = _PATH_SERVER_CONFIG_FILE;", "char *conf
 edit("sshd.c", "\tif (geteuid() == 0 && setgroups(0, NULL) == -1)", "\tif (geteuid() == 0)\n\t\tfatal(\"sshd requires an application UID on Android\");\n\tif (geteuid() == 0 && setgroups(0, NULL) == -1)")
 edit("session.c", 'auth_info_file = xstrdup("/tmp/sshauth.XXXXXXXXXXXXXXX");',
      'xasprintf(&auth_info_file, "%s/tmp/sshauth.XXXXXXXXXXXXXXX", lumina_root);')
+# A relocated path is a runtime string; quote it as one shell argument.
+edit("session.c", "static void\ndo_rc_files(", r'''static char *
+lumina_quote_rc_path(const char *path)
+{
+	char *quoted = xmalloc(strlen(path) * 4 + 3);
+	char *out = quoted;
+
+	*out++ = '\'';
+	for (; *path != '\0'; path++) {
+		if (*path == '\'') {
+			memcpy(out, "'\\''", 4);
+			out += 4;
+		} else {
+			*out++ = *path;
+		}
+	}
+	*out++ = '\'';
+	*out = '\0';
+	return quoted;
+}
+
+static void
+do_rc_files(''')
+edit("session.c", 'f = popen(_PATH_BSHELL " " _PATH_SSH_SYSTEM_RC, "w");', '''char *rc_path = lumina_quote_rc_path(_PATH_SSH_SYSTEM_RC);
+		xasprintf(&cmd, "%s %s", _PATH_BSHELL, rc_path);
+		free(rc_path);
+		f = popen(cmd, "w");''')
 edit("misc.c", 'r = snprintf(s, len, "/tmp/ssh-XXXXXXXXXXXX");',
      'r = snprintf(s, len, "%s/tmp/ssh-XXXXXXXXXXXX", lumina_root);')
 
@@ -118,6 +146,6 @@ shutil.copytree(stage / logical.lstrip("/"), PREFIX, dirs_exist_ok=True, symlink
 (PREFIX / "libexec/ssh-keysign").chmod(0o755)
 shutil.copy2(src / "ssh_config", PREFIX / "etc/ssh/ssh_config")
 shutil.copy2(RECIPE_DIR / "sshd_config", PREFIX / "etc/ssh/sshd_config")
-for directory in ("var/run", "var/empty", "tmp"):
+for directory in ("var/run", "var/empty", "var/mail", "tmp"):
     (PREFIX / directory).mkdir(parents=True, exist_ok=True)
 finish(globals(), src, ports)

@@ -1,8 +1,8 @@
 import shutil
 import sys
-from native import finish
+from native import finish, port_files
 sys.path.insert(0, str(RECIPE_DIR))
-from gradle_native import build_native, pinned_port_files
+from gradle_native import build_native
 
 spec = RECIPE["sources"][0]
 archive = WORK / "downloads" / spec["url"].rsplit("/", 1)[-1]
@@ -21,7 +21,11 @@ home.parent.mkdir(parents=True)
 shutil.copytree(src, home)
 (home / "bin/gradle.bat").unlink()
 
-build_native(globals(), home, pinned_port_files(globals()))
+port = RECIPE["port"]
+port_cache = WORK / "downloads" / ("port-" + port["revision"])
+for name in port["files"]:
+    (port_cache / name).parent.mkdir(parents=True, exist_ok=True)
+build_native(globals(), home, port_files(globals()))
 launcher = home / "bin/gradle"
 content = launcher.read_text()
 content = content.replace("#!/bin/sh", "#!/system/bin/sh", 1)
