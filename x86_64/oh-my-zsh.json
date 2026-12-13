@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "architecture": "x86_64",
+  "package": "oh-my-zsh",
+  "version": "2026.12.10-1",
+  "key": "96385bd275ca9619f15b2414ad12bc7a54492e8d4d50377e37aa7a9e6f2e1ae8",
+  "status": "error",
+  "run_id": "49077598431",
+  "checked_at": "2026-12-13T06:40:17.784746+00:00",
+  "detail": "uid=10086 prefix=/data/user/0/org.lumina.validation/files/p\njava.io.IOException: Asset exceeds expected size\n"
+}
