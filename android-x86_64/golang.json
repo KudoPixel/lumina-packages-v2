@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "golang",
+  "build_keys": [
+    "e9677e4cdd6fabd14ca3bf7b8a9e0b094695aad8eb55782f8525768e21a09db9"
+  ]
+}
