@@ -3,6 +3,7 @@
   "profile": "android-x86_64",
   "recipe": "gradle",
   "build_keys": [
-    "721e474517ade0f1fabd656f6855a197ede013650cc372d8853d25bbb3cb0916"
+    "721e474517ade0f1fabd656f6855a197ede013650cc372d8853d25bbb3cb0916",
+    "a7290f0e6fd622e9bf47de81949ab401a23caee9f5f99dad699c470344f27fe3"
   ]
 }
