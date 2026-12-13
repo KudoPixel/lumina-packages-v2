@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "cloudflared",
+  "build_keys": [
+    "81ed699fd97970e79a94961c1c3b7e87e9c6bdecb352fa643868f2f78b46b065"
+  ]
+}
