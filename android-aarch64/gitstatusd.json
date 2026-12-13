@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "gitstatusd",
+  "build_keys": [
+    "f5180c495159a88c66a9f9b0866d30b5adada4554a8cb7f42cba75710bb1b0a3"
+  ]
+}
