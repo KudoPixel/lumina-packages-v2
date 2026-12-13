@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "golang",
+  "build_keys": [
+    "2c5f83e1b9c5c860508fd9fd6ad1d9877f38c3474d788a0397e593456985cb0c"
+  ]
+}
