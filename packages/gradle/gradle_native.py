@@ -64,6 +64,34 @@ def version_header(path, macro, version):
     path.write_text('#pragma once\n#define ' + macro + ' "' + version + '"\n')
 
 
+def patch_jansi(source):
+    """Adapt terminal attribute marshalling to Bionic termios."""
+    replace_source(source / "jansi_structs.c",
+                   "#include \"jansi_structs.h\"",
+                   "#include \"jansi_structs.h\"\n#include <errno.h>")
+    replace_source(source / "jansi_structs.c",
+                   "\tlpStruct->c_ispeed = (*env)->GetLongField(env, lpObject, TermiosFc.c_ispeed);\n#endif\n#if defined(HAVE_IOCTL)\n\tlpStruct->c_ospeed = (*env)->GetLongField(env, lpObject, TermiosFc.c_ospeed);",
+                   "#ifdef __ANDROID__\n\t/* Bionic exposes one baud rate through the POSIX termios interface. */\n\tspeed_t input = (speed_t)(*env)->GetLongField(env, lpObject, TermiosFc.c_ispeed);\n\tspeed_t output = (speed_t)(*env)->GetLongField(env, lpObject, TermiosFc.c_ospeed);\n\tif (input != 0 && input != output) {\n\t\terrno = EINVAL;\n\t\treturn NULL;\n\t}\n\tif (cfsetospeed(lpStruct, output) != 0)\n\t\treturn NULL;\n#else\n\tlpStruct->c_ispeed = (*env)->GetLongField(env, lpObject, TermiosFc.c_ispeed);\n\tlpStruct->c_ospeed = (*env)->GetLongField(env, lpObject, TermiosFc.c_ospeed);\n#endif")
+    replace_source(source / "jansi_structs.c",
+                   "\t(*env)->SetLongField(env, lpObject, TermiosFc.c_ispeed, (jlong)lpStruct->c_ispeed);",
+                   "#ifdef __ANDROID__\n\t(*env)->SetLongField(env, lpObject, TermiosFc.c_ispeed, (jlong)cfgetispeed(lpStruct));\n#else\n\t(*env)->SetLongField(env, lpObject, TermiosFc.c_ispeed, (jlong)lpStruct->c_ispeed);\n#endif")
+    replace_source(source / "jansi_structs.c",
+                   "\t(*env)->SetLongField(env, lpObject, TermiosFc.c_ospeed, (jlong)lpStruct->c_ospeed);",
+                   "#ifdef __ANDROID__\n\t(*env)->SetLongField(env, lpObject, TermiosFc.c_ospeed, (jlong)cfgetospeed(lpStruct));\n#else\n\t(*env)->SetLongField(env, lpObject, TermiosFc.c_ospeed, (jlong)lpStruct->c_ospeed);\n#endif")
+    replace_source(source / "jansi.c",
+                   "\tstruct termios _arg3, *lparg3=NULL;\n\tstruct winsize _arg4, *lparg4=NULL;\n\tjint rc = 0;",
+                   "\tstruct termios _arg3 = {0}, *lparg3=NULL;\n\tstruct winsize _arg4 = {0}, *lparg4=NULL;\n\tjint rc = -1;")
+    replace_source(source / "jansi.c",
+                   "\tstruct termios _arg1, *lparg1=NULL;\n\tjint rc = 0;",
+                   "\tstruct termios _arg1 = {0}, *lparg1=NULL;\n\tjint rc = -1;")
+    replace_source(source / "jansi.c",
+                   "\tif (arg1 && lparg1) setTermiosFields(env, arg1, lparg1);",
+                   "\tif (rc == 0 && arg1 && lparg1) setTermiosFields(env, arg1, lparg1);")
+    replace_source(source / "jansi.c",
+                   "\tstruct termios _arg2, *lparg2=NULL;\n\tjint rc = 0;",
+                   "\tstruct termios _arg2 = {0}, *lparg2=NULL;\n\tjint rc = -1;")
+
+
 def build_native(g, home, ports):
     run, work, recipe = g["run"], g["WORK"], g["RECIPE"]
     arch = g["PROFILE"]["arch"]
@@ -171,6 +199,7 @@ def build_native(g, home, ports):
     for name, path in ports.items():
         if name.startswith("native/"):
             shutil.copy2(path, jansi_src / Path(name).name)
+    patch_jansi(jansi_src)
     jansi = compile_library(
         "libjansi.so", sorted(jansi_src.glob("*.c")),
         g["CC"], [jansi_src], ["-fvisibility=hidden"])
