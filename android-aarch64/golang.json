@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "golang",
+  "build_keys": [
+    "c49251925292eaee110f66136cd94e36373f4f078f1eef43e04031204cc9dc4b"
+  ]
+}
