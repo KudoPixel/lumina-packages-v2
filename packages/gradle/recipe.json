@@ -2,11 +2,10 @@
   "schema": 1,
   "name": "gradle",
   "version": "9.9.4",
-  "pkgrel": 3,
+  "pkgrel": 4,
   "profiles": [
     "android-aarch64",
-    "android-x86_64",
-    "android-armv7a"
+    "android-x86_64"
   ],
   "adapter": "custom",
   "description": "Build automation tool for Java, Kotlin, Android and other software projects",
@@ -15,9 +14,17 @@
     "Apache-2.0"
   ],
   "dependencies": [
-    "openjdk-25"
+    "openjdk-25",
+    "libc++",
+    "ncurses",
+    "libffi"
   ],
-  "build_dependencies": [],
+  "build_dependencies": [
+    "libc++",
+    "ncurses",
+    "libffi",
+    "libx11"
+  ],
   "outputs": [
     "gradle"
   ],
@@ -26,9 +33,39 @@
       "name": "gradle",
       "url": "https://services.gradle.org/distributions/gradle-9.9.4-bin.zip",
       "sha256": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b"
+    },
+    {
+      "name": "native-platform",
+      "url": "https://github.com/gradle/native-platform/archive/refs/tags/0.22-milestone-30.tar.gz",
+      "sha256": "2e8bc32beaac8bbe80ff335df947ba236777942b02cb899dbf78c3ab51f2554a"
+    },
+    {
+      "name": "gradle-fileevents",
+      "url": "https://github.com/gradle/gradle-fileevents/archive/refs/tags/0.2.8.tar.gz",
+      "sha256": "f7872a43306c987778963ecc37b04262f384292a3abceea25cf6e03ba28da31a"
+    },
+    {
+      "name": "jna",
+      "url": "https://github.com/java-native-access/jna/archive/5.17.0.tar.gz",
+      "sha512": "9ed24af21a5e0470733c0836b8d7e892de8d0307d32460925b5457052de4a9c3b5f20466afd14059d686ea4af23670b002f78e3027dcc0dfc07e790942236bcb"
     }
   ],
   "host_packages": [
-    "unzip"
-  ]
+    "unzip",
+    "openjdk-21-jdk-headless"
+  ],
+  "port": {
+    "repository": "fusesource/jansi",
+    "revision": "3d2a9788fa48e4cecbbe28279d01111a125d2f66",
+    "directory": "src/main",
+    "files": {
+      "native/jansi.c": "2bd59f2629abc870f35ddf033345fd11fab5521f",
+      "native/jansi.h": "cd18c8e69e770bfbdbfed70c811e4d75e76bf37e",
+      "native/jansi_isatty.c": "807cbe65838e948261e5824c5aa9a5c44c9821a2",
+      "native/jansi_structs.c": "b04276d54b40e1e62942e465ebda5a6ae64ed6b",
+      "native/jansi_structs.h": "e1c8d30bb7bbf08a3d6a1896b88f626fcd309608",
+      "native/jansi_ttyname.c": "d65e86cb0bd3ece49910e89694bce518bf063d8c",
+      "java/org/fusesource/jansi/internal/OSInfo.java": "9409656b9b9ba794fd929c63378e6c7adec52223"
+    }
+  }
 }

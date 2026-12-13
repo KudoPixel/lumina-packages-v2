@@ -425,6 +425,15 @@
       },
       {
         "command": [
+          "sh",
+          "-c",
+          "export LD_LIBRARY_PATH=\"$LUMINA_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"; exec java -cp \"$LUMINA_ROOT/lib/gradle/lib/*\" NativeProbe.java"
+        ],
+        "stdout": "native JNI ready",
+        "timeout": 120
+      },
+      {
+        "command": [
           "gradle",
           "--offline",
           "--no-daemon",
@@ -446,7 +455,8 @@
     "fixtures": {
       "settings.gradle": "rootProject.name = 'smoke'\n",
       "build.gradle": "plugins { id 'java' }\n",
-      "src/main/java/Smoke.java": "public class Smoke { public static void main(String[] args) { System.out.println(42); } }\n"
+      "src/main/java/Smoke.java": "public class Smoke { public static void main(String[] args) { System.out.println(42); } }\n",
+      "NativeProbe.java": "import java.io.File;\nimport net.rubygrapefruit.platform.Native;\nimport net.rubygrapefruit.platform.SystemInfo;\nimport org.gradle.fileevents.FileEvents;\nimport org.fusesource.jansi.internal.JansiLoader;\n\nclass NativeProbe {\n    public static void main(String[] args) throws Exception {\n        File cache = new File(\"native-probe\");\n        if (Native.init(cache).get(SystemInfo.class).getArchitecture() == null)\n            throw new AssertionError(\"native-platform\");\n        if (FileEvents.init(cache) == null)\n            throw new AssertionError(\"fileevents\");\n        if (!JansiLoader.initialize())\n            throw new AssertionError(\"jansi\");\n        if (com.sun.jna.Native.POINTER_SIZE != 8)\n            throw new AssertionError(\"jna\");\n        System.out.println(\"native JNI ready\");\n    }\n}\n"
     }
   },
   "jdtls": {

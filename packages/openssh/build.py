@@ -80,7 +80,7 @@ edit("misc.c", 'r = snprintf(s, len, "/tmp/ssh-XXXXXXXXXXXX");',
      'r = snprintf(s, len, "%s/tmp/ssh-XXXXXXXXXXXX", lumina_root);')
 
 env = target_env(globals())
-env["CPPFLAGS"] += " -DLUMINA_AUTH -Dfd_mask=int -DBROKEN_SETRESGID"
+env["CPPFLAGS"] += " -DLUMINA_AUTH -Dfd_mask=int -DBROKEN_SETRESGID -DHAVE_ATTRIBUTE__SENTINEL__=1"
 env["LD"] = str(CC)
 env["LIBS"] = "-landroid-glob"
 logical = "/usr"

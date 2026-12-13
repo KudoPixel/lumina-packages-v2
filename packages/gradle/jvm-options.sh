@@ -1,6 +1,6 @@
 # Parse JVM options without relying on xargs quote handling.
 # Keep every argument literal and preserve the original Gradle arguments.
-options="-Dorg.gradle.native=false $DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS"
+options="$DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS"
 original_count=$#
 word=
 quote=
@@ -53,4 +53,10 @@ while [ "$original_count" -gt 0 ]; do
     original_count=$((original_count - 1))
 done
 
+# JNI libraries are extracted into the Gradle user home, outside the package.
+lumina_lib=$(CDPATH= cd -- "$APP_HOME/.." && pwd) || exit 1
+export LD_LIBRARY_PATH="$lumina_lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+if [ -z "${TERMINFO:-}" ]; then
+    export TERMINFO="$lumina_lib/../share/terminfo"
+fi
 exec "$JAVACMD" "$@"
