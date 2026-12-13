@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-aarch64",
+  "recipe": "powerlevel10k",
+  "build_keys": [
+    "dc2f8c27dbb70ddea6d64d7d1cfa93e4ed47dcf7cdc6df2b55318455bbb9a3b5"
+  ]
+}
