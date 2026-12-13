@@ -64,6 +64,11 @@ for path in sorted((home / "src").rglob("testdata"), reverse=True):
     if path.is_dir():
         shutil.rmtree(path)
 (home / "src/cmd/dist/dist").unlink(missing_ok=True)
+# These upstream prebuilt runtimes target non-Android platforms.
+# Native Android builds use Go's standard crypto and do not support -race.
+for directory in ("crypto/internal/boring/syso", "runtime/race"):
+    for path in (home / "src" / directory).rglob("*.syso"):
+        path.unlink()
 bin_dir = payload / "bin"
 bin_dir.mkdir()
 for name in ("go", "gofmt"):

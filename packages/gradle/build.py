@@ -19,7 +19,11 @@ shutil.copytree(src, home)
 (home / "bin/gradle.bat").unlink()
 launcher = home / "bin/gradle"
 content = launcher.read_text()
-launcher.write_text(content.replace("#!/bin/sh", "#!/system/bin/sh", 1))
+content = content.replace("#!/bin/sh", "#!/system/bin/sh", 1)
+start = content.index('# Stop when "xargs" is not available.')
+end = content.index('exec "$JAVACMD" "$@"', start) + len('exec "$JAVACMD" "$@"')
+content = content[:start] + (RECIPE_DIR / "jvm-options.sh").read_text().rstrip("\n") + content[end:]
+launcher.write_text(content)
 launcher.chmod(0o755)
 bin_dir = PREFIX / "bin"
 bin_dir.mkdir()
