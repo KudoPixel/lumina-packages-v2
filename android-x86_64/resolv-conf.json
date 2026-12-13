@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "resolv-conf",
+  "build_keys": [
+    "0dea0b00c20ae7f350aa75eaa52f4b8ca3c5e60b1ee1605e14bf29efdb4b6cba"
+  ]
+}
