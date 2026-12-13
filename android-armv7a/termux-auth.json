@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "termux-auth",
+  "build_keys": [
+    "3b00825fb42802513cbc32cb280a92a12973510e078425c54cf2a8d97b179c06"
+  ]
+}
