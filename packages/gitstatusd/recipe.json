@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "name": "gitstatusd",
+  "version": "1.5.5",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-armv7a",
+    "android-x86_64"
+  ],
+  "adapter": "custom",
+  "description": "Native Git status daemon for shell prompts",
+  "url": "https://github.com/romkatv/gitstatus",
+  "license": [
+    "GPL-3.0-only",
+    "GPL-2.0-only WITH GCC-exception-2.0"
+  ],
+  "dependencies": [
+    "libc++"
+  ],
+  "build_dependencies": [
+    "libc++"
+  ],
+  "outputs": [
+    "gitstatusd"
+  ],
+  "sources": [
+    {
+      "name": "libgit2",
+      "url": "https://github.com/romkatv/libgit2/archive/tag-2ecf33948a4df9ef45a66c68b8ef24a5e60eaac6.tar.gz",
+      "sha256": "4ce11d71ee576dbbc410b9fa33a9642809cc1fa687b315f7c23eeb825b251e93"
+    }
+  ],
+  "git_source": {
+    "url": "https://github.com/romkatv/powerlevel10k.git",
+    "revision": "00919c410b0b831044202028b0d77caa1a3a2f5a"
+  },
+  "host_packages": [
+    "git"
+  ]
+}

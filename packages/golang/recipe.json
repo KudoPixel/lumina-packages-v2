@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "name": "golang",
+  "version": "1.27.5",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-armv7a",
+    "android-x86_64"
+  ],
+  "adapter": "custom",
+  "description": "Go compiler, standard library and build tools",
+  "url": "https://go.dev/",
+  "license": [
+    "BSD-3-Clause"
+  ],
+  "dependencies": [
+    "clang",
+    "ca-certificates",
+    "resolv-conf"
+  ],
+  "build_dependencies": [],
+  "outputs": [
+    "golang"
+  ],
+  "sources": [
+    {
+      "name": "go",
+      "url": "https://go.dev/dl/go1.27.5.src.tar.gz",
+      "sha256": "72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779"
+    },
+    {
+      "name": "bootstrap",
+      "url": "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz",
+      "sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+    }
+  ],
+  "host_packages": [
+    "gcc",
+    "g++"
+  ],
+  "port": {
+    "repository": "termux/termux-packages",
+    "revision": "18509608d473c2cd964b2404c7d1dd46e73ae8dd",
+    "directory": "packages/golang",
+    "files": {
+      "patch-script/fix-hardcoded-etc-resolv-conf.diff": "8f2d0b211b4d91a1c579448c03e497f08b9e42e9",
+      "patch-script/remove-pidfd.diff": "386e8f3ee34ec849123f76a19b5273f955f292d8",
+      "patch-script/remove-futex_time64.diff": "6909f4e44eee91d581bbb30131ef86e2d2e69643",
+      "patch-script/fix-android-netlink.diff": "9b3b704bc28b5f48e62bac1c847e11c6ca1a69a4",
+      "src-cmd-go-internal-lockedfile-internal-filelock-filelock_fcntl.go.patch": "060d0ef5da1df22647e038d5cec58cb02f69b94e",
+      "src-cmd-go-internal-lockedfile-internal-filelock-filelock_unix.go.patch": "6364a9166fca4fc3090de42e4987d42cce60762f"
+    }
+  }
+}

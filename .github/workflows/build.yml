@@ -128,6 +128,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['bzip2'] }}
     secrets: inherit
+  recipe_android_aarch64_cloudflared:
+    name: cloudflared (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_golang, recipe_android_aarch64_llvm, recipe_android_aarch64_pacman, recipe_android_aarch64_resolv_conf]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['cloudflared'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['golang'] || needs.recipe_android_aarch64_golang.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['llvm'] || needs.recipe_android_aarch64_llvm.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['resolv-conf'] || needs.recipe_android_aarch64_resolv_conf.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: cloudflared
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['cloudflared'] }}
+    secrets: inherit
   recipe_android_aarch64_cmake:
     name: cmake (android-aarch64)
     needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_libexpat, recipe_android_aarch64_pacman]
@@ -248,6 +260,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['git'] }}
     secrets: inherit
+  recipe_android_aarch64_gitstatusd:
+    name: gitstatusd (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['gitstatusd'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: gitstatusd
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['gitstatusd'] }}
+    secrets: inherit
   recipe_android_aarch64_glib:
     name: glib (android-aarch64)
     needs: [plan_android_aarch64, recipe_android_aarch64_libffi, recipe_android_aarch64_libiconv, recipe_android_aarch64_pacman, recipe_android_aarch64_pcre2]
@@ -271,6 +295,18 @@ jobs:
       recipe: gmp
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['gmp'] }}
+    secrets: inherit
+  recipe_android_aarch64_golang:
+    name: golang (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_llvm, recipe_android_aarch64_pacman, recipe_android_aarch64_resolv_conf]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['golang'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['llvm'] || needs.recipe_android_aarch64_llvm.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['resolv-conf'] || needs.recipe_android_aarch64_resolv_conf.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: golang
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['golang'] }}
     secrets: inherit
   recipe_android_aarch64_googletest:
     name: googletest (android-aarch64)
@@ -812,6 +848,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['nodejs'] }}
     secrets: inherit
+  recipe_android_aarch64_oh_my_zsh:
+    name: oh-my-zsh (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_git, recipe_android_aarch64_ncurses, recipe_android_aarch64_pacman, recipe_android_aarch64_pcre2, recipe_android_aarch64_zsh]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['oh-my-zsh'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['git'] || needs.recipe_android_aarch64_git.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['ncurses'] || needs.recipe_android_aarch64_ncurses.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pcre2'] || needs.recipe_android_aarch64_pcre2.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['zsh'] || needs.recipe_android_aarch64_zsh.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: oh-my-zsh
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['oh-my-zsh'] }}
+    secrets: inherit
   recipe_android_aarch64_oniguruma:
     name: oniguruma (android-aarch64)
     needs: [plan_android_aarch64, recipe_android_aarch64_pacman]
@@ -908,6 +956,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['postgresql'] }}
     secrets: inherit
+  recipe_android_aarch64_powerlevel10k:
+    name: powerlevel10k (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_git, recipe_android_aarch64_gitstatusd, recipe_android_aarch64_ncurses, recipe_android_aarch64_pacman, recipe_android_aarch64_pcre2, recipe_android_aarch64_zsh]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['powerlevel10k'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['android-sysroot'] || needs.recipe_android_aarch64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['git'] || needs.recipe_android_aarch64_git.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['gitstatusd'] || needs.recipe_android_aarch64_gitstatusd.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['ncurses'] || needs.recipe_android_aarch64_ncurses.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pcre2'] || needs.recipe_android_aarch64_pcre2.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['zsh'] || needs.recipe_android_aarch64_zsh.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: powerlevel10k
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['powerlevel10k'] }}
+    secrets: inherit
   recipe_android_aarch64_pyright:
     name: pyright (android-aarch64)
     needs: [plan_android_aarch64, recipe_android_aarch64_android_sysroot, recipe_android_aarch64_bzip2, recipe_android_aarch64_libexpat, recipe_android_aarch64_libffi, recipe_android_aarch64_nodejs, recipe_android_aarch64_pacman, recipe_android_aarch64_python, recipe_android_aarch64_sqlite, recipe_android_aarch64_xz]
@@ -979,6 +1039,18 @@ jobs:
       recipe: redis
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['redis'] }}
+    secrets: inherit
+  recipe_android_aarch64_resolv_conf:
+    name: resolv-conf (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['resolv-conf'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: resolv-conf
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['resolv-conf'] }}
     secrets: inherit
   recipe_android_aarch64_riscv32_esp_elf:
     name: riscv32-esp-elf (android-aarch64)
@@ -1225,6 +1297,18 @@ jobs:
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['bzip2'] }}
     secrets: inherit
+  recipe_android_armv7a_cloudflared:
+    name: cloudflared (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_golang, recipe_android_armv7a_llvm, recipe_android_armv7a_pacman, recipe_android_armv7a_resolv_conf]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['cloudflared'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['golang'] || needs.recipe_android_armv7a_golang.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['llvm'] || needs.recipe_android_armv7a_llvm.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['resolv-conf'] || needs.recipe_android_armv7a_resolv_conf.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: cloudflared
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['cloudflared'] }}
+    secrets: inherit
   recipe_android_armv7a_cmake:
     name: cmake (android-armv7a)
     needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_libexpat, recipe_android_armv7a_pacman]
@@ -1345,6 +1429,18 @@ jobs:
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['git'] }}
     secrets: inherit
+  recipe_android_armv7a_gitstatusd:
+    name: gitstatusd (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['gitstatusd'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: gitstatusd
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['gitstatusd'] }}
+    secrets: inherit
   recipe_android_armv7a_gmp:
     name: gmp (android-armv7a)
     needs: [plan_android_armv7a, recipe_android_armv7a_pacman]
@@ -1356,6 +1452,18 @@ jobs:
       recipe: gmp
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['gmp'] }}
+    secrets: inherit
+  recipe_android_armv7a_golang:
+    name: golang (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_llvm, recipe_android_armv7a_pacman, recipe_android_armv7a_resolv_conf]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['golang'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['llvm'] || needs.recipe_android_armv7a_llvm.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['resolv-conf'] || needs.recipe_android_armv7a_resolv_conf.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: golang
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['golang'] }}
     secrets: inherit
   recipe_android_armv7a_googletest:
     name: googletest (android-armv7a)
@@ -1861,6 +1969,18 @@ jobs:
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['nodejs'] }}
     secrets: inherit
+  recipe_android_armv7a_oh_my_zsh:
+    name: oh-my-zsh (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_git, recipe_android_armv7a_ncurses, recipe_android_armv7a_pacman, recipe_android_armv7a_pcre2, recipe_android_armv7a_zsh]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['oh-my-zsh'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['git'] || needs.recipe_android_armv7a_git.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['ncurses'] || needs.recipe_android_armv7a_ncurses.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pcre2'] || needs.recipe_android_armv7a_pcre2.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['zsh'] || needs.recipe_android_armv7a_zsh.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: oh-my-zsh
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['oh-my-zsh'] }}
+    secrets: inherit
   recipe_android_armv7a_oniguruma:
     name: oniguruma (android-armv7a)
     needs: [plan_android_armv7a, recipe_android_armv7a_pacman]
@@ -1957,6 +2077,18 @@ jobs:
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['postgresql'] }}
     secrets: inherit
+  recipe_android_armv7a_powerlevel10k:
+    name: powerlevel10k (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_git, recipe_android_armv7a_gitstatusd, recipe_android_armv7a_ncurses, recipe_android_armv7a_pacman, recipe_android_armv7a_pcre2, recipe_android_armv7a_zsh]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['powerlevel10k'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['android-sysroot'] || needs.recipe_android_armv7a_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['git'] || needs.recipe_android_armv7a_git.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['gitstatusd'] || needs.recipe_android_armv7a_gitstatusd.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['ncurses'] || needs.recipe_android_armv7a_ncurses.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pcre2'] || needs.recipe_android_armv7a_pcre2.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['zsh'] || needs.recipe_android_armv7a_zsh.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: powerlevel10k
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['powerlevel10k'] }}
+    secrets: inherit
   recipe_android_armv7a_pyright:
     name: pyright (android-armv7a)
     needs: [plan_android_armv7a, recipe_android_armv7a_android_sysroot, recipe_android_armv7a_bzip2, recipe_android_armv7a_libexpat, recipe_android_armv7a_libffi, recipe_android_armv7a_nodejs, recipe_android_armv7a_pacman, recipe_android_armv7a_python, recipe_android_armv7a_sqlite, recipe_android_armv7a_xz]
@@ -2016,6 +2148,18 @@ jobs:
       recipe: redis
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['redis'] }}
+    secrets: inherit
+  recipe_android_armv7a_resolv_conf:
+    name: resolv-conf (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['resolv-conf'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: resolv-conf
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['resolv-conf'] }}
     secrets: inherit
   recipe_android_armv7a_riscv32_esp_elf:
     name: riscv32-esp-elf (android-armv7a)
@@ -2262,6 +2406,18 @@ jobs:
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['bzip2'] }}
     secrets: inherit
+  recipe_android_x86_64_cloudflared:
+    name: cloudflared (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_golang, recipe_android_x86_64_llvm, recipe_android_x86_64_pacman, recipe_android_x86_64_resolv_conf]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['cloudflared'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['golang'] || needs.recipe_android_x86_64_golang.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['llvm'] || needs.recipe_android_x86_64_llvm.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['resolv-conf'] || needs.recipe_android_x86_64_resolv_conf.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: cloudflared
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['cloudflared'] }}
+    secrets: inherit
   recipe_android_x86_64_cmake:
     name: cmake (android-x86_64)
     needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_libexpat, recipe_android_x86_64_pacman]
@@ -2382,6 +2538,18 @@ jobs:
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['git'] }}
     secrets: inherit
+  recipe_android_x86_64_gitstatusd:
+    name: gitstatusd (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['gitstatusd'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: gitstatusd
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['gitstatusd'] }}
+    secrets: inherit
   recipe_android_x86_64_glib:
     name: glib (android-x86_64)
     needs: [plan_android_x86_64, recipe_android_x86_64_libffi, recipe_android_x86_64_libiconv, recipe_android_x86_64_pacman, recipe_android_x86_64_pcre2]
@@ -2405,6 +2573,18 @@ jobs:
       recipe: gmp
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['gmp'] }}
+    secrets: inherit
+  recipe_android_x86_64_golang:
+    name: golang (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_llvm, recipe_android_x86_64_pacman, recipe_android_x86_64_resolv_conf]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['golang'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['llvm'] || needs.recipe_android_x86_64_llvm.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['resolv-conf'] || needs.recipe_android_x86_64_resolv_conf.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: golang
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['golang'] }}
     secrets: inherit
   recipe_android_x86_64_googletest:
     name: googletest (android-x86_64)
@@ -2946,6 +3126,18 @@ jobs:
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['nodejs'] }}
     secrets: inherit
+  recipe_android_x86_64_oh_my_zsh:
+    name: oh-my-zsh (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_git, recipe_android_x86_64_ncurses, recipe_android_x86_64_pacman, recipe_android_x86_64_pcre2, recipe_android_x86_64_zsh]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['oh-my-zsh'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['git'] || needs.recipe_android_x86_64_git.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['ncurses'] || needs.recipe_android_x86_64_ncurses.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pcre2'] || needs.recipe_android_x86_64_pcre2.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['zsh'] || needs.recipe_android_x86_64_zsh.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: oh-my-zsh
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['oh-my-zsh'] }}
+    secrets: inherit
   recipe_android_x86_64_oniguruma:
     name: oniguruma (android-x86_64)
     needs: [plan_android_x86_64, recipe_android_x86_64_pacman]
@@ -3042,6 +3234,18 @@ jobs:
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['postgresql'] }}
     secrets: inherit
+  recipe_android_x86_64_powerlevel10k:
+    name: powerlevel10k (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_git, recipe_android_x86_64_gitstatusd, recipe_android_x86_64_ncurses, recipe_android_x86_64_pacman, recipe_android_x86_64_pcre2, recipe_android_x86_64_zsh]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['powerlevel10k'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['android-sysroot'] || needs.recipe_android_x86_64_android_sysroot.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['git'] || needs.recipe_android_x86_64_git.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['gitstatusd'] || needs.recipe_android_x86_64_gitstatusd.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['ncurses'] || needs.recipe_android_x86_64_ncurses.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pcre2'] || needs.recipe_android_x86_64_pcre2.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['zsh'] || needs.recipe_android_x86_64_zsh.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: powerlevel10k
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['powerlevel10k'] }}
+    secrets: inherit
   recipe_android_x86_64_pyright:
     name: pyright (android-x86_64)
     needs: [plan_android_x86_64, recipe_android_x86_64_android_sysroot, recipe_android_x86_64_bzip2, recipe_android_x86_64_libexpat, recipe_android_x86_64_libffi, recipe_android_x86_64_nodejs, recipe_android_x86_64_pacman, recipe_android_x86_64_python, recipe_android_x86_64_sqlite, recipe_android_x86_64_xz]
@@ -3113,6 +3317,18 @@ jobs:
       recipe: redis
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['redis'] }}
+    secrets: inherit
+  recipe_android_x86_64_resolv_conf:
+    name: resolv-conf (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['resolv-conf'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: resolv-conf
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['resolv-conf'] }}
     secrets: inherit
   recipe_android_x86_64_riscv32_esp_elf:
     name: riscv32-esp-elf (android-x86_64)

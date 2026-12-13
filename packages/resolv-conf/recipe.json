@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "name": "resolv-conf",
+  "version": "1.0",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-armv7a",
+    "android-x86_64"
+  ],
+  "adapter": "custom",
+  "description": "Resolver configuration for native Android tools",
+  "url": "https://man7.org/linux/man-pages/man5/resolv.conf.5.html",
+  "license": [
+    "CC0-1.0"
+  ],
+  "dependencies": [],
+  "build_dependencies": [],
+  "outputs": [
+    "resolv-conf"
+  ],
+  "sources": [],
+  "backup": [
+    "etc/resolv.conf"
+  ]
+}

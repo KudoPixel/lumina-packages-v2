@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "name": "oh-my-zsh",
+  "version": "2026.12.10",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-armv7a",
+    "android-x86_64"
+  ],
+  "adapter": "custom",
+  "description": "Community-driven framework for managing Zsh configuration",
+  "url": "https://ohmyz.sh/",
+  "license": [
+    "MIT"
+  ],
+  "dependencies": [
+    "zsh",
+    "git"
+  ],
+  "build_dependencies": [],
+  "outputs": [
+    "oh-my-zsh"
+  ],
+  "sources": [],
+  "git_source": {
+    "url": "https://github.com/ohmyzsh/ohmyzsh.git",
+    "revision": "8e3f188f0163b652e8c899bc47aae5ba66cfce45"
+  },
+  "host_packages": [
+    "git"
+  ]
+}
