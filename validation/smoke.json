@@ -909,6 +909,34 @@
       "Smoke.java": "public class Smoke { public static void main(String[] args) { System.out.println(42); } }\n"
     }
   },
+  "openssh": {
+    "commands": [
+      {
+        "command": [
+          "ssh",
+          "-V"
+        ]
+      },
+      {
+        "command": [
+          "sshd",
+          "-V"
+        ]
+      },
+      {
+        "command": [
+          "ssh-keygen",
+          "-A"
+        ]
+      },
+      {
+        "command": [
+          "sshd",
+          "-t"
+        ]
+      }
+    ]
+  },
   "openssl": {
     "probe": {
       "kind": "library",
@@ -1618,6 +1646,16 @@
           "CREATE TABLE t(n INTEGER); INSERT INTO t VALUES (21); SELECT n*2 FROM t;"
         ],
         "stdout": "42"
+      }
+    ]
+  },
+  "termux-auth": {
+    "commands": [
+      {
+        "command": [
+          "passwd",
+          "-l"
+        ]
       }
     ]
   },

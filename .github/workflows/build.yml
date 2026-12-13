@@ -884,6 +884,18 @@ jobs:
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['openjdk-25'] }}
     secrets: inherit
+  recipe_android_aarch64_openssh:
+    name: openssh (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_libandroid_glob, recipe_android_aarch64_pacman, recipe_android_aarch64_termux_auth]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['openssh'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['libandroid-glob'] || needs.recipe_android_aarch64_libandroid_glob.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['termux-auth'] || needs.recipe_android_aarch64_termux_auth.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: openssh
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['openssh'] }}
+    secrets: inherit
   recipe_android_aarch64_pacman:
     name: pacman (android-aarch64)
     needs: [plan_android_aarch64]
@@ -1075,6 +1087,18 @@ jobs:
       recipe: sqlite
       profile: android-aarch64
       build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['sqlite'] }}
+    secrets: inherit
+  recipe_android_aarch64_termux_auth:
+    name: termux-auth (android-aarch64)
+    needs: [plan_android_aarch64, recipe_android_aarch64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_aarch64.result == 'success' && fromJSON(needs.plan_android_aarch64.outputs.selected)['termux-auth'] && (!fromJSON(needs.plan_android_aarch64.outputs.selected)['pacman'] || needs.recipe_android_aarch64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: termux-auth
+      profile: android-aarch64
+      build_key: ${{ fromJSON(needs.plan_android_aarch64.outputs.keys)['termux-auth'] }}
     secrets: inherit
   recipe_android_aarch64_typescript:
     name: typescript (android-aarch64)
@@ -2005,6 +2029,18 @@ jobs:
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['openjdk-25'] }}
     secrets: inherit
+  recipe_android_armv7a_openssh:
+    name: openssh (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_libandroid_glob, recipe_android_armv7a_pacman, recipe_android_armv7a_termux_auth]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['openssh'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['libandroid-glob'] || needs.recipe_android_armv7a_libandroid_glob.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['termux-auth'] || needs.recipe_android_armv7a_termux_auth.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: openssh
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['openssh'] }}
+    secrets: inherit
   recipe_android_armv7a_pacman:
     name: pacman (android-armv7a)
     needs: [plan_android_armv7a]
@@ -2184,6 +2220,18 @@ jobs:
       recipe: sqlite
       profile: android-armv7a
       build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['sqlite'] }}
+    secrets: inherit
+  recipe_android_armv7a_termux_auth:
+    name: termux-auth (android-armv7a)
+    needs: [plan_android_armv7a, recipe_android_armv7a_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_armv7a.result == 'success' && fromJSON(needs.plan_android_armv7a.outputs.selected)['termux-auth'] && (!fromJSON(needs.plan_android_armv7a.outputs.selected)['pacman'] || needs.recipe_android_armv7a_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: termux-auth
+      profile: android-armv7a
+      build_key: ${{ fromJSON(needs.plan_android_armv7a.outputs.keys)['termux-auth'] }}
     secrets: inherit
   recipe_android_armv7a_typescript:
     name: typescript (android-armv7a)
@@ -3162,6 +3210,18 @@ jobs:
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['openjdk-25'] }}
     secrets: inherit
+  recipe_android_x86_64_openssh:
+    name: openssh (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_libandroid_glob, recipe_android_x86_64_pacman, recipe_android_x86_64_termux_auth]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['openssh'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['libandroid-glob'] || needs.recipe_android_x86_64_libandroid_glob.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['termux-auth'] || needs.recipe_android_x86_64_termux_auth.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: openssh
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['openssh'] }}
+    secrets: inherit
   recipe_android_x86_64_pacman:
     name: pacman (android-x86_64)
     needs: [plan_android_x86_64]
@@ -3353,6 +3413,18 @@ jobs:
       recipe: sqlite
       profile: android-x86_64
       build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['sqlite'] }}
+    secrets: inherit
+  recipe_android_x86_64_termux_auth:
+    name: termux-auth (android-x86_64)
+    needs: [plan_android_x86_64, recipe_android_x86_64_pacman]
+    if: ${{ always() && !cancelled() && needs.plan_android_x86_64.result == 'success' && fromJSON(needs.plan_android_x86_64.outputs.selected)['termux-auth'] && (!fromJSON(needs.plan_android_x86_64.outputs.selected)['pacman'] || needs.recipe_android_x86_64_pacman.result == 'success') }}
+    uses: ./.github/workflows/recipe.yml
+    permissions:
+      contents: write
+    with:
+      recipe: termux-auth
+      profile: android-x86_64
+      build_key: ${{ fromJSON(needs.plan_android_x86_64.outputs.keys)['termux-auth'] }}
     secrets: inherit
   recipe_android_x86_64_typescript:
     name: typescript (android-x86_64)

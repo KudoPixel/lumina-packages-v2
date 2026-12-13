@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "name": "termux-auth",
+  "version": "1.5.0",
+  "pkgrel": 1,
+  "profiles": [
+    "android-aarch64",
+    "android-armv7a",
+    "android-x86_64"
+  ],
+  "adapter": "custom",
+  "description": "Password authentication library and local password management utility",
+  "url": "https://github.com/termux/termux-auth",
+  "license": [
+    "GPL-3.0-or-later"
+  ],
+  "dependencies": [
+    "openssl"
+  ],
+  "build_dependencies": [
+    "openssl"
+  ],
+  "outputs": [
+    "termux-auth"
+  ],
+  "sources": [
+    {
+      "name": "termux-auth",
+      "url": "https://github.com/termux/termux-auth/archive/refs/tags/v1.5.0.tar.gz",
+      "sha256": "bfe928b1c40822ad12d5673f37e464af237d74aef08c6b1187c5d8b96b848d52"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Port 8022
+ListenAddress 127.0.0.1
+PermitRootLogin no
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+PrintMotd no
+Subsystem sftp internal-sftp
