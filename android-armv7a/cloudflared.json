@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-armv7a",
+  "recipe": "cloudflared",
+  "build_keys": [
+    "dc56814b5d0e4dbd7c16731a2f818cb37417d937ce310bdc92878960935fdd94"
+  ]
+}
