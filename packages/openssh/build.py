@@ -79,6 +79,17 @@ edit("session.c", 'auth_info_file = xstrdup("/tmp/sshauth.XXXXXXXXXXXXXXX");',
 edit("misc.c", 'r = snprintf(s, len, "/tmp/ssh-XXXXXXXXXXXX");',
      'r = snprintf(s, len, "%s/tmp/ssh-XXXXXXXXXXXX", lumina_root);')
 
+# Android exposes DNS queries but keeps resolver state private.
+edit("openbsd-compat/getrrsetbyname.c", "#ifndef HAVE__RES_EXTERN\nstruct __res_state _res;",
+     "#if !defined(__ANDROID__) && !defined(HAVE__RES_EXTERN)\nstruct __res_state _res;")
+edit("openbsd-compat/getrrsetbyname.c",
+     "\tstruct __res_state *_resp = _THREAD_PRIVATE(_res, _res, &_res);",
+     "#ifndef __ANDROID__\n\tstruct __res_state *_resp = _THREAD_PRIVATE(_res, _res, &_res);\n#endif")
+edit("openbsd-compat/getrrsetbyname.c", "\t/* initialize resolver */",
+     "#ifndef __ANDROID__\n\t/* initialize resolver */")
+edit("openbsd-compat/getrrsetbyname.c", "\t/* make query */",
+     "#endif /* !__ANDROID__ */\n\n\t/* make query */")
+
 env = target_env(globals())
 env["CPPFLAGS"] += " -DLUMINA_AUTH -Dfd_mask=int -DBROKEN_SETRESGID -DHAVE_ATTRIBUTE__SENTINEL__=1"
 env["LD"] = str(CC)

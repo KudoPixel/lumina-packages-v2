@@ -1,4 +1,5 @@
 """Build Gradle's version-matched JNI libraries for Android OpenJDK."""
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -9,6 +10,36 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from native import host_env, target_env
+
+
+def pinned_port_files(g):
+    """Read verified Git blobs directly from the pinned upstream commit."""
+    spec = g["RECIPE"]["port"]
+    work = g["WORK"] / "jansi-git"
+    work.mkdir()
+    env = host_env()
+    run = g["run"]
+    run("git", "init", "--quiet", work, env=env)
+    run("git", "-C", work, "fetch", "--quiet", "--depth=1", "--no-tags",
+        "https://github.com/" + spec["repository"] + ".git", spec["revision"], env=env)
+    revision = subprocess.check_output(
+        ["git", "-C", str(work), "rev-parse", "FETCH_HEAD"],
+        text=True, env=env).strip()
+    if revision != spec["revision"]:
+        raise RuntimeError("Unexpected Jansi source revision")
+    result = {}
+    for name, expected in sorted(spec["files"].items()):
+        object_name = revision + ":" + spec["directory"] + "/" + name
+        data = subprocess.check_output(
+            ["git", "-C", str(work), "cat-file", "blob", object_name], env=env)
+        actual = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+        if actual != expected:
+            raise RuntimeError("Port input checksum mismatch: " + name)
+        path = g["WORK"] / "jansi-source" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        result[name] = path
+    return result
 
 
 def replace_source(path, old, new):

@@ -59,4 +59,14 @@ export LD_LIBRARY_PATH="$lumina_lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 if [ -z "${TERMINFO:-}" ]; then
     export TERMINFO="$lumina_lib/../share/terminfo"
 fi
+# OpenJDK's Android account directory is not necessarily writable.
+if [ -n "${HOME:-}" ] && [ -d "$HOME" ] && [ -w "$HOME" ]; then
+    if [ -z "${GRADLE_USER_HOME:-}" ]; then
+        export GRADLE_USER_HOME="$HOME/.gradle"
+    fi
+    set -- "-Duser.home=$HOME" "$@"
+fi
+if [ -n "${TMPDIR:-}" ] && [ -d "$TMPDIR" ] && [ -w "$TMPDIR" ]; then
+    set -- "-Djava.io.tmpdir=$TMPDIR" "$@"
+fi
 exec "$JAVACMD" "$@"

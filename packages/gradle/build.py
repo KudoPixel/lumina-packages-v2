@@ -1,8 +1,8 @@
 import shutil
-from native import finish, port_files
 import sys
+from native import finish
 sys.path.insert(0, str(RECIPE_DIR))
-from gradle_native import build_native
+from gradle_native import build_native, pinned_port_files
 
 spec = RECIPE["sources"][0]
 archive = WORK / "downloads" / spec["url"].rsplit("/", 1)[-1]
@@ -21,13 +21,7 @@ home.parent.mkdir(parents=True)
 shutil.copytree(src, home)
 (home / "bin/gradle.bat").unlink()
 
-# Source revisions and blob hashes are part of the recipe identity.
-port = RECIPE["port"]
-port_cache = WORK / "downloads" / ("port-" + port["revision"])
-for name in port["files"]:
-    (port_cache / name).parent.mkdir(parents=True, exist_ok=True)
-ports = port_files(globals())
-build_native(globals(), home, ports)
+build_native(globals(), home, pinned_port_files(globals()))
 launcher = home / "bin/gradle"
 content = launcher.read_text()
 content = content.replace("#!/bin/sh", "#!/system/bin/sh", 1)
