@@ -1,6 +1,7 @@
 name: Build and publish recipe
+run-name: Recipe ${{ inputs.parent_run }} / ${{ inputs.profile }} / ${{ inputs.recipe }}
 on:
-  workflow_call:
+  workflow_dispatch:
     inputs:
       recipe:
         required: true
@@ -11,15 +12,18 @@ on:
       build_key:
         required: true
         type: string
-    secrets:
-      GPG_PRIVATE_KEY:
+      source_sha:
         required: true
-      GPG_PASSPHRASE:
+        type: string
+      parent_run:
         required: true
-      GPG_FINGERPRINT:
-        required: true
-      LUMINA_PUBLISH_TOKEN:
-        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: lumina-recipe-${{ inputs.profile }}-${{ inputs.recipe }}
+  queue: max
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -30,6 +34,7 @@ jobs:
       PROFILE: ${{ inputs.profile }}
       RECIPE: ${{ inputs.recipe }}
       LUMINA_BUILD_KEY: ${{ inputs.build_key }}
+      SOURCE_SHA: ${{ inputs.source_sha }}
       CCACHE_DIR: ${{ github.workspace }}/.cache/ccache
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
@@ -37,6 +42,25 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+      - name: Verify planned source and build key
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          sys.path.insert(0, "scripts")
+          from plan import catalog_for, command, key_for
+          profile = os.environ["PROFILE"]
+          recipe = os.environ["RECIPE"]
+          source = os.environ["SOURCE_SHA"]
+          if not re.fullmatch(r"[0-9a-f]{40}", source) or command("git", "rev-parse", "HEAD") != source:
+              raise SystemExit("Invalid planned source commit")
+          if not re.fullmatch(r"[a-z0-9][a-z0-9._+@-]*", profile):
+              raise SystemExit("Invalid profile")
+          recipes, _, _, graph = catalog_for(profile)
+          if recipe not in recipes or key_for(recipe, profile, graph) != os.environ["LUMINA_BUILD_KEY"]:
+              raise SystemExit("Recipe or build key does not match planned source")
+          PY
       - name: Read target profile
         id: profile
         run: |
@@ -157,7 +181,7 @@ jobs:
         id: compile
         env:
           GPG_FINGERPRINT: ${{ secrets.GPG_FINGERPRINT }}
-        run: python3 scripts/build.py --profile "$PROFILE" --package "$RECIPE" --only --published published.json
+        run: GITHUB_SHA="$SOURCE_SHA" python3 scripts/build.py --profile "$PROFILE" --package "$RECIPE" --only --published published.json
       - name: Save matching LLVM host tools
         if: always() && steps.pending.outputs.build == 'true' && inputs.recipe == 'llvm' && steps.llvm-host.outputs.cache-hit != 'true' && hashFiles('.cache/llvm-host-tools/llvm-config', '.cache/llvm-host-tools/llvm-min-tblgen', '.cache/llvm-host-tools/llvm-tblgen', '.cache/llvm-host-tools/clang-tblgen') != ''
         uses: actions/cache/save@v4
@@ -211,6 +235,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.source_sha }}
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:

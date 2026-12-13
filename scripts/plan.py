@@ -158,39 +158,31 @@ def publication_state(files, assets, indexed):
     return not signed or any(file not in indexed for file in files), signed
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--profile", required=True)
-    ap.add_argument("--package", default="")
-    ap.add_argument("--before", default="")
-    ap.add_argument("--snapshot-only", action="store_true")
-    ap.add_argument("--allow-unsupported", action="store_true")
-    args = ap.parse_args()
-    profile = json.loads((ROOT / "profiles" / (args.profile + ".json")).read_text())
-    assets, indexed = snapshot(profile["arch"], include_index=not args.snapshot_only)
+def plan_builds(profile_name, package="", before="", allow_unsupported=False):
+    """Resolve selected recipes, content keys and selected publication dependencies."""
+    profile = json.loads((ROOT / "profiles" / (profile_name + ".json")).read_text())
+    assets, indexed = snapshot(profile["arch"], include_index=True)
     Path("published.json").write_text(json.dumps(sorted(assets)))
-    if args.snapshot_only:
-        return
-    recipes, catalog, owners, graph = catalog_for(args.profile)
+    recipes, catalog, owners, graph = catalog_for(profile_name)
     schedule_graph = publication_graph(graph)
     pending, signed = {}, {}
     for base, recipe in recipes.items():
         files = [filename(m, profile) for m in outputs(recipe).values()]
         pending[base], signed[base] = publication_state(files, assets, indexed)
     requested = set()
-    if args.package.strip():
-        for name in args.package.replace(",", " ").split():
+    if package.strip():
+        for name in package.replace(",", " ").split():
             base = owners.get(name, name)
             if base not in recipes:
-                if args.allow_unsupported:
+                if allow_unsupported:
                     known = [json.loads(p.read_text()) for p in (ROOT / "packages").glob("*/recipe.json")]
                     if any(name == r["name"] or name in outputs(r) for r in known):
                         continue
                 raise ValueError("unknown recipe/package: " + name)
             requested.add(base)
-    elif args.before and args.before.strip("0"):
+    elif before and before.strip("0"):
         try:
-            changed = command("git", "diff", "--name-only", args.before, "HEAD").splitlines()
+            changed = command("git", "diff", "--name-only", before, "HEAD").splitlines()
         except subprocess.CalledProcessError:
             changed = ["scripts/build.py"]
         if any(p.startswith(("scripts/", "profiles/")) or p in (".github/workflows/build.yml", ".github/workflows/recipe.yml") for p in changed):
@@ -201,29 +193,29 @@ def main():
     else:
         requested.update(recipes)
     selected = build_selection(pending, schedule_graph, requested,
-                               not args.package and bool(args.before))
-    keys = {base: key_for(base, args.profile, graph) for base in selected}
+                               not package and bool(before))
+    keys = {base: key_for(base, profile_name, graph) for base in selected}
     recovery = set()
     # Explicit named dispatches retain their requested scope.
-    if not args.package.strip():
+    if not package.strip():
         remaining = {base for base in recipes if pending[base] and base not in selected}
         recoverable = {base for base in remaining if signed[base]}
         unresolved = remaining - recoverable
         if unresolved:
-            receipts = successful_builds(args.profile)
+            receipts = successful_builds(profile_name)
             caches = None
             for base in sorted(unresolved):
-                key = key_for(base, args.profile, graph)
+                key = key_for(base, profile_name, graph)
                 recorded = key in receipts.get(base, set())
                 if not recorded and caches is None:
-                    caches = package_caches(args.profile)
-                if recorded or cache_key(args.profile, base, key) in caches:
+                    caches = package_caches(profile_name)
+                if recorded or cache_key(profile_name, base, key) in caches:
                     recoverable.add(base)
                     keys[base] = key
         recovery = recovery_selection(pending, schedule_graph, selected, recoverable)
         for base in recovery:
             if base not in keys:
-                keys[base] = key_for(base, args.profile, graph)
+                keys[base] = key_for(base, profile_name, graph)
         for base in recoverable - recovery:
             keys.pop(base, None)
         print("Publication recovery:", ", ".join(sorted(recovery)) or "(none)")
@@ -231,9 +223,33 @@ def main():
     selected.update(recovery)
     print("Selected:", ", ".join(sorted(selected)) or "(none)")
     print("Already published:", ", ".join(sorted(b for b in requested if not pending[b])) or "(none)")
+    return (
+        {base: base in selected for base in recipes},
+        {base: keys[base] for base in selected},
+        {base: [dep for dep in schedule_graph[base] if dep in selected]
+         for base in selected},
+    )
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--profile", required=True)
+    ap.add_argument("--package", default="")
+    ap.add_argument("--before", default="")
+    ap.add_argument("--snapshot-only", action="store_true")
+    ap.add_argument("--allow-unsupported", action="store_true")
+    args = ap.parse_args()
+    if args.snapshot_only:
+        profile = json.loads((ROOT / "profiles" / (args.profile + ".json")).read_text())
+        assets, _ = snapshot(profile["arch"], include_index=False)
+        Path("published.json").write_text(json.dumps(sorted(assets)))
+        return
+    selected, keys, _ = plan_builds(args.profile, args.package, args.before,
+                                    args.allow_unsupported)
     with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-        f.write("selected=" + json.dumps({b: b in selected for b in recipes}, separators=(",", ":")) + "\n")
+        f.write("selected=" + json.dumps(selected, separators=(",", ":")) + "\n")
         f.write("keys=" + json.dumps(keys, separators=(",", ":")) + "\n")
+
 
 if __name__ == "__main__":
     main()

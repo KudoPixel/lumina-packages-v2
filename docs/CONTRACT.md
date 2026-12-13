@@ -51,7 +51,9 @@ Every selected recipe has a build job and a publication job. The build job resto
 
 Package cache keys follow `packages-v1-{profile}-{recipe}-{build_key}`. The build key covers the recipe, transitive dependency recipes, target profile and shared build inputs. Successful candidates are cached before publication and transferred to the publisher as workflow artifacts. Source archives, NDK archives and compiler objects use separate caches. Compiler caches may retain objects from unsuccessful builds; only successful package candidates qualify for publication recovery.
 
-Dependencies must complete publication before selected dependents proceed. The Pacman recipe establishes the signed bootstrap closure before other recipes publish to a new architecture repository. Independent recipes can build and publish despite failures elsewhere in the graph. Regenerate the workflow DAG with `python3 scripts/generate-workflow.py` after adding recipes, modifying dependency relationships or changing its generator.
+Dependencies must complete publication before selected dependents proceed. The Pacman recipe establishes the signed bootstrap closure before other recipes publish to a new architecture repository. Independent recipes can build and publish despite failures elsewhere in the graph.
+
+The `Build and publish Lumina` workflow resolves the selected recipe/profile pairs at runtime. Its scheduler dispatches the shared recipe workflow for ready pairs, with the planned source commit and build key, and releases dependents only after successful publication. At most twelve recipe runs are active per coordinator. Build coordinators are queued; publications retain their per-profile serialization. The coordinator completes after its selected runs finish, reporting unsuccessful and blocked recipes. The scheduling window is bounded by the hosted runner lifetime; interrupted or timed-out builds can resume through normal planning and publication recovery. Adding recipes or changing dependencies requires only recipe changes.
 
 ## Public catalog
 
