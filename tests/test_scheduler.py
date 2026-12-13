@@ -42,10 +42,10 @@ class FakeGitHub:
 
 
 class SchedulerTests(unittest.TestCase):
-    def run_plan(self, dependencies, client, limit=12):
+    def run_plan(self, dependencies, client):
         tasks = dict.fromkeys(dependencies, "key")
         return schedule(tasks, dependencies, client, time.monotonic() + 30,
-                        limit=limit, pause=lambda _: None)
+                        pause=lambda _: None)
 
     def test_dependencies_wait_for_publication(self):
         base, dependent = ("arm", "z-base"), ("arm", "a-dependent")
@@ -70,12 +70,12 @@ class SchedulerTests(unittest.TestCase):
         self.assertEqual(result[dep], "blocked")
         self.assertEqual(result[other], "success")
 
-    def test_bounded_parallelism_across_profiles(self):
-        nodes = {(profile, str(n)): set() for profile in ("arm", "x86") for n in range(5)}
+    def test_all_ready_recipes_are_dispatched_across_profiles(self):
+        nodes = {(profile, str(n)): set() for profile in ("arm", "x86") for n in range(100)}
         client = FakeGitHub()
-        result = self.run_plan(nodes, client, limit=3)
-        self.assertEqual(len(result), 10)
-        self.assertEqual(client.peak, 3)
+        result = self.run_plan(nodes, client)
+        self.assertEqual(len(result), len(nodes))
+        self.assertEqual(client.peak, len(nodes))
 
     def test_empty_plan(self):
         self.assertEqual(self.run_plan({}, FakeGitHub()), {})

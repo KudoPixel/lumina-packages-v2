@@ -1,6 +1,6 @@
 # Parse JVM options without relying on xargs quote handling.
 # Keep every argument literal and preserve the original Gradle arguments.
-options="$DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS"
+options="-Dorg.gradle.native=false $DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS"
 original_count=$#
 word=
 quote=

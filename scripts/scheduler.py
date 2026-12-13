@@ -14,7 +14,6 @@ from urllib.request import Request, urlopen
 from plan import ROOT, command, plan_builds
 from release_io import api_get
 
-MAX_ACTIVE = 12
 POLL_INTERVAL = 20
 SCHEDULE_BUDGET = 345 * 60
 ACTIVE_STATUSES = ("requested", "waiting", "pending", "queued", "in_progress")
@@ -38,6 +37,7 @@ class GitHub:
         self.root = f"repos/{self.repo}/actions"
         self.workflow = self.root + "/workflows/recipe.yml"
         self.since = (datetime.now(timezone.utc) - timedelta(minutes=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        self.deadline = time.monotonic() + SCHEDULE_BUDGET
 
     def post(self, path, payload=None):
         data = json.dumps(payload).encode() if payload is not None else b""
@@ -78,19 +78,46 @@ class GitHub:
             "profile": profile, "recipe": recipe, "build_key": key,
             "source_sha": self.source, "parent_run": self.parent,
         }}
-        try:
-            result = self.post(self.workflow + "/dispatches", payload)
-            if result and result.get("workflow_run_id"):
-                return int(result["workflow_run_id"])
-        except HTTPError as exc:
-            if exc.code < 500 and exc.code not in (408, 429):
-                raise RuntimeError(f"Dispatch rejected (HTTP {exc.code})") from exc
-            log(f"Dispatch response uncertain for {label(node)} (HTTP {exc.code})")
-        except (URLError, TimeoutError, http.client.HTTPException, ValueError) as exc:
-            log(f"Dispatch response uncertain for {label(node)} ({type(exc).__name__})")
+        while True:
+            check_deadline(self.deadline)
+            try:
+                result = self.post(self.workflow + "/dispatches", payload)
+                if result and result.get("workflow_run_id"):
+                    return int(result["workflow_run_id"])
+                break
+            except HTTPError as exc:
+                headers = exc.headers
+                body = exc.read(8192).lower()
+                exc.close()
+                limited = exc.code == 429 or (exc.code == 403 and (
+                    headers.get("Retry-After") is not None
+                    or headers.get("X-RateLimit-Remaining") == "0"
+                    or b"rate limit" in body))
+                if limited:
+                    after = headers.get("Retry-After", "")
+                    reset = headers.get("X-RateLimit-Reset", "")
+                    if after.isdigit():
+                        delay = max(1, int(after))
+                    elif headers.get("X-RateLimit-Remaining") == "0" and reset.isdigit():
+                        delay = max(1, int(reset) - time.time() + 1)
+                    else:
+                        delay = 60
+                    if time.monotonic() + delay >= self.deadline:
+                        raise TimeoutError("Dispatch rate limit exceeds scheduling window") from exc
+                    log(f"Dispatch rate limited; retry in {delay:.0f}s")
+                    time.sleep(delay)
+                    continue
+                if exc.code < 500 and exc.code != 408:
+                    raise RuntimeError(f"Dispatch rejected (HTTP {exc.code})") from exc
+                log(f"Dispatch response uncertain for {label(node)} (HTTP {exc.code})")
+                break
+            except (URLError, TimeoutError, http.client.HTTPException, ValueError) as exc:
+                log(f"Dispatch response uncertain for {label(node)} ({type(exc).__name__})")
+                break
         # A POST may have succeeded even when its response was lost. Resolve
         # its unique title rather than creating a second execution.
         for _ in range(6):
+            check_deadline(self.deadline)
             for run in self.runs(created=">=" + self.since):
                 if run.get("display_title") == title:
                     return int(run["id"])
@@ -102,14 +129,14 @@ class GitHub:
         result = {}
         if not missing:
             return result
-        # The latest page normally contains every active child. Poll the
-        # individual endpoint only for older or not-yet-listed executions.
-        query = urlencode({"event": "workflow_dispatch", "per_page": 100,
-                           "created": ">=" + self.since})
-        for run in api_get(self.workflow + "/runs?" + query)["workflow_runs"]:
+        # Resolve active children in batches, using individual reads only
+        # for runs not yet visible in the workflow listing.
+        for run in self.runs(created=">=" + self.since):
             if run["id"] in missing:
                 result[run["id"]] = run
                 missing.remove(run["id"])
+                if not missing:
+                    break
         for run_id in missing:
             try:
                 result[run_id] = api_get(self.root + f"/runs/{run_id}")
@@ -173,10 +200,9 @@ def collect_plan(profile_selection, package, before):
     return tasks, dependencies
 
 
-def schedule(tasks, dependencies, client, deadline, limit=MAX_ACTIVE,
-             pause=time.sleep):
+def schedule(tasks, dependencies, client, deadline, pause=time.sleep):
     """Dispatch ready recipes; only successful publication releases dependents."""
-    if limit < 1 or set(tasks) != set(dependencies):
+    if set(tasks) != set(dependencies):
         raise ValueError("Invalid scheduling plan")
     if any(not deps <= tasks.keys() for deps in dependencies.values()):
         raise ValueError("Scheduling plan references an unselected dependency")
@@ -209,12 +235,14 @@ def schedule(tasks, dependencies, client, deadline, limit=MAX_ACTIVE,
             ready = sorted(node for node in pending if all(
                 finished.get(dep) == "success" for dep in dependencies[node]))
             dispatched = False
-            for node in ready[:max(0, limit - len(active))]:
+            for node in ready:
                 check_deadline(deadline)
                 pending.remove(node)
                 dispatched = True
                 try:
                     run_id = client.dispatch(node, tasks[node])
+                except TimeoutError:
+                    raise
                 except Exception as exc:
                     finished[node] = "dispatch_failed"
                     log(f"{label(node)}: {exc}")
@@ -260,7 +288,7 @@ def main():
     if args.cancel:
         cancel_outstanding(client)
         return
-    deadline = time.monotonic() + SCHEDULE_BUDGET
+    deadline = client.deadline
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     wait_previous(client, deadline)
     tasks, dependencies = collect_plan(args.profile, args.package, args.before)

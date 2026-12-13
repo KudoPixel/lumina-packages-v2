@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "gradle",
   "version": "9.9.4",
-  "pkgrel": 2,
+  "pkgrel": 3,
   "profiles": [
     "android-aarch64",
     "android-x86_64",
