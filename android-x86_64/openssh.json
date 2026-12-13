@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "openssh",
+  "build_keys": [
+    "cad94cdc37446fe39e18a5f3ae4d8d239156908123e042b7eb59ac08e391df5b"
+  ]
+}
