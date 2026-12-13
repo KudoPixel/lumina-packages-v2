@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "profile": "android-x86_64",
+  "recipe": "termux-auth",
+  "build_keys": [
+    "46223548e998c28544ee56a91e8c162ffebfb7a98f3483145d7a0f243b707e3a"
+  ]
+}
