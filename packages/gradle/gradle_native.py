@@ -234,6 +234,13 @@ def build_native(g, home, ports):
         ffi_headers = list((deps / "lib").rglob("ffi.h"))
     if len(ffi_headers) != 1:
         raise RuntimeError("Expected one libffi header")
+    dispatch = jna_src / "native/dispatch.c"
+    replace_source(dispatch,
+                   "static inline char * STR_ERROR(int code) {\n    int i;\n    char* buf = NULL;",
+                   "static inline char * STR_ERROR(int code) {\n#if defined(__ANDROID__) && defined(_GNU_SOURCE) && __ANDROID_API__ >= 23\n    /* Bionic selects the GNU strerror_r signature when _GNU_SOURCE is set. */\n    char buffer[256];\n    const char* message = strerror_r(code, buffer, sizeof(buffer));\n    return strdup(message);\n#else\n    int i;\n    char* buf = NULL;")
+    replace_source(dispatch,
+                   "    return buf;\n}\n#define FREE_LIBRARY(HANDLE) dlclose(HANDLE)",
+                   "    return buf;\n#endif\n}\n#define FREE_LIBRARY(HANDLE) dlclose(HANDLE)")
     jna = compile_library(
         "libjnidispatch.so",
         [jna_src / "native/dispatch.c", jna_src / "native/callback.c"],
