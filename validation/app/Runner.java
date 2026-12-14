@@ -147,17 +147,31 @@ public final class Runner extends Instrumentation {
         Output(int code, String stdout) { this.code = code; this.stdout = stdout; }
     }
 
+    private String resolveExecutable(String executable, String path) throws IOException {
+        File file = new File(executable);
+        if (file.isAbsolute()) return executable;
+        if (executable.contains("/"))
+            return new File(home, executable).getAbsolutePath();
+
+        for (String entry : path.split(File.pathSeparator, -1)) {
+            File directory = new File(entry);
+            if (!directory.isAbsolute()) directory = new File(home, entry);
+            File candidate = new File(directory, executable);
+            if (candidate.isFile() && candidate.canExecute())
+                return candidate.getAbsolutePath();
+        }
+        throw new IOException("Executable not found in PATH: " + executable + " (PATH=" + path + ")");
+    }
+
     private Output command(List<String> args, int timeout) throws Exception {
+        String path = new File(prefix, "bin") + ":/system/bin";
         List<String> actual = new ArrayList<>(args);
-        String executable = actual.get(0);
-        actual.set(0, executable.startsWith("./")
-                ? new File(home, executable.substring(2)).getAbsolutePath()
-                : new File(prefix, "bin/" + executable).getAbsolutePath());
+        actual.set(0, resolveExecutable(actual.get(0), path));
         File stdout = new File(tmp, "stdout"), stderr = new File(tmp, "stderr");
         ProcessBuilder builder = new ProcessBuilder(actual).directory(home)
                 .redirectOutput(stdout).redirectError(stderr);
         Map<String, String> env = builder.environment();
-        env.put("PATH", new File(prefix, "bin") + ":/system/bin");
+        env.put("PATH", path);
         env.put("HOME", home.getAbsolutePath());
         env.put("TMPDIR", tmp.getAbsolutePath());
         env.put("LUMINA_ROOT", prefix.getAbsolutePath());
