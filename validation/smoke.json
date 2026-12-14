@@ -427,7 +427,7 @@
         "command": [
           "sh",
           "-c",
-          "export LD_LIBRARY_PATH=\"$LUMINA_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"; exec java \"-Duser.home=$HOME\" \"-Djava.io.tmpdir=$TMPDIR\" -cp \"$LUMINA_ROOT/lib/gradle/lib/*\" NativeProbe.java"
+          "export LD_LIBRARY_PATH=\"$LUMINA_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"; exec java \"-Duser.home=$HOME\" \"-Djava.io.tmpdir=$TMPDIR\" -cp \"$LUMINA_ROOT/lib/gradle/lib/*:$LUMINA_ROOT/lib/gradle/lib/plugins/*\" NativeProbe.java"
         ],
         "stdout": "native JNI ready",
         "timeout": 120
