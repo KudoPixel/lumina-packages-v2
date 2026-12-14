@@ -3,9 +3,9 @@
   "architecture": "x86_64",
   "package": "qemu-common",
   "version": "11.1.4-1",
-  "key": "45000d76b3d25d3362009cba3beb2e528f7fe96b748e8ea08ab5f32b868302a4",
+  "key": "caf389e7c12bc99f0a45cff2d7b48c72d7cf33c9a2317aa639ae49dcee40a96b",
   "status": "passed",
-  "run_id": "49019684292",
-  "checked_at": "2026-12-12T20:04:01.516002+00:00",
+  "run_id": "49228854949",
+  "checked_at": "2026-12-14T06:49:51.351147+00:00",
   "detail": "uid=10086 prefix=/data/user/0/org.lumina.validation/files/p\n[pacman, -Q] exit=0\nca-certificates 2026.12-2\ngnupg 2.5.25-2\ngpgme 2.3.1-2\nlibalpm 16.0.0-2\nlibarchive 3.8.11-2\nlibassuan 3.0.2-2\nlibcurl 8.24.0-2\nlibgcrypt 1.12.5-2\nlibgpg-error 1.61-2\nlibksba 1.9.2-2\nlibnpth 1.8-2\nopenssl 3.6.5-2\npacman 7.1.0-8\nzlib 1.4-2\nzstd 1.6.0-2\ngpg: keybox '/data/data/org.lumina.validation/files/p/etc/pacman.d/gnupg/pubring.gpg' created\ngpg: /data/data/org.lumina.validation/files/p/etc/pacman.d/gnupg/trustdb.gpg: trustdb created\ngpg: key E45664A16035783B: public key \"Lumina Package Signing\" imported\ngpg: Total number processed: 1\ngpg:               imported: 1\ngpg: inserting ownertrust of 6\nwarning: database file for 'lumina' does not exist (use '-Sy' to download)\n[pacman, -U, --noconfirm, /data/user/0/org.lumina.validation/files/packages/qemu-common-11.1.4-1-x86_64.pkg.tar.zst] exit=0\nloading packages...\nresolving dependencies...\nlooking for conflicting packages...\n\nPackages (1) qemu-common-11.1.4-1\n\nTotal Installed Size:  306.67 MiB\n\n:: Proceed with installation? [Y/n] \nchecking keyring...\nchecking package integrity...\nloading package files...\nchecking for file conflicts...\n:: Processing package changes...\ninstalling qemu-common...\nwarning: database file for 'lumina' does not exist (use '-Sy' to download)\nwarning: directory permissions differ on /data/data/org.lumina.validation/files/p/share/\nfilesystem: 700  package: 755\nwarning: directory permissions differ on /data/data/org.lumina.validation/files/p/share/licenses/\nfilesystem: 700  package: 755\n[pacman, -Q] exit=0\nca-certificates 2026.12-2\ngnupg 2.5.25-2\ngpgme 2.3.1-2\nlibalpm 16.0.0-2\nlibarchive 3.8.11-2\nlibassuan 3.0.2-2\nlibcurl 8.24.0-2\nlibgcrypt 1.12.5-2\nlibgpg-error 1.61-2\nlibksba 1.9.2-2\nlibnpth 1.8-2\nopenssl 3.6.5-2\npacman 7.1.0-8\nqemu-common 11.1.4-1\nzlib 1.4-2\nzstd 1.6.0-2\nwarning: database file for 'lumina' does not exist (use '-Sy' to download)\nfile: share/qemu/bios-256k.bin OK\n"
 }
