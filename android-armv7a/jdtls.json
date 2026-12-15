@@ -3,6 +3,7 @@
   "profile": "android-armv7a",
   "recipe": "jdtls",
   "build_keys": [
+    "5a3bd86fb2fe289decd213971683490d316dc620cb02ee2835452184c1d63f9d",
     "c6c70bf457aaada1071bc2ef7365458ce4f7a32fcb913660057e2049ff6ddd50"
   ]
 }
