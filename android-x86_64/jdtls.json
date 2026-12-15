@@ -3,6 +3,7 @@
   "profile": "android-x86_64",
   "recipe": "jdtls",
   "build_keys": [
+    "06003aca8ced5ddcd7c55790eaf7cecca476675cd3bc97a7e4d5078531327dea",
     "a7406089b4f2fb3c5cae7ead06b0fea0ce7bd4484baacb59359350acb0bff409"
   ]
 }
